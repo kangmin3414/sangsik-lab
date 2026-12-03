@@ -25,7 +25,7 @@ runs = {}; found = []
 for i, marks in data:
     if isinstance(marks, str): print('error', i, marks); continue
     for n, x, y, r, l, rt in marks:
-        if y + r < 0 or y - r > 1080: continue
+        if y + r < 0 or y - r > 1080 or l + rt <= 0: continue                  # 크기 0(아직 튀어나오기 전)은 건너뛴다
         vis = (min(1920, x + rt) - max(0, x - l)) / (l + rt)                    # 가로로 보이는 비율(좌우 반지름이 다를 수 있다)
         side = 'L' if x < 960 else 'R'
         if 0.005 < vis < 0.45: runs.setdefault((n, 'sliver'), []).append((i, round(vis, 3), side))        # 조금만 걸침(0.5%~45%)

@@ -92,13 +92,15 @@ function thMind(t, o = {}) {
   let h = `<g transform="translate(${f1(X + j[0])} ${f1(Y + j[1])}) scale(${thN(k)})">` + gfPanel(372, 118, { head: '머릿속', headBg: '#CFE9FF', headSize: 32 });
   for (let i = 0; i < 5; i++) { const sx = -132 + i * 66, full = i < Math.floor(nn + 1e-6), part = i === Math.floor(nn + 1e-6) ? nn - Math.floor(nn + 1e-6) : 0, g = i === 4 ? (o.gold || 0) : 0;
     h += `<g transform="translate(${sx} 8)"><rect x="-27" y="-33" width="54" height="66" rx="11" fill="${g > 0.02 ? gfMix('#F3EEDD', '#FFF1B8', g) : '#F3EEDD'}" stroke="${g > 0.5 ? '#C98A12' : '#B9B29C'}" stroke-width="4" stroke-dasharray="${full || g > 0.5 ? '0' : '7 6'}"/>`;
+    if (i === 3 && o.gold2 > 0) h += [[-12, -16], [0, -16], [12, -16], [-15, 0], [-5, 0], [5, 0], [15, 0], [-15, 16], [-5, 16], [5, 16], [15, 16]].map(([px, py], k) => k < Math.floor(o.gold2 + 1e-6) ? `<circle cx="${px}" cy="${py}" r="4.2" fill="#E09A12"/>` : '').join('');      // 49번: 새로 외우는 번호가 한 점씩 새겨진다
     if (i === 4 && !o.noFaint) { const dots = [[-12, -16], [0, -16], [12, -16], [-15, 0], [-5, 0], [5, 0], [15, 0], [-15, 16], [-5, 16], [5, 16], [15, 16]];      // 열한 자리(3 · 4 · 4): 처음에는 장식처럼 희미하다
       h += dots.map(([px, py]) => `<circle cx="${px}" cy="${py}" r="${g > 0.02 ? 4.2 : 3.4}" fill="${g > 0.02 ? gfMix('#CDBE94', '#E09A12', g) : '#CDBE94'}" opacity="${f1((0.5 + 0.5 * g) * 100) / 100}"/>`).join(''); }
     if (full) h += `<g transform="scale(.94)">${thNote()}</g>`; else if (part > 0.02) h += `<g transform="scale(${thN(0.94 * part)})">${thNote()}</g>`;
     if (i === 2 && (o.sprout || 0) > 0.02) h += `<g transform="translate(0 30) scale(${thN(o.sprout)})"><path d="M0 0 Q-2 -22 6 -40" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M0 0 Q-2 -22 6 -40" fill="none" stroke="#7BC96A" stroke-width="4" stroke-linecap="round"/><path d="M4 -30 Q-18 -40 -20 -24 Q-8 -18 4 -30 Z M6 -40 Q24 -54 28 -36 Q16 -28 6 -40 Z" fill="#7BC96A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
     h += `</g>`; }
-  if (o.cnt0 != null && t >= o.cnt0) { const kc = gfIn(t, o.cnt0, 3.4, 0.45), txt = (o.label || '저장') + ' ' + (o.count == null ? 2148 : o.count).toLocaleString('en-US'), CS = 36, w = gfTextW(txt, CS) + CS * 1.1 + 34, locked = o.lock != null && t >= o.lock;
-    h += `<g transform="translate(40 108) scale(${thN(kc * (o.cntBeat || 1))})">` + gfChip(txt, { size: CS, bg: locked ? '#E6EAF0' : '#EAF6FF', col: locked ? '#6B7388' : GFC.navy }) + `<g transform="translate(${f1(-w / 2 - 22)} 28) scale(.36)">${thJ(0, 0, 1, { t, noMark: true, still: true, ex: locked ? 'shy' : 'on' })}</g>` +
+  if (o.cnt0 != null && t >= o.cnt0) { const kc = gfIn(t, o.cnt0, 3.4, 0.45), txt = (o.label || '저장') + ' ' + (o.count == null ? 2148 : o.count).toLocaleString('en-US'), CS = 36, w = gfTextW(txt, CS) + CS * 1.1 + 34, locked = o.lock != null && t >= o.lock && !(o.unlock != null && t >= o.unlock), kMem = o.mem != null ? thS(t, o.mem, 0.4) : 0;
+    if (o.mem != null && t >= o.mem) h += `<g transform="translate(40 108) scale(${thN(gfIn(t, o.mem, 3.2, 0.45))})">` + gfChip('기억 1', { size: CS, bg: '#FFE98A', col: '#8A5A00' }) + `</g>`;      // 46번: 떼어지지 않는 것 하나
+    h += `<g transform="translate(40 ${f1(108 + 78 * kMem)}) scale(${thN(kc * (o.cntBeat || 1))})">` + gfChip(txt, { size: CS, bg: locked ? '#E6EAF0' : '#EAF6FF', col: locked ? '#6B7388' : GFC.navy }) + `<g transform="translate(${f1(-w / 2 - 22)} 28) scale(.36)">${thJ(0, 0, 1, { t, noMark: true, still: true, ex: locked ? 'shy' : 'on' })}</g>` +
       (locked ? `<g transform="translate(${f1(w / 2 + 12)} -2) scale(${thN(1.25 * gfIn(t, o.lock, 3.6, 0.4))})"><path d="M-8 -6 V-13 Q-8 -24 0 -24 Q8 -24 8 -13 V-6" fill="none" stroke="${INK}" stroke-width="5"/><rect x="-13" y="-8" width="26" height="22" rx="6" fill="#9AA6B8" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="3" r="3.2" fill="${INK}"/></g>` : '') + `</g>`; }
   return h + `</g>`;
 }
@@ -187,7 +189,7 @@ function thPhonePOV(t) {
 const TH_S = { GY: 900, ZX: 1230, CX0: 300, CX1: 1092, CT: 632 };
 P['th쓰기'] = mlPose({ armL: [[148, 285], [98, 314], [52, 302]], hL: [42, 298] });                                   // 왼손(화면 왼쪽)을 접수대 위의 접수증으로
 P['th머쓱'] = mlPose({ armR: [[252, 285], [300, 330], [298, 262]], hR: [296, 250] });                                  // 오른손으로 뒷머리를
-function thShopSet(t) {
+function thShopSet(t, o = {}) {
   const { GY, CX0, CX1, CT } = TH_S;
   let wall = `<rect x="-300" y="-300" width="2520" height="1700" fill="url(#thSWall)"/><rect x="-300" y="${GY - 90}" width="2520" height="90" fill="#C6D6DC"/><rect x="-300" y="${GY}" width="2520" height="600" fill="#AEBECB"/><rect x="-300" y="${GY - 6}" width="2520" height="16" fill="#F2F7F8" stroke="${INK}" stroke-width="5"/>`;
   wall += Array.from({ length: 9 }, (_, i) => `<path d="M${-200 + i * 300} ${GY + 12} L${-320 + i * 330} ${GY + 400}" stroke="#9DAEBC" stroke-width="4" opacity=".6"/>`).join('');
@@ -198,8 +200,8 @@ function thShopSet(t) {
     for (let i = 0; i < 8; i++) { const cx = 122 + i * 76, c = cols[(i * 3 + r * 2) % cols.length]; shelf += (i + r) % 4 === 3 ? `<rect x="${cx - 28}" y="${by - 58}" width="56" height="58" rx="6" fill="${c}" stroke="${INK}" stroke-width="5"/>` : `<rect x="${cx - 22}" y="${by - 84}" width="44" height="84" rx="10" fill="${c}" stroke="${INK}" stroke-width="5"/><circle cx="${cx - 8}" cy="${by - 68}" r="6" fill="#1E2A4A" opacity=".5"/>`; } }
   wall += shelf;
   // 대기 번호(숫자만), 벽시계 12:10, 그림판(폰 + 연장 그림, 글자 없음)
-  wall += `<rect x="770" y="140" width="170" height="104" rx="14" fill="#232A42" stroke="${INK}" stroke-width="8"/>` + gfT(855, 218, '12', 72, '#FFB45A', { wt: 800 });
-  wall += `<circle cx="1080" cy="200" r="60" fill="#fff" stroke="${INK}" stroke-width="8"/>` + [0, 3, 6, 9].map(i => `<line x1="1080" y1="150" x2="1080" y2="162" stroke="${INK}" stroke-width="5" transform="rotate(${i * 30} 1080 200)"/>`).join('') + `<line x1="1080" y1="200" x2="1080" y2="170" stroke="${INK}" stroke-width="8" stroke-linecap="round" transform="rotate(5 1080 200)"/><line x1="1080" y1="200" x2="1080" y2="156" stroke="#E5484D" stroke-width="6" stroke-linecap="round" transform="rotate(60 1080 200)"/><circle cx="1080" cy="200" r="6" fill="${INK}"/>`;
+  wall += `<rect x="770" y="140" width="170" height="104" rx="14" fill="#232A42" stroke="${INK}" stroke-width="8"/>` + gfT(855, 218, o.num || '12', 72, '#FFB45A', { wt: 800 });
+  wall += `<circle cx="1080" cy="200" r="60" fill="#fff" stroke="${INK}" stroke-width="8"/>` + [0, 3, 6, 9].map(i => `<line x1="1080" y1="150" x2="1080" y2="162" stroke="${INK}" stroke-width="5" transform="rotate(${i * 30} 1080 200)"/>`).join('') + `<line x1="1080" y1="200" x2="1080" y2="170" stroke="${INK}" stroke-width="8" stroke-linecap="round" transform="rotate(${o.hour == null ? 5 : o.hour} 1080 200)"/><line x1="1080" y1="200" x2="1080" y2="156" stroke="#E5484D" stroke-width="6" stroke-linecap="round" transform="rotate(60 1080 200)"/><circle cx="1080" cy="200" r="6" fill="${INK}"/>`;
   wall += `<path d="M1330 -300 V96" stroke="${INK}" stroke-width="6"/><path d="M1262 150 Q1262 92 1330 92 Q1398 92 1398 150 Z" fill="#FFE9A8" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><ellipse cx="1330" cy="152" rx="40" ry="10" fill="#FFF8DC" stroke="${INK}" stroke-width="5"/>`;
   // 유리문(오른쪽): 빛을 내는 것
   wall += `<rect x="1640" y="150" width="270" height="${GY - 150}" rx="10" fill="#E8EEF2" stroke="${INK}" stroke-width="9"/><rect x="1664" y="176" width="222" height="${GY - 200}" fill="url(#thDoor)"/><path d="M1664 ${GY - 330} L1886 ${GY - 520} M1664 ${GY - 230} L1886 ${GY - 420}" stroke="#fff" stroke-width="16" opacity=".4"/><rect x="1672" y="520" width="16" height="110" rx="8" fill="#9AA6B8" stroke="${INK}" stroke-width="5"/>`;
@@ -295,7 +297,7 @@ function thtitleScene(t, lt, a) {
 /* ---------- 자막 · 전환 덮개(화면 좌표) ---------- */
 function thSub(t) { return window.TH_NOSUB ? '' : gfxSubtitle(t); }
 // 줄 경계의 전환: flash(환하게 번졌다가) · dip(어둡게 잠겼다가). 줄 시작 0.15초 전에 가장 진하다. 7 → 8번은 덮개 없이 모양으로 잇는다(빈칸 줄 ↔ 두루마리 줄).
-const TH_TR = { k0: 'flash', h7: 'flash' };
+const TH_TR = { k0: 'flash', h7: 'flash', r25: 'flash', o30: 'flash', f45: 'flash', f46: 'flash', f47: 'flash', f50: 'flash' };
 function thOver(t) { let h = '';
   for (const id in TH_TR) { const l = thL(id); if (!l) continue; const u = t - (l.t0 - 0.15), m = TH_TR[id]; if (u < -0.45 || u > 0.5) continue; const k = u < 0 ? gfK(-0.4, 0, u) : 1 - gfK(0, 0.45, u);
     if (k > 0.004) h += `<rect x="-10" y="-10" width="1940" height="1100" fill="${m === 'dip' ? '#0B1030' : '#FFF8E6'}" opacity="${thN(easeInOut(k))}"/>`; }

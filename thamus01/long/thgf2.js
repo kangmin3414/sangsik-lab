@@ -149,7 +149,7 @@ function thegyptScene(T, lt, a) {
       [tAni - 0.3, INS, { id: 'flask2' }],
       [e20.t0 - 0.15, { x: 1000, y: 520, z: 1.12 }, { push: 1.05, id: 'wide2' }],
       [tKnow - 0.12, { subj: ['Z'], type: 'mcu', lead: 80 }, { push: 1.03, id: 'zwise' }],
-      [e21.t0 - 0.15, { subj: ['U'], type: 'cu', lead: -90 }, { push: 1.03, id: 'ucu' }]], CAST, TL.duration, { J: { x: ZX - 172, y: GY - 400, r: 58 } }); }
+      [e21.t0 - 0.15, { subj: ['U'], type: 'cu', lead: -90 }, { push: 1.03, id: 'ucu' }]], CAST, thL('o22') ? thL('o22').t0 - 0.15 : TL.duration, { J: { x: ZX - 172, y: GY - 400, r: 58 } }); }
   const PL = window._thPlanE; let sh = PL.shots[0]; for (const q of PL.shots) if (t >= q.t0) sh = q;
   const vis = k => !sh.hide.includes(k);
   // 글자가 든 소품(꼬리표·팻말)이 화면 가장자리에 걸치면 그 샷 내내 감춘다. 샷 처음과 끝의 카메라로 한 번만 따진다
@@ -260,7 +260,7 @@ function thegyptScene(T, lt, a) {
   // 21번: 그림으로 굳고(바랜 색 + 종이결 + 테두리), 책이 덮인다
   if (n === 21 && T >= tFz - 0.05) { const kF = thS(T, tFz - 0.05, 0.5), kC = easeInOut(gfK(tCl, tCl + 0.6, T));
     hud += gfxGrade('old', 0.9 * kF) + mlOp(0.55 * kF, Array.from({ length: 16 }, (_, i) => `<path d="M-40 ${40 + i * 68} H1960" stroke="#B9965A" stroke-width="3" opacity=".5"/>`).join('')) + mlOp(kF, `<rect x="36" y="32" width="1848" height="1016" rx="26" fill="none" stroke="#6B4A2A" stroke-width="16"/><rect x="60" y="56" width="1800" height="968" rx="14" fill="none" stroke="#6B4A2A" stroke-width="5"/>`);
-    if (kC > 0) { const x = lerp(1980, -40, kC); hud += `<rect x="${f1(x)}" y="-40" width="2040" height="1160" fill="#6B3F22"/><rect x="${f1(x)}" y="-40" width="46" height="1160" fill="#4A2A14"/><rect x="${f1(x + 120)}" y="80" width="1700" height="920" rx="24" fill="none" stroke="#C9A04A" stroke-width="10"/><rect x="${f1(x + 160)}" y="120" width="1620" height="840" rx="14" fill="none" stroke="#C9A04A" stroke-width="4"/>`; } }
+    if (kC > 0) { const x = lerp(1980, -40, kC); hud += `<rect x="${f1(x)}" y="-40" width="2040" height="1160" fill="#6B3F22"/><rect x="${f1(x)}" y="-40" width="46" height="1160" fill="#4A2A14"/><rect x="${f1(x + 120)}" y="80" width="1700" height="920" rx="24" fill="none" stroke="#C9A04A" stroke-width="10"/><rect x="${f1(x + 160)}" y="120" width="1620" height="840" rx="14" fill="none" stroke="#C9A04A" stroke-width="4"/>` + gfT(x + 1000, 470, '플라톤', 60, '#C9A04A') + gfT(x + 1000, 620, '파이드로스', 136, '#C9A04A'); } }
   return gfxCompose({ cam, defs: gfDefs() + TH_DEFS + TH_DEFS2 + gfxDefs({ shadow: '#5A3E22', lights: [{ id: 'thLe', amb: '#D6CAB8', key: { x: sun[0], y: sun[1], z: 900 * cam.z, col: '#FFF0C0', k: 0.72 * mood.light }, rim: { dx: 7, dy: -4, col: '#FFF2B8', k: 0.75 }, bump: 5, relief: 8 }] }),
     far: [[0.12, set.sky + set.dunes], [0.3, set.river], [0.62, set.wall], [0.86, set.cols], [1, set.ground]],
     lit: [[lit, 1]], light: 'thLe', ots: sh.ots ? gfxOTS(sh.ots.side, Object.assign({ t, cam, dark: 0.06 }, OTSC[sh.ots.who])) : '',

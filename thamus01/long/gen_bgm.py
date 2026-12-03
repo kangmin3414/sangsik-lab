@@ -7,6 +7,9 @@ import l3
 NO = ' Instrumental only: no vocals, no choir, no humming, no chanting, no spoken words, no whistling. Background music under narration, steady and loopable.'
 P = {
  'shop': 'Light everyday underscore for a cute game, at a small repair shop counter: soft muted electric piano stabs, bouncy plucked synth bass, tiny click and shaker percussion, a little awkward and curious, tidy and bright, 96 BPM, about 60 seconds.',
+ 'office': 'Light office underscore for a cute game, an ordinary weekday afternoon at a desk: soft marimba and pizzicato strings, small muted keyboard chords, tiny shaker, slightly sheepish and humorous, tidy, 100 BPM, about 60 seconds.',
+ 'study': 'Curious little research-lab theme for a cute puzzle game: soft mallet synth arpeggios, gentle plucked bass, light clicks like typing, tidy and thoughtful, a bit playful, neutral mood, 104 BPM, about 60 seconds.',
+ 'warm': 'Warm tender theme for the emotional ending of a cute game: gentle felt piano with a simple lullaby-like melody, soft music box sparkles, a warm string pad that slowly rises, hopeful and intimate, late afternoon sunlight, never sad, 76 BPM, about 110 seconds.',
  'court': 'Original sunny riverside courtyard puzzle theme for a cute adventure game: plucked lute and soft harp arpeggios, light frame drum and finger cymbal groove, a warm wooden flute melody, playful and curious with a small touch of ceremony, bright midday mood, not solemn, 92 BPM, about 100 seconds.',
 }
 for k in sys.argv[1:] or P:
