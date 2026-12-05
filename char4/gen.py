@@ -195,14 +195,28 @@ HAIR = {
     'fluffy': lambda c: F('M88 156 Q66 98 110 84 Q116 44 160 50 Q186 20 224 42 Q264 28 282 68 Q326 78 314 156 Q298 130 276 136 Q262 110 238 128 Q220 106 200 126 Q180 106 162 128 Q140 110 124 136 Q104 130 88 156 Z', c) + SHINE,
     'neat': lambda c: F('M196 54 Q206 26 228 30 Q214 40 216 56 Z', c) + F('M92 172 Q84 58 200 52 Q316 58 308 172 Q300 128 270 110 Q230 94 196 100 Q160 102 132 116 Q104 132 92 172 Z', c) + SHINE,
 }
-HAIR['crop'] = lambda c: F('M92 164 Q86 60 200 54 Q314 60 308 164 Q300 122 262 106 Q230 97 200 98 Q170 97 138 106 Q100 122 92 164 Z', c) + SHINE
+BEANIE, CUFF = '#2B2D33', '#3F424B'
+
+
+def beanie(hair, back=False):
+    """5번의 모자. 앞: 구레나룻 + 둥근 윗부분 + 접은 단. 뒤: 목덜미 머리 + 모자."""
+    if back:
+        return (F('M94 150 Q92 226 140 240 Q200 250 260 240 Q308 226 306 150 Z', hair) + F('M90 132 Q82 38 200 32 Q318 38 310 132 Q200 160 90 132 Z', BEANIE)
+                + F('M86 124 Q200 152 314 124 L312 160 Q200 188 88 160 Z', CUFF)
+                + L('M112 132 l2 30 M140 140 l1 30 M170 145 l0 30 M200 147 l0 30 M230 145 l0 30 M260 140 l-1 30 M288 132 l-2 30', 3, INK, opacity=0.4))
+    return (F('M92 150 Q90 176 99 190 L108 150 Z', hair, 4) + F('M308 150 Q310 176 301 190 L292 150 Z', hair, 4)
+            + F('M90 128 Q82 38 200 32 Q318 38 310 128 Q200 94 90 128 Z', BEANIE)
+            + F('M86 120 Q200 86 314 120 L312 154 Q200 120 88 154 Z', CUFF)
+            + L('M112 116 l-2 30 M140 107 l-1 30 M170 102 l0 30 M200 100 l0 30 M230 102 l0 30 M260 107 l1 30 M288 116 l2 30', 3, INK, opacity=0.4)
+            + L('M138 68 Q168 50 206 50', 6, '#FFFFFF', opacity=0.16))
+
+
 HAIR_BEHIND = {'swept': lambda c: F('M92 176 Q82 252 122 270 L278 270 Q318 252 308 176 Z', c)}
 HAIR_BACKVIEW = {
     'part': 'M88 196 Q80 56 200 48 Q320 56 312 196 Q302 236 262 250 Q200 262 138 250 Q98 236 88 196 Z',
     'swept': 'M84 200 Q72 50 200 42 Q328 50 316 200 Q312 250 270 266 Q200 280 130 266 Q88 250 84 200 Z',
     'fluffy': 'M88 196 Q64 98 110 84 Q116 44 160 50 Q186 20 224 42 Q264 28 282 68 Q336 98 312 196 Q304 238 262 252 Q200 264 138 252 Q96 238 88 196 Z',
     'neat': 'M90 196 Q80 56 200 50 Q320 56 310 196 Q300 234 260 246 Q200 256 140 246 Q100 234 90 196 Z',
-    'crop': 'M90 190 Q82 58 200 52 Q318 58 310 190 Q300 226 260 238 Q200 248 140 238 Q100 226 90 190 Z',
 }
 
 
@@ -216,11 +230,17 @@ def head(sp, expr, view, tilt, hdy):
     h += C(90, 190, 17, fill=sk, stroke=INK, stroke_width=6) + C(310, 190, 17, fill=sk, stroke=INK, stroke_width=6)
     h += E(200, 170, 110, 110, fill=sk, stroke=INK, stroke_width=8)
     if view == 'front':
-        h += sp['face'](expr) + HAIR[sp['hair']](sp['hairc'])
+        h += sp['face'](expr)
+        if sp['hair'] == 'beanie':  # 멋쩍을 때는 모자를 눌러쓴다
+            h += G(beanie(sp['hairc']), f'translate(0 {22 if expr == "shy" else 0})')
+        else:
+            h += HAIR[sp['hair']](sp['hairc'])
         if sp['face'] is face_glasses and expr == 'moved':
             h += glasses(dy=-66)  # 올린 안경은 앞머리 위에
         if sp.get('cowlick'):
             h += sp['cowlick']
+    elif sp['hair'] == 'beanie':
+        h += beanie(sp['hairc'], back=True)
     else:
         h += F(HAIR_BACKVIEW[sp['hair']], sp['hairc'])
         if sp['hair'] in ('swept', 'neat'):
@@ -399,7 +419,7 @@ SPEC = {
             c='#7C9A6B', copts=['#7C9A6B', '#C7774E', '#6F8FB5', '#D9A441'], sig='mug'),
     4: dict(name='안경과 넥타이', hs=0.78, skin='#F7DCC3', hair='neat', hairc='#1F2026', face=face_glasses, pants='#3A3F4B', accent='#C2543C',
             c='#C2543C', copts=['#C2543C', '#2F5D8A', '#3E7A5E', '#6B5B95'], sig='push'),
-    5: dict(name='회색 점퍼와 슬링백', hs=0.80, skin='#F6D8BE', hair='crop', hairc='#2A2420', face=face_smile, pants='#4F7FB8', accent='#C8392F',
+    5: dict(name='회색 점퍼와 슬링백', hs=0.80, skin='#F6D8BE', hair='beanie', hairc='#2A2420', face=face_smile, pants='#4F7FB8', accent='#C8392F',
             c='#8E9299', copts=['#8E9299', '#5E6B7A', '#7D8A70', '#A0785A'], sig='strap'),
 }
 
@@ -515,7 +535,7 @@ TXT = {
     2: ('긴 코트와 목도리', '얼굴은 점 두 개. 어깨와 목도리, 뒷모습으로 말해요.', ['어깨와 뒷모습', '목도리에 턱 묻기', '긴 코트 실루엣']),
     3: ('니트와 머그컵', '포근한 쪽. 두 손과 볼로 말해요.', ['두 손', '볼', '초록 니트']),
     4: ('안경과 넥타이', '단정한 쪽. 안경이 마음을 가리고, 올리면 드러나요.', ['안경 올리기', '풀린 넥타이', '흑백에 색 하나']),
-    5: ('회색 점퍼와 슬링백', '보내 주신 그림에서 온 사람. 늘 웃던 눈이 떠지는 순간으로 말해요.', ['웃던 눈이 떠질 때', '가방 끈을 쥔 손', '회색 집업 점퍼']),
+    5: ('회색 점퍼와 슬링백', '보내 주신 그림에서 온 사람. 늘 웃던 눈이 떠지는 순간으로 말해요.', ['웃던 눈이 떠질 때', '모자를 눌러쓸 때', '가방 끈을 쥔 손']),
 }
 FILES = {0: 'Zero2-Lineup.dc.html', 1: 'Zero2-1-Shirt.dc.html', 2: 'Zero2-2-Coat.dc.html', 3: 'Zero2-3-Knit.dc.html', 4: 'Zero2-4-Glasses.dc.html', 5: 'Zero2-5-Jumper.dc.html'}
 HEAD = """<!doctype html>
