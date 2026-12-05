@@ -77,6 +77,7 @@ POSE = {
     'card':  dict(aL=[(148, 286), (124, 346), (156, 362)], aR=[(252, 286), (276, 346), (282, 400)], tilt=0, hdy=0, bdy=0),
     'pocket': dict(aL=[(146, 288), (126, 346), (146, 392)], aR=[(254, 288), (274, 346), (254, 392)], tilt=0, hdy=0, bdy=0),
     'mug':   dict(aL=[(148, 288), (126, 352), (176, 364)], aR=[(252, 288), (274, 352), (224, 364)], tilt=0, hdy=0, bdy=0),
+    'strap': dict(aL=[(148, 286), (124, 338), (186, 304)], aR=[(252, 286), (276, 346), (282, 400)], tilt=0, hdy=0, bdy=0),
     'push':  dict(aL=[(148, 286), (124, 346), (118, 400)], aR=[(252, 286), (296, 316), (268, 224)], tilt=0, hdy=0, bdy=0),
 }
 
@@ -170,6 +171,22 @@ def face_glasses(x):  # 4번: 안경으로 연기
             + L('M186 236 q7 -6 14 0 q7 6 14 0', 5) + glasses())
 
 
+def face_smile(x):  # 5번: 늘 웃는 눈. 웃음이 멈추고 눈이 떠지는 순간이 연기다
+    teeth = P('M182 227 Q200 233 218 227 Q215 236 200 238 Q185 236 182 227 Z', fill='#FFFFFF')
+    if x == 'neutral':
+        return (blush(0.3) + L('M150 197 Q165 183 180 197 M220 197 Q235 183 250 197', 6) + L('M146 167 Q165 157 184 165 M216 165 Q235 157 254 167', 6)
+                + NOSE + P('M178 226 Q200 256 222 226 Z', fill=MO, stroke=INK, stroke_width=4.5, stroke_linejoin='round') + teeth)
+    if x in ('hold', 'read'):
+        m = L('M189 236 Q200 233 211 236', 5) if x == 'hold' else L('M188 233 Q200 241 212 233', 5)
+        return (blush(0.2) + E(165, 199, 9, 7, fill=EY) + E(235, 199, 9, 7, fill=EY) + L('M151 192 Q165 187 179 192 M221 192 Q235 187 249 192', 6)
+                + L('M146 166 Q164 156 184 159 M216 159 Q236 156 254 166', 6) + NOSE + m)
+    if x == 'moved':
+        return (blush(0.55) + L('M150 199 Q165 187 180 199 M220 199 Q235 187 250 199', 6) + L('M146 164 Q165 153 184 162 M216 162 Q235 153 254 164', 6)
+                + NOSE + L('M186 231 Q200 244 214 231', 5) + C(253, 205, 3.6, fill='#BFE6FF', stroke=INK, stroke_width=1.6))
+    return (blush(0.5) + BLINES + L('M150 197 Q165 183 180 197 M220 197 Q235 183 250 197', 6) + L('M146 167 Q165 157 184 165 M216 160 Q236 151 254 161', 6)
+            + NOSE + L('M186 235 q7 -6 14 0 q7 6 14 0', 5))
+
+
 # ---------------------------------------------------------------- 머리카락 (머리 로컬 좌표)
 SHINE = L('M130 86 Q166 64 206 64', 6, '#FFFFFF', opacity=0.22)
 HAIR = {
@@ -178,12 +195,14 @@ HAIR = {
     'fluffy': lambda c: F('M88 156 Q66 98 110 84 Q116 44 160 50 Q186 20 224 42 Q264 28 282 68 Q326 78 314 156 Q298 130 276 136 Q262 110 238 128 Q220 106 200 126 Q180 106 162 128 Q140 110 124 136 Q104 130 88 156 Z', c) + SHINE,
     'neat': lambda c: F('M196 54 Q206 26 228 30 Q214 40 216 56 Z', c) + F('M92 172 Q84 58 200 52 Q316 58 308 172 Q300 128 270 110 Q230 94 196 100 Q160 102 132 116 Q104 132 92 172 Z', c) + SHINE,
 }
+HAIR['crop'] = lambda c: F('M92 164 Q86 60 200 54 Q314 60 308 164 Q300 122 262 106 Q230 97 200 98 Q170 97 138 106 Q100 122 92 164 Z', c) + SHINE
 HAIR_BEHIND = {'swept': lambda c: F('M92 176 Q82 252 122 270 L278 270 Q318 252 308 176 Z', c)}
 HAIR_BACKVIEW = {
     'part': 'M88 196 Q80 56 200 48 Q320 56 312 196 Q302 236 262 250 Q200 262 138 250 Q98 236 88 196 Z',
     'swept': 'M84 200 Q72 50 200 42 Q328 50 316 200 Q312 250 270 266 Q200 280 130 266 Q88 250 84 200 Z',
     'fluffy': 'M88 196 Q64 98 110 84 Q116 44 160 50 Q186 20 224 42 Q264 28 282 68 Q336 98 312 196 Q304 238 262 252 Q200 264 138 252 Q96 238 88 196 Z',
     'neat': 'M90 196 Q80 56 200 50 Q320 56 310 196 Q300 234 260 246 Q200 256 140 246 Q100 234 90 196 Z',
+    'crop': 'M90 190 Q82 58 200 52 Q318 58 310 190 Q300 226 260 238 Q200 248 140 238 Q100 226 90 190 Z',
 }
 
 
@@ -341,7 +360,36 @@ def body_tie(sp, p, view, prop):  # 4번
     return h, b + arms + hands, front
 
 
-# ---------------------------------------------------------------- 후보 넷
+def body_zip(sp, p, view, prop):  # 5번
+    c, cd = '{{c}}', '{{cd}}'
+    bag = '#26272D'
+    h = tube(LEGS['legL'], sp['pants'], 18, 26) + tube(LEGS['legR'], sp['pants'], 18, 26) + shoes('#F4F4F2', sole='#8A8F99')
+    b = hips(sp['pants']) + NECK(sp['skin']) + F(TORSO, c, 8)
+    b += F('M138 394 Q200 407 262 394 L262 412 Q200 422 138 412 Z', cd, 6)
+    b += L('M152 398 v11 M172 401 v11 M192 403 v11 M212 403 v11 M232 401 v11 M250 398 v11', 3, INK, opacity=0.35)
+    if view == 'front':
+        b += L('M200 262 L200 396', 4) + R(195, 276, 10, 16, 3, fill='#C9CED8', stroke=INK, stroke_width=3)
+        b += L('M150 264 L238 350', 13) + L('M150 264 L238 350', 7, bag)
+        b += F('M174 344 Q226 314 270 342 Q270 394 216 400 Q176 396 174 344 Z', bag)
+        b += L('M190 352 Q226 333 258 348', 3.5, '#5A5D66') + L('M196 374 Q226 359 256 368', 5, sp['accent'])
+    else:
+        b += L('M250 264 L160 352', 13) + L('M250 264 L160 352', 7, bag) + F('M130 352 Q148 336 164 352 Q166 386 146 392 Q128 386 130 352 Z', bag)
+    arms = ''
+    for a in (p['aL'], p['aR']):
+        arms += tube(a, c, 18, 26) + C(a[2][0], a[2][1], 12, fill=cd, stroke=INK, stroke_width=5)
+    hands = ''.join(C(a[2][0], a[2][1] + (6 if a[2][1] > 330 else -2), 15, fill=sp['skin'], stroke=INK, stroke_width=6) for a in (p['aL'], p['aR']))
+    return h, b + arms + hands
+
+
+def collar(sp, view):  # 턱 밑까지 올라오는 높은 깃(머리보다 앞)
+    c = '{{c}}'
+    s = F('M162 248 Q200 264 238 248 L242 274 Q200 290 158 274 Z', c)
+    if view == 'front':
+        s += L('M200 257 L200 284', 4) + L('M172 255 v9 M184 259 v9 M216 259 v9 M228 255 v9', 3, INK, opacity=0.35)
+    return s
+
+
+# ---------------------------------------------------------------- 후보
 SPEC = {
     1: dict(name='셔츠와 사원증', hs=0.78, skin='#F7DCC3', hair='part', hairc='#23242C', face=face_lid, pants='#34405E', accent='#F08A2C',
             c='#BCD8F2', copts=['#BCD8F2', '#F4F1EA', '#C9E2C6', '#F3D2C4'], sig='card'),
@@ -351,6 +399,8 @@ SPEC = {
             c='#7C9A6B', copts=['#7C9A6B', '#C7774E', '#6F8FB5', '#D9A441'], sig='mug'),
     4: dict(name='안경과 넥타이', hs=0.78, skin='#F7DCC3', hair='neat', hairc='#1F2026', face=face_glasses, pants='#3A3F4B', accent='#C2543C',
             c='#C2543C', copts=['#C2543C', '#2F5D8A', '#3E7A5E', '#6B5B95'], sig='push'),
+    5: dict(name='회색 점퍼와 슬링백', hs=0.80, skin='#F6D8BE', hair='crop', hairc='#2A2420', face=face_smile, pants='#4F7FB8', accent='#C8392F',
+            c='#8E9299', copts=['#8E9299', '#5E6B7A', '#7D8A70', '#A0785A'], sig='strap'),
 }
 
 
@@ -363,7 +413,7 @@ def darker(hexc, k=0.8):
 def figure(n, pose='sig', expr='neutral', view='front', shadow=True, scarf_up=False):
     sp = SPEC[n]
     pn = sp['sig'] if pose == 'sig' else pose
-    prop = pn if pn in ('card', 'pocket', 'mug', 'push') else None
+    prop = pn if pn in ('card', 'pocket', 'mug', 'push', 'strap') else None
     p = POSE[pn]
     front = held = ''
     if n == 1:
@@ -372,8 +422,10 @@ def figure(n, pose='sig', expr='neutral', view='front', shadow=True, scarf_up=Fa
         low, up = body_coat(sp, p, view, prop)
     elif n == 3:
         low, up = body_knit(sp, p, view, prop)
-    else:
+    elif n == 4:
         low, up, front = body_tie(sp, p, view, prop)
+    else:
+        low, up = body_zip(sp, p, view, prop)
     if pn == 'hold' and view == 'front':  # 두 손으로 쪽지를 든다
         note = G(R(-25, -30, 50, 40, 3, fill='#FFFDF4', stroke=INK, stroke_width=4) + L('M-15 -18 h30 M-15 -9 h22 M-15 0 h26', 2.5, '#9AA3B2'), 'translate(200 352) rotate(-4)')
         hands = ''.join(C(a[2][0], a[2][1] + 6, 17 if n == 3 else 15, fill=sp['skin'], stroke=INK, stroke_width=6) for a in (p['aL'], p['aR']))
@@ -382,6 +434,8 @@ def figure(n, pose='sig', expr='neutral', view='front', shadow=True, scarf_up=Fa
     sc = ''
     if n == 2:
         sc = G(scarf(sp, view, scarf_up), f'translate(0 {p["hdy"] * 0.5:g})')
+    if n == 5:
+        sc = G(collar(sp, view), f'translate(0 {p["hdy"] * 0.5:g})')
     s = E(200, 568, 100, 9, fill='rgba(20,20,20,0.13)') if shadow else ''
     return s + low + G(up + hd + sc + held + front, f'translate(0 {p["bdy"]})')
 
@@ -436,12 +490,13 @@ def scene(n):
 
 
 # ---------------------------------------------------------------- 미리 보기(후보 그림만)
-def preview(out):
-    W, H = 2000, 2080
+def preview(out, only=None):
+    ids = only or sorted(SPEC)
+    W, H = 2000, 520 * len(ids)
     s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#E9EDF4"/>'
-    for i in (1, 2, 3, 4):
+    for k, i in enumerate(ids):
         c = SPEC[i]['c']
-        y = (i - 1) * 520
+        y = k * 520
         s += f'<g transform="translate(10 {y}) scale(0.82)">{fill(figure(i), c)}</g>'
         s += f'<g transform="translate(320 {y + 120}) scale(0.6)">{fill(figure(i, "slump", "hold"), c)}</g>'
         s += f'<g transform="translate(540 {y + 120}) scale(0.6)">{fill(figure(i, "stand", view="back"), c)}</g>'
@@ -460,8 +515,9 @@ TXT = {
     2: ('긴 코트와 목도리', '얼굴은 점 두 개. 어깨와 목도리, 뒷모습으로 말해요.', ['어깨와 뒷모습', '목도리에 턱 묻기', '긴 코트 실루엣']),
     3: ('니트와 머그컵', '포근한 쪽. 두 손과 볼로 말해요.', ['두 손', '볼', '초록 니트']),
     4: ('안경과 넥타이', '단정한 쪽. 안경이 마음을 가리고, 올리면 드러나요.', ['안경 올리기', '풀린 넥타이', '흑백에 색 하나']),
+    5: ('회색 점퍼와 슬링백', '보내 주신 그림에서 온 사람. 늘 웃던 눈이 떠지는 순간으로 말해요.', ['웃던 눈이 떠질 때', '가방 끈을 쥔 손', '회색 집업 점퍼']),
 }
-FILES = {0: 'Zero2-Lineup.dc.html', 1: 'Zero2-1-Shirt.dc.html', 2: 'Zero2-2-Coat.dc.html', 3: 'Zero2-3-Knit.dc.html', 4: 'Zero2-4-Glasses.dc.html'}
+FILES = {0: 'Zero2-Lineup.dc.html', 1: 'Zero2-1-Shirt.dc.html', 2: 'Zero2-2-Coat.dc.html', 3: 'Zero2-3-Knit.dc.html', 4: 'Zero2-4-Glasses.dc.html', 5: 'Zero2-5-Jumper.dc.html'}
 HEAD = """<!doctype html>
 <html lang="ko">
 <head>
@@ -537,23 +593,27 @@ class Component extends DCLogic {{
 
 
 def lineup():
-    o = HEAD % '새 제로 후보 넷'
+    ids = sorted(SPEC)
+    five = len(ids) >= 5
+    fw, fh, h2, pp, tt, sw, sh2, gap, pad = (340, 518, 31, 19, 20, 112, 171, 24, 20) if five else (400, 609, 38, 21, 22, 132, 201, 28, 24)
+    title = '새 제로 후보 다섯' if five else '새 제로 후보 넷'
+    o = HEAD % title
     o += f'<div style="width: 3280px; height: 900px; box-sizing: border-box; padding: 48px 56px; overflow: hidden; background: #E9EDF4; {SANS}; color: #141414; display: flex; flex-direction: column; gap: 24px">\n'
-    o += '<div style="display: flex; align-items: baseline; gap: 28px">\n<h1 style="margin: 0; font-size: 64px; font-weight: 900; line-height: 1.1">새 제로 후보 넷</h1>\n'
+    o += '<div style="display: flex; align-items: baseline; gap: 28px">\n<h1 style="margin: 0; font-size: 64px; font-weight: 900; line-height: 1.1">' + title + '</h1>\n'
     o += '<p style="margin: 0; font-size: 24px; color: #4A5263">어른 직장인, 사람 모습, 조용한 감정 연기. 뼈대는 지금 엔진 그대로예요.</p>\n</div>\n'
-    o += '<div style="display: flex; gap: 28px; flex-grow: 1">\n'
-    for n in (1, 2, 3, 4):
+    o += f'<div style="display: flex; gap: {gap}px; flex-grow: 1">\n'
+    for n in ids:
         name, line, tools = TXT[n]
         c = SPEC[n]['c']
-        o += '<div style="flex: 1 1 0; box-sizing: border-box; padding: 24px; border-radius: 28px; background: #F8FAFD; display: flex; gap: 20px">\n'
-        o += svg(fill(figure(n), c), VB, 400, 609, f'새 제로 {n}번: {name}') + '\n'
+        o += f'<div style="flex: 1 1 0; box-sizing: border-box; padding: {pad}px; border-radius: 28px; background: #F8FAFD; display: flex; gap: 16px">\n'
+        o += svg(fill(figure(n), c), VB, fw, fh, f'새 제로 {n}번: {name}') + '\n'
         o += '<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">\n'
-        o += f'<h2 style="margin: 0; font-size: 38px; font-weight: 900; line-height: 1.2">{n} · {name}</h2>\n'
-        o += f'<p style="margin: 0; font-size: 21px; line-height: 1.45; color: #4A5263">{line}</p>\n'
+        o += f'<h2 style="margin: 0; font-size: {h2}px; font-weight: 900; line-height: 1.2">{n} · {name}</h2>\n'
+        o += f'<p style="margin: 0; font-size: {pp}px; line-height: 1.45; color: #4A5263">{line}</p>\n'
         o += '<p style="margin: 10px 0 0; font-size: 17px; font-weight: 700; color: #4A5263">연기 도구</p>\n'
-        o += '<div style="display: flex; flex-direction: column; gap: 6px">\n' + ''.join(f'<span style="font-size: 22px; font-weight: 700">{t}</span>\n' for t in tools) + '</div>\n'
+        o += '<div style="display: flex; flex-direction: column; gap: 6px">\n' + ''.join(f'<span style="font-size: {tt}px; font-weight: 700">{t}</span>\n' for t in tools) + '</div>\n'
         o += '<div style="margin-top: auto; display: flex; align-items: flex-end; gap: 10px">\n'
-        o += svg(fill(figure(n, shadow=False), c), VB, 132, 201, f'{n}번 실루엣', '; filter: brightness(0)') + '\n'
+        o += svg(fill(figure(n, shadow=False), c), VB, sw, sh2, f'{n}번 실루엣', '; filter: brightness(0)') + '\n'
         o += '<span style="font-size: 17px; color: #4A5263; padding-bottom: 6px">실루엣</span>\n</div>\n'
         o += '</div>\n</div>\n'
     o += '</div>\n</div>\n</x-dc>\n'
@@ -574,7 +634,7 @@ def canvas(root):
     d = os.path.join(root, 'project')
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, FILES[0]), 'w').write(lineup())
-    for n in (1, 2, 3, 4):
+    for n in sorted(SPEC):
         open(os.path.join(d, FILES[n]), 'w').write(board(n))
     for f in FILES.values():
         t = open(os.path.join(d, f)).read()
@@ -587,7 +647,7 @@ if __name__ == '__main__':
     if cmd == 'preview':
         os.makedirs(os.path.join(here, 'out'), exist_ok=True)
         o = os.path.join(here, 'out', 'preview.svg')
-        preview(o)
+        preview(o, [int(x) for x in sys.argv[2:]] or None)
         subprocess.run(['rsvg-convert', '-w', '2000', o, '-o', o.replace('.svg', '.png')], check=True)
         print(o.replace('.svg', '.png'))
     elif cmd == 'canvas':
