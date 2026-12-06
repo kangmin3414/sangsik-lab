@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>새 제로 표정·자세 시트</title>
+<style>html,body{margin:0;background:#E9EDF4}</style>
+<script src="../../shorts/engine.js"></script>
+<script src="../../zw/face2.js"></script>
+<script src="../../zw/act.js"></script>
+<script src="../../zw/gf.js"></script>
+<script src="../../zw/zero2.js"></script>
+</head><body>
+<svg id="st" xmlns="http://www.w3.org/2000/svg" width="1920" height="1500" viewBox="0 0 1920 1500">
+<defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath></defs>
+<g id="g"></g></svg>
+<script>
+const T = (x, y, s, fs = 22, wt = 700, fill = '#141414') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${FONT}" font-weight="${wt}" font-size="${fs}" fill="${fill}">${s}</text>`;
+const fix = n => ({ expr: n, prev: n, k: 1, blink: 0 });
+let h = `<rect width="1920" height="1500" fill="#E9EDF4"/>` + `<text x="48" y="64" font-family="${FONT}" font-weight="900" font-size="40" fill="#141414">새 제로 · 엔진 표정·자세 시트</text>`;
+// 자세
+const poses = [['서기', {}], ['주머니', { pocket: true }], ['손인사', { pose: '손인사' }], ['만세', { pose: '만세', expr: 'z빵긋' }], ['턱괴기', { pose: '턱괴기', armFront: 'R', expr: 'c읽기' }], ['웅크림', { pose: '웅크림', expr: 'c꾹', headDy: 8 }],
+  ['걷기 1', { pose: walkPose(0.6, 0.8) }], ['걷기 2', { pose: walkPose(2.2, 0.8) }], ['걷기 3', { pose: walkPose(3.8, 0.8) }], ['뒷모습', { back: true }], ['뒤 · 걷기', { back: true, pose: walkPose(2.2, 0.8) }], ['고개 숙임', { pocket: true, tilt: 7, headDy: 9, expr: 'c꾹' }]];
+poses.forEach(([lab, o], i) => { const x = 110 + i * 155, y = 470;
+  h += `<rect x="${x - 72}" y="96" width="144" height="420" rx="18" fill="#F8FAFD"/>` + gfBlob(x, y, 50) + zero2(Object.assign({ x, y, s: 0.62, t: 0, still: true, noBlink: true, ex: fix(o.expr || 'c기본') }, o)) + T(x, 506, lab, 20); });
+// 표정
+const exs = ['c기본', 'c꾹', 'c읽기', 'c뭉클', 'c멋쩍', 'z기본', 'z빵긋', 'z설렘', 'z히죽', 'z당황', 'z민망', 'z의심', 'z멍', 'z울먹', 'z엉엉', 'z삐짐', 'z버럭', 'z충격', 'z소름', 'z멘붕', 'z결심', 'z졸음', 'z하품', '기본', '신남', '놀람', '걱정', '겁먹음', '지침', '뿌듯'];
+exs.forEach((n, i) => { const c = i % 10, r = Math.floor(i / 10), x = 48 + c * 184, y = 560 + r * 290;
+  h += `<rect x="${x}" y="${y}" width="170" height="270" rx="18" fill="#F8FAFD"/>`;
+  h += `<svg x="${x + 5}" y="${y + 8}" width="160" height="214" viewBox="80 30 240 320">` + zero2({ x: 200, y: 560, s: 1, t: 1.3, still: true, noBlink: true, ex: fix(n), scarf: n === 'c뭉클' ? 1 : 0, pocket: true }) + `</svg>` + T(x + 85, y + 254, n, 22, 700, n[0] === 'c' ? '#141414' : '#4A5263'); });
+// 목도리 0 → 1
+[0, 0.33, 0.66, 1].forEach((k, i) => { const x = 48 + i * 184, y = 1430; });
+document.getElementById('g').innerHTML = h;
+window.READY = 1;
+</script></body></html>
