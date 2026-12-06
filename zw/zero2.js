@@ -15,6 +15,7 @@
    생김새 옵션(인물 표 Z2_CAST에 들어 있고, 부를 때 덮어쓸 수 있다):
      outfit 'coat' | 'suit' | 'shirt' | 'vest' | 'knit' | 'cardi' | 'puffer' | 'lab' · coat(겉옷 색) · inner(안쪽 옷 색) · sleeveC · pants · shoe
      hairStyle 'swept' | 'side' | 'bob' | 'perm' | 'short' | 'thin' | 'bun' | 'pony' | 'wave' · hair(색) · temple(옆머리 새치 색) · skin · pin(핀 · 머리끈 색)
+     hat 'gat'(갓) · beard(턱수염 색) · robe(도포 여밈) · sash(허리끈 색) · hemY(긴 옷 자락 높이) · sleeveW(소매 굵기)
      scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(여자 몸: 좁은 어깨 · 들어간 허리 · 긴 다리) · crop(윗옷이 허리에서 끝남) · figure: false(허리선 없이)
      build { tx, ty, K }(몸 비율: 어깨 폭 · 몸통 길이 · 다리 길이. slim이면 Z2.SLIM)
      glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · pretty(홍채 · 눈빛 · 꼬리 올라간 속눈썹) · iris(색) · lip(입술 색) · faceRx · faceRy · eyeK · eyeDy · browK · browDy · browC · mouthK · mouthDy · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
@@ -108,6 +109,12 @@ const Z2_HAIR = {
     back: z2Hp('M66 176 Q52 40 200 34 Q348 40 334 176 Q352 220 334 256 Q354 294 328 326 Q200 350 72 326 Q46 294 66 256 Q48 220 66 176 Z', c) + z2Ln('M132 150 Q120 210 138 262 Q126 292 140 322 M268 150 Q280 210 262 262 Q274 292 260 322 M200 130 Q192 220 204 330', 4, 0.2) + z2Ring })
 };
 
+/* 갓(머리 로컬 좌표). hat: 'gat' — 머리와 같이 기울고 움직인다 */
+const Z2_GAT_STRAP = `<path d="M100 104 Q84 210 168 270 M300 104 Q316 210 232 270" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
+const Z2_GAT = `<ellipse cx="200" cy="86" rx="198" ry="36" fill="#2A2A30" fill-opacity=".8" stroke="${INK}" stroke-width="7"/>` +
+  `<path d="M146 86 L158 -30 Q200 -42 242 -30 L254 86 Q200 102 146 86 Z" fill="#2A2A30" ${z2SJ} stroke-width="7"/><path d="M149 66 Q200 82 251 66" fill="none" stroke="#5E5E6A" stroke-width="6" stroke-linecap="round"/>` +
+  `<path d="M170 -8 Q168 30 164 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".18"/>`;
+
 function z2Person(o) {
   const t = o.t || 0, seed = o.seed || 1;
   const ex = o.ex || { expr: o.expr || 'c기본', prev: o.expr || 'c기본', k: 1, blink: 0 };
@@ -156,12 +163,12 @@ function z2Person(o) {
   h += `<g transform="translate(${sh} ${f1(-breath)})">`;
   // 목
   h += B ? `<rect x="189" y="240" width="22" height="38" rx="6" fill="${skin}" ${S} stroke-width="6"/>` : `<rect x="186" y="246" width="28" height="30" rx="6" fill="${skin}" ${S} stroke-width="6"/>`;
-  const sw = kind === 'puffer' ? 23 : o.slim ? 13 : 18, so = sw + 8;
+  const sw = o.sleeveW || (kind === 'puffer' ? 23 : o.slim ? 13 : 18), so = sw + 8;
   const sleeves = z2Tube(armL, slv, sw * lw, so * lw) + z2Tube(armR, slv, sw * lw, so * lw);
   const hid = (o.behind && !back) || (o.cross && back);   // 팔이 몸에 가려지는 경우: 몸보다 먼저 그린다
   if (hid) h += sleeves;
   // 몸통
-  const hemY = kind === 'coat' ? 456 : 450;
+  const hemY = o.hemY || (kind === 'coat' ? 456 : 450);
   const shl = (xl, xr) => `M${xl} 280 Q${xl} 261 ${xl + 20} 257 Q200 246 ${xr - 20} 257 Q${xr} 261 ${xr} 280`;   // 둥근 어깨
   let bp = long ? `${shl(134 - W, 266 + W)} L${f1(282 + W + hx)} ${hemY} Q${f1(200 + hx)} ${hemY + 18} ${f1(118 - W + hx)} ${hemY} Z`
     : kind === 'suit' ? `${shl(132 - W, 268 + W)} L${f1(276 + W + hx)} 430 Q${f1(200 + hx)} 444 ${f1(124 - W + hx)} 430 Z`
@@ -184,7 +191,11 @@ function z2Person(o) {
   const rib = rc => !rc ? '' : `<path d="M197 284 L189 305 L199 300 Z" fill="${rc}" ${SJ} stroke-width="3.5"/><path d="M203 284 L211 305 L201 300 Z" fill="${rc}" ${SJ} stroke-width="3.5"/><path d="M200 281 L185 272 L186 291 Z" fill="${rc}" ${SJ} stroke-width="4"/><path d="M200 281 L215 272 L214 291 Z" fill="${rc}" ${SJ} stroke-width="4"/><circle cx="200" cy="281" r="5" fill="${rc}" ${S} stroke-width="3"/>`;
   const btn = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cd}" ${S} stroke-width="3"/>`;
   if (!back) {
-    if (long) {
+    if (long && o.robe) {
+      h += `<path d="M226 256 L194 316 L184 308 L212 256 Z" fill="#fff" ${SJ} stroke-width="5"/><path d="M174 256 L216 334 L204 342 L160 278 Z" fill="${cd}" ${SJ} stroke-width="5"/><path d="M178 258 L214 328" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>` +
+        `<path d="M206 338 L${f1(204 + hem)} ${hemY + 10}" fill="none" ${S} stroke-width="4" stroke-linecap="round" opacity=".4"/>`;
+      if (o.sash) h += `<path d="M${146 - W} 356 Q200 370 ${254 + W} 356" fill="none" ${S} stroke-width="14" stroke-linecap="round"/><path d="M${146 - W} 356 Q200 370 ${254 + W} 356" fill="none" stroke="${o.sash}" stroke-width="8" stroke-linecap="round"/><path d="M216 364 L212 424 M226 362 L228 418" fill="none" ${S} stroke-width="9" stroke-linecap="round"/><path d="M216 364 L212 424 M226 362 L228 418" fill="none" stroke="${o.sash}" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (long) {
       if (!scarfOn || kind === 'lab') h += vneck(322) + (kind === 'lab' || o.tie || o.bow ? wings : '') + tie(o.tie) + bow(o.bow);
       h += lapels(322);
       h += `<path d="M200 326 L${f1(200 + hem)} ${hemY + 10}" fill="none" ${S} stroke-width="4" stroke-linecap="round" opacity=".5"/>` + btn(213, 362) + btn(213, 404);
@@ -277,10 +288,12 @@ function z2Person(o) {
     if (o.stache) h += `<path d="M174 221 Q188 209 200 218 Q212 209 226 221 Q214 231 200 224 Q186 231 174 221 Z" fill="${o.stache}" ${SJ} stroke-width="5"/>`;
     const mk = (ex.k < 1 ? 0.7 + 0.3 * ex.k : 1) * (o.mouthK || Z2.MOUTH), mdy = (o.stache ? 6 : 0) + (o.mouthDy || 0);
     h += `<g transform="translate(200 ${235 + mdy}) scale(${f1(mk * 100) / 100}) translate(-200 -235)">${o.lip && e.mouthFill === 'none' ? `<ellipse cx="200" cy="238" rx="10" ry="5" fill="${o.lip}" opacity=".9"/>` : ''}<path d="${e.mouth}" fill="${e.mouthFill}" ${S} stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    if (o.beard) h += `<path d="M168 248 Q200 264 232 248 Q230 300 200 324 Q170 300 168 248 Z" fill="${o.beard}" ${SJ} stroke-width="5"/>`;
     if (e.fx) h += typeof e.fx === 'function' ? e.fx(t, look) : e.fx;
     if (e.sweat || o.sweat) { const sd = (t * 40) % 30; h += `<path d="M306 ${112 + sd * 0.4} Q292 ${138 + sd * 0.4} 306 ${148 + sd * 0.4} Q320 ${138 + sd * 0.4} 306 ${112 + sd * 0.4} Z" fill="#9ED8FF" ${S} stroke-width="5"/>`; }
     h += `</g>`;
   }
+  if (o.hat === 'gat') h += (back ? '' : Z2_GAT_STRAP) + Z2_GAT;
   h += `</g>`; // 머리
 
   // 목도리(머리보다 앞). scarf 0 → 1: 턱을 묻는다
@@ -333,8 +346,14 @@ const Z2_EXTRA = [
   { k: 1.02, outfit: 'knit', coat: '#8A8F9C', pants: '#3B4459', shoe: '#4A362B', hairStyle: 'side', hair: '#4A3A35', glasses: 'square' },                         // 동료(남, 안경)
   Object.assign({ k: 0.97, hs: 0.74, outfit: 'suit', coat: '#E3D2B2', inner: '#FFF6E8', tie: false, skirt: '#4F5F78', skirtLen: 512, pants: '#4A4458', shoe: '#2B2B2B', hairStyle: 'wave', hair: '#5A3528', earring: '#F2C14E', iris: '#7A8A4E' }, Z2_GIRL)   // 동료(여, 웨이브 + 재킷)
 ];
+/* 옛사람(세한도 편): 갓과 도포. 초상이 전하는 인물이지만 얼굴은 지어낸 것이다 */
+const Z2_OLD = {
+  chusa: { k: 0.98, outfit: 'coat', robe: true, coat: '#EFE9DA', sash: '#3F4A6B', hemY: 516, sleeveW: 25, pants: '#EFE9DA', shoe: '#2B2B2B', scarfOn: false, bag: false, hairStyle: 'side', hair: '#3A3A3E', temple: '#9A9AA2', stache: '#55555C', beard: '#55555C', wrinkle: 'brow', browW: 10, hat: 'gat' },
+  sangjeok: { k: 0.96, outfit: 'coat', robe: true, coat: '#C9D3DC', sash: '#6B4A36', hemY: 516, sleeveW: 24, pants: '#EFE9DA', shoe: '#2B2B2B', scarfOn: false, bag: false, hairStyle: 'side', hair: '#2B2B2B', stache: '#2B2B2B', hat: 'gat' }
+};
 const z2Of = spec => o => z2Person(Object.assign({}, spec, o, { s: (o.s || 1) * (spec.k || 1) }));
 const zero2 = z2Person, zero2w = z2Of(Z2_CAST.zeroW);
 const z2Boss = z2Of(Z2_CAST.boss), z2Seoyun = z2Of(Z2_CAST.seoyun), z2Taeho = z2Of(Z2_CAST.taeho), z2Mom = z2Of(Z2_CAST.mom);
 const z2Doc = z2Of(Z2_CAST.doc), z2Grandpa = z2Of(Z2_CAST.grandpa), z2Grandma = z2Of(Z2_CAST.grandma);
 const z2Extra = i => z2Of(Z2_EXTRA[((i % Z2_EXTRA.length) + Z2_EXTRA.length) % Z2_EXTRA.length]);
+const z2Chusa = z2Of(Z2_OLD.chusa), z2Sangjeok = z2Of(Z2_OLD.sangjeok);

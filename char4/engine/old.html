@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>html,body{margin:0;background:#F1E6CC}</style>
+<script src="../../shorts/engine.js"></script><script src="../../zw/face2.js"></script><script src="../../zw/act.js"></script><script src="../../zw/gf.js"></script><script src="../../zw/zero2.js"></script></head><body>
+<svg id="st" xmlns="http://www.w3.org/2000/svg" width="1920" height="700" viewBox="0 0 1920 700"><defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath></defs><g id="g"></g></svg>
+<script>
+const fix = n => ({ expr: n, prev: n, k: 1, blink: 0 }), b = { t: 0, still: true, noBlink: true, y: 640, s: 1.05 };
+let h = '';
+[[z2Chusa, {}], [z2Chusa, { back: true }], [z2Chusa, { pose: walkPose(2.2, 0.8) }], [z2Chusa, { ex: fix('c읽기'), behind: true }], [z2Sangjeok, {}], [z2Sangjeok, { back: true }], [zero2, { hat: 'gat' }], [zero2, { hat: 'gat', scarf: 0.8, ex: fix('c멋쩍') }], [zero2, { hat: 'gat', back: true }]].forEach(([fn, o], i) => { h += gfBlob(120 + i * 210, 640, 70) + fn(Object.assign({ x: 120 + i * 210, ex: fix('c기본') }, b, o)); });
+document.getElementById('g').innerHTML = h; window.READY = 1;
+</script></body></html>
