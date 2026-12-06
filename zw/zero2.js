@@ -16,7 +16,7 @@
      outfit 'coat' | 'suit' | 'shirt' | 'vest' | 'knit' | 'cardi' | 'puffer' | 'lab' · coat(겉옷 색) · inner(안쪽 옷 색) · sleeveC · pants · shoe
      hairStyle 'swept' | 'side' | 'bob' | 'perm' | 'short' | 'thin' | 'bun' | 'pony' | 'wave' · hair(색) · temple(옆머리 새치 색) · skin · pin(핀 · 머리끈 색)
      scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(가는 팔다리)
-     glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · eyeK · eyeDy · browK · mouthK · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
+     glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · pretty(홍채 · 눈빛 · 꼬리 올라간 속눈썹) · iris(색) · lip(입술 색) · faceRx · faceRy · eyeK · eyeDy · browK · browDy · browC · mouthK · mouthDy · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
    조용한 연기용 표정(c로 시작): c기본 · c꾹 · c읽기 · c뭉클 · c멋쩍.  말할 때 입: z2Talk('c기본', 소리 크기 0~1) */
 const Z2 = { skin: '#F7DCC3', hair: '#3A2A22', coat: '#C9A26B', scarf: '#2F7F86', pants: '#3A3F4B', strap: '#6B4A36', boot: '#4A362B', shirt: '#F6F4EE',
   HS: 0.74, HEADUP: 9, LEG: 1.15, EYE: 0.6, BROW: 0.74, BROWDY: 12, MOUTH: 0.74 };
@@ -43,7 +43,7 @@ const z2SJ = `stroke="${INK}" stroke-linejoin="round"`;
 const z2Hp = (d, c, w = 6) => `<path d="${d}" fill="${c}" ${z2SJ} stroke-width="${w}"/>`;
 const z2Ln = (d, w = 4, op = 0.3) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
 const Z2_FRINGE = 'M84 174 Q72 52 200 44 Q328 52 316 174 Q312 132 286 112 Q268 136 248 120 Q234 144 216 124 Q200 146 184 124 Q166 144 152 120 Q132 136 114 112 Q88 132 84 174 Z';   // 가볍게 내린 앞머리
-const z2Wisp = c => z2Hp('M86 158 Q74 204 88 250 Q98 216 100 174 Z', c) + z2Hp('M314 158 Q326 204 312 250 Q302 216 300 174 Z', c);                                                              // 귀 앞 잔머리
+const z2Wisp = c => z2Hp('M92 164 Q82 208 93 250 Q98 216 99 180 Z', c, 5) + z2Hp('M308 164 Q318 208 307 250 Q302 216 301 180 Z', c, 5);                                                              // 귀 앞 잔머리
 const z2Ring = `<path d="M120 96 Q200 58 280 96" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".28"/>`;                                                           // 머리 윤기
 const z2Shine = `<path d="M130 86 Q166 64 206 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".22"/>`;
 const Z2_HAIR = {
@@ -59,12 +59,13 @@ const Z2_HAIR = {
       (o.temple ? `<path d="M93 172 Q94 142 114 122 L113 146 Q103 158 99 178 Z" fill="${o.temple}"/><path d="M307 172 Q306 142 286 122 L287 146 Q297 158 301 178 Z" fill="${o.temple}"/>` : ''),
     back: z2Hp('M86 196 Q72 50 200 44 Q328 50 314 196 Q310 232 276 246 Q200 258 124 246 Q90 232 86 196 Z', c) +
       (o.temple ? `<path d="M96 208 Q100 230 126 240 L130 226 Q110 220 104 204 Z" fill="${o.temple}"/><path d="M304 208 Q300 230 274 240 L270 226 Q290 220 296 204 Z" fill="${o.temple}"/>` : '') }),
-  // 서윤: 끝이 안으로 말린 단발 + 가볍게 내린 앞머리 + 옆 잔머리 + 작은 핀
+  // 서윤: 옆 가르마 중단발. 한쪽은 얼굴선을 따라 내려오고 끝이 안으로 말린다, 다른 쪽은 귀 뒤로 넘겨 핀으로 고정
   bob: (c, t, o) => ({
-    behind: z2Hp('M66 170 Q54 40 200 34 Q346 40 334 170 Q344 236 316 262 Q288 282 258 270 Q280 262 288 240 L112 240 Q120 262 142 270 Q112 282 84 262 Q56 236 66 170 Z', c),
-    front: z2Wisp(c) + z2Hp(Z2_FRINGE, c) + z2Ring +
-      (o.pin === false ? '' : `<g transform="translate(272 118) rotate(24)"><rect x="-17" y="-6" width="34" height="12" rx="6" fill="${o.pin || '#F2C14E'}" ${z2SJ} stroke-width="4"/></g>`),
-    back: z2Hp('M66 176 Q54 40 200 34 Q346 40 334 176 Q344 238 316 264 Q290 284 258 274 Q200 286 142 274 Q110 284 84 264 Q56 238 66 176 Z', c) + z2Ln('M150 120 Q144 196 154 262 M250 120 Q256 196 246 262', 4, 0.2) + z2Ring }),
+    behind: z2Hp('M66 170 Q54 40 200 34 Q346 40 334 170 Q346 240 322 280 Q296 304 262 290 Q280 270 272 236 L128 236 Q120 270 138 290 Q104 304 78 280 Q54 240 66 170 Z', z2Dark(c, 0.88)),
+    front: z2Hp('M66 172 Q54 40 200 34 Q346 40 334 172 Q322 160 306 150 Q290 110 238 88 Q176 100 134 146 Q114 172 110 214 Q104 256 118 288 Q88 274 74 232 Q64 200 66 172 Z', c) +
+      z2Ln('M232 82 Q168 92 124 140 Q102 170 98 220', 4, 0.2) + z2Ring +
+      (o.pin === false ? '' : `<g transform="translate(290 132) rotate(52)"><rect x="-17" y="-6" width="34" height="12" rx="6" fill="${o.pin || '#F2C14E'}" ${z2SJ} stroke-width="4"/></g>`),
+    back: z2Hp('M66 176 Q54 40 200 34 Q346 40 334 176 Q346 244 322 282 Q294 304 262 294 Q200 304 138 294 Q106 304 78 282 Q54 244 66 176 Z', c) + z2Ln('M150 120 Q144 200 154 282 M250 120 Q256 200 246 282', 4, 0.2) + z2Ring }),
   // 엄마: 짧은 파마머리
   perm: c => ({
     behind: z2Hp('M80 178 Q54 214 84 244 Q94 264 120 256 L280 256 Q306 264 316 244 Q346 214 320 178 Z', c),
@@ -89,17 +90,18 @@ const Z2_HAIR = {
     front: z2Hp('M86 178 Q78 56 200 50 Q322 56 314 178 Q302 112 214 98 L200 122 L186 98 Q98 112 86 178 Z', c) + z2Shine,
     back: z2Hp('M84 196 Q72 50 200 44 Q328 50 316 196 Q312 240 272 256 Q200 268 128 256 Q88 240 84 196 Z', c) + `<circle cx="200" cy="112" r="42" fill="${c}" ${z2SJ} stroke-width="6"/>` +
       `<path d="M158 84 L246 138" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M158 84 L246 138" fill="none" stroke="#C9A26B" stroke-width="4" stroke-linecap="round"/>` }),
-  // 동료: 높이 묶은 머리(한 박자 늦게 흔들린다) + 머리끈
+  // 동료: 높이 묶은 머리(한 박자 늦게 흔들린다) + 옆으로 넘긴 앞머리 + 귀 앞 잔머리 + 머리끈
   pony: (c, t, o) => { const a = f1(Math.sin(t * 3.2 + (o.seed || 1)) * 7), tie = o.pin || '#F28FA0'; return {
-    behind: `<g transform="rotate(${a} 300 90)">${z2Hp('M284 74 Q366 50 392 132 Q408 222 362 296 Q346 310 334 294 Q356 226 334 168 Q316 126 282 108 Z', c)}${z2Ln('M346 122 Q374 184 356 252', 4, 0.2)}</g>`,
-    front: z2Wisp(c) + z2Hp(Z2_FRINGE, c) + z2Ring + `<ellipse cx="298" cy="88" rx="16" ry="21" fill="${tie}" ${z2SJ} stroke-width="5"/>`,
+    behind: `<g transform="rotate(${a} 300 90)">${z2Hp('M284 74 Q366 50 392 132 Q408 222 368 290 Q352 318 326 306 Q352 288 350 262 Q356 220 334 168 Q316 126 282 108 Z', z2Dark(c, 0.88))}${z2Ln('M346 122 Q374 184 358 250', 4, 0.2)}</g>`,
+    front: z2Wisp(c) + z2Hp('M84 176 Q72 52 200 44 Q328 52 316 176 Q314 162 306 150 Q290 110 238 88 Q178 100 138 142 Q120 160 112 186 Q100 172 92 178 Q86 178 84 176 Z', c) + z2Ln('M232 82 Q172 92 130 134', 4, 0.2) + z2Ring +
+      `<ellipse cx="298" cy="88" rx="16" ry="21" fill="${tie}" ${z2SJ} stroke-width="5"/>`,
     back: z2Hp('M84 196 Q70 46 200 40 Q330 46 316 196 Q312 236 276 250 Q200 262 124 250 Q88 236 84 196 Z', c) + z2Ring +
       `<g transform="rotate(${a} 200 96)">${z2Hp('M180 92 Q200 74 220 92 Q244 196 212 292 Q200 304 188 292 Q156 196 180 92 Z', c)}</g><ellipse cx="200" cy="94" rx="24" ry="14" fill="${tie}" ${z2SJ} stroke-width="5"/>` }; },
-  // 동료: 어깨까지 오는 웨이브 + 옆 가르마
+  // 동료: 어깨를 덮는 굵은 웨이브 + 옆 가르마
   wave: c => ({
-    behind: z2Hp('M70 170 Q56 40 200 34 Q344 40 330 170 Q346 214 330 250 Q348 286 322 318 Q296 334 276 316 Q292 288 282 262 L118 262 Q108 288 124 316 Q104 334 78 318 Q52 286 70 250 Q54 214 70 170 Z', c),
-    front: z2Wisp(c) + z2Hp('M84 176 Q72 52 200 44 Q328 52 316 176 Q312 132 284 110 Q236 92 172 120 Q130 136 106 162 Q92 170 84 176 Z', c) + z2Ring,
-    back: z2Hp('M68 176 Q54 40 200 34 Q346 40 332 176 Q348 220 332 256 Q350 292 322 322 Q200 346 78 322 Q50 292 68 256 Q52 220 68 176 Z', c) + z2Ln('M132 150 Q120 210 138 262 Q126 292 140 320 M268 150 Q280 210 262 262 Q274 292 260 320 M200 130 Q192 220 204 326', 4, 0.2) + z2Ring })
+    behind: z2Hp('M68 170 Q54 40 200 34 Q346 40 332 170 Q350 212 334 250 Q354 288 330 324 Q300 344 274 322 Q292 292 276 240 L124 240 Q108 292 126 322 Q100 344 70 324 Q46 288 66 250 Q50 212 68 170 Z', z2Dark(c, 0.88)) + z2Ln('M90 236 Q80 268 96 300 M310 236 Q320 268 304 300', 4, 0.2),
+    front: z2Hp('M68 172 Q54 40 200 34 Q346 40 332 172 Q322 158 306 140 Q288 108 238 88 Q178 100 136 144 Q114 170 108 214 Q104 250 118 282 Q92 268 78 236 Q66 206 68 172 Z', c) + z2Ln('M232 82 Q168 92 124 140 Q102 170 98 222', 4, 0.2) + z2Ring,
+    back: z2Hp('M66 176 Q52 40 200 34 Q348 40 334 176 Q352 220 334 256 Q354 294 328 326 Q200 350 72 326 Q46 294 66 256 Q48 220 66 176 Z', c) + z2Ln('M132 150 Q120 210 138 262 Q126 292 140 322 M268 150 Q280 210 262 262 Q274 292 260 322 M200 130 Q192 220 204 330', 4, 0.2) + z2Ring })
 };
 
 function z2Person(o) {
@@ -212,40 +214,50 @@ function z2Person(o) {
   const H = (Z2_HAIR[o.hairStyle] || Z2_HAIR.swept)(hair, t, o);
   h += `<g transform="rotate(${f1(tilt)} 200 280) translate(0 ${f1((o.headDy || 0) - Z2.HEADUP)})${hsq} translate(200 280) scale(${HS}) translate(-200 -280)">`;
   if (!back) h += H.behind;
-  h += `<circle cx="90" cy="190" r="17" fill="${skin}" ${S} stroke-width="6"/><circle cx="310" cy="190" r="17" fill="${skin}" ${S} stroke-width="6"/>`;
-  h += `<ellipse cx="200" cy="170" rx="110" ry="110" fill="${skin}" ${S} stroke-width="8"/>`;
+  const frx = o.faceRx || 110, fry = o.faceRy || 110;   // 얼굴형: 조금 갸름하게 할 수 있다
+  h += `<circle cx="${200 - frx}" cy="190" r="17" fill="${skin}" ${S} stroke-width="6"/><circle cx="${200 + frx}" cy="190" r="17" fill="${skin}" ${S} stroke-width="6"/>`;
+  h += `<ellipse cx="200" cy="170" rx="${frx}" ry="${fry}" fill="${skin}" ${S} stroke-width="8"/>`;
   if (back) h += H.back;
   else {
+    if (o.earring) h += `<circle cx="${198 - frx}" cy="215" r="6.5" fill="${o.earring}" ${S} stroke-width="4"/><circle cx="${202 + frx}" cy="215" r="6.5" fill="${o.earring}" ${S} stroke-width="4"/>`;
     h += H.front;
     const turn = o.turn || 0;
     h += `<g transform="translate(${f1(turn * (o.turnK || 20))} 0)">`;
     if (o.wrinkle === 'brow' || o.wrinkle === 'old') h += z2Ln('M172 138 Q200 131 228 138', 4, 0.32) + (o.wrinkle === 'old' ? z2Ln('M178 120 Q200 114 222 120', 4, 0.28) : '');
     if (o.wrinkle === 'smile' || o.wrinkle === 'old') h += z2Ln('M161 222 Q155 232 160 242 M239 222 Q245 232 240 242', 4, o.wrinkle === 'old' ? 0.3 : 0.2);
     if (o.cheek) { const ck = o.cheek === true ? 0.38 : o.cheek; h += `<ellipse cx="142" cy="220" rx="16" ry="9" fill="#FF8FA8" opacity="${ck}"/><ellipse cx="258" cy="220" rx="16" ry="9" fill="#FF8FA8" opacity="${ck}"/>`; }
-    if (o.earring) h += `<circle cx="88" cy="215" r="6.5" fill="${o.earring}" ${S} stroke-width="4"/><circle cx="312" cy="215" r="6.5" fill="${o.earring}" ${S} stroke-width="4"/>`;
     if (e.fxUnder) h += typeof e.fxUnder === 'function' ? e.fxUnder(t, look) : e.fxUnder;
     if (e.blush) h += `<ellipse cx="146" cy="216" rx="16" ry="8" fill="#FF9BB0" opacity=".7"/><ellipse cx="254" cy="216" rx="16" ry="8" fill="#FF9BB0" opacity=".7"/>`;
     const by = 1 - 0.92 * blink, k = o.eyeK || Z2.EYE;
     h += `<g transform="translate(${f1(look[0] * 6)} ${f1(look[1] * 4.5 + (o.eyeDy || 0))}) translate(0 190) scale(1 ${f1(by * 100) / 100}) translate(0 -190)">`;
     const pl = e.whites ? ` transform="translate(${f1(look[0] * 8)} ${f1(look[1] * 6)})"` : '';
+    const DK = '#231A22';
     for (const [cx, d] of [[165, e.eyeL], [235, e.eyeR]]) {
+      const round = e.eyeFill !== 'none' && !e.whites && / A/.test(d), sg = cx < 200 ? -1 : 1;   // sg: 바깥쪽 방향
       h += `<g transform="translate(${cx} 190) scale(${k}) translate(${-cx} -190)">`;
       if (e.whites) h += `<circle cx="${cx}" cy="188" r="25" fill="#fff" ${S} stroke-width="7"/>`;
-      h += `<path${pl} d="${d}" fill="${e.eyeFill}" ${S} stroke-width="${e.eyeSW}" stroke-linecap="round"/>`;
-      const round = e.eyeFill !== 'none' && !e.whites && / A/.test(d);   // 동그란 눈일 때만: 속눈썹 선과 눈빛
-      if (round && o.lash) h += `<path d="M${cx - 17} 189 Q${cx} 165 ${cx + 17} 189" fill="none" ${S} stroke-width="6" stroke-linecap="round"/>`;
-      if (round && (o.lash || o.shine)) h += `<circle cx="${cx - 4}" cy="184" r="4.6" fill="#fff"/><circle cx="${cx + 5}" cy="196" r="2.2" fill="#fff" opacity=".8"/>`;
+      if (round && o.pretty) {   // 예쁜 눈: 세로로 긴 눈동자 + 홍채 + 눈빛 둘 + 꼬리가 올라간 속눈썹 선
+        h += `<ellipse cx="${cx}" cy="190" rx="13" ry="15.5" fill="${DK}"/><ellipse cx="${cx}" cy="196.5" rx="9" ry="8.2" fill="${o.iris || '#8A5A3C'}"/><circle cx="${cx}" cy="193" r="4.6" fill="${DK}"/>` +
+          `<circle cx="${cx - 4.5}" cy="183.5" r="4.8" fill="#fff"/><circle cx="${cx + 5.5}" cy="199" r="2.4" fill="#fff" opacity=".85"/>` +
+          `<path d="M${cx - sg * 14} 188 Q${cx - sg * 2} 164 ${cx + sg * 17} 183 Q${cx + sg * 22} 180 ${cx + sg * 25} 174" fill="none" stroke="${DK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else {
+        h += `<path${pl} d="${d}" fill="${e.eyeFill}" ${S} stroke-width="${e.eyeSW}" stroke-linecap="round"/>`;
+        if (round && o.lash) h += `<path d="M${cx - 17} 189 Q${cx} 165 ${cx + 17} 189" fill="none" ${S} stroke-width="6" stroke-linecap="round"/>`;
+        if (round && (o.lash || o.shine)) h += `<circle cx="${cx - 4}" cy="184" r="4.6" fill="#fff"/><circle cx="${cx + 5}" cy="196" r="2.2" fill="#fff" opacity=".8"/>`;
+        if (o.pretty && e.eyeFill === 'none') h += `<path d="M${cx + sg * 15} 195 l${sg * 7} -5" fill="none" ${S} stroke-width="5" stroke-linecap="round"/>`;   // 감은 눈에도 속눈썹 꼬리
+      }
       h += `</g>`;
     }
-    if (o.lash && !e.whites) { const q = 17 * k + 1; h += `<path d="M${f1(165 - q)} 189 l-6 -5 M${f1(235 + q)} 189 l6 -5" fill="none" ${S} stroke-width="4" stroke-linecap="round"/>`; }
+    if (o.lash && !o.pretty && !e.whites) { const q = 17 * k + 1; h += `<path d="M${f1(165 - q)} 189 l-6 -5 M${f1(235 + q)} 189 l6 -5" fill="none" ${S} stroke-width="4" stroke-linecap="round"/>`; }
     h += `</g>`;
     const bq = b => `M${f1(b[0])} ${f1(b[1])} Q${f1(b[2])} ${f1(b[3])} ${f1(b[4])} ${f1(b[5])}`;
-    for (const [cx, b] of [[164, bL], [236, bR]]) h += `<g transform="translate(${cx} ${150 + Z2.BROWDY}) scale(${o.browK || Z2.BROW}) translate(${-cx} -150)"><path d="${bq(b)}" fill="none" ${S} stroke-width="${o.browW || 9}" stroke-linecap="round"/></g>`;
+    const browC = o.browC || (o.pretty ? z2Dark(hair, 0.62) : INK);
+    for (const [cx, b] of [[164, bL], [236, bR]]) h += `<g transform="translate(${cx} ${150 + Z2.BROWDY + (o.browDy || 0)}) scale(${o.browK || Z2.BROW}) translate(${-cx} -150)"><path d="${bq(b)}" fill="none" stroke="${browC}" stroke-width="${o.browW || 9}" stroke-linecap="round"/></g>`;
     if (o.glasses) { const g = o.glasses === 'square' ? x => `<rect x="${x - 27}" y="168" width="54" height="44" rx="10" fill="#fff" fill-opacity=".26" ${S} stroke-width="6"/>` : x => `<circle cx="${x}" cy="190" r="27" fill="#fff" fill-opacity=".26" ${S} stroke-width="6"/>`;
       h += g(162) + g(238) + `<path d="M189 188 Q200 181 211 188 M135 186 L106 181 M265 186 L294 181" fill="none" ${S} stroke-width="5" stroke-linecap="round"/><path d="M146 178 q7 -8 16 -9 M222 178 q7 -8 16 -9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>`; }
     if (o.stache) h += `<path d="M174 221 Q188 209 200 218 Q212 209 226 221 Q214 231 200 224 Q186 231 174 221 Z" fill="${o.stache}" ${SJ} stroke-width="5"/>`;
-    const mk = (ex.k < 1 ? 0.7 + 0.3 * ex.k : 1) * (o.mouthK || Z2.MOUTH), mdy = o.stache ? 6 : 0;
-    h += `<g transform="translate(200 ${235 + mdy}) scale(${f1(mk * 100) / 100}) translate(-200 -235)"><path d="${e.mouth}" fill="${e.mouthFill}" ${S} stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    const mk = (ex.k < 1 ? 0.7 + 0.3 * ex.k : 1) * (o.mouthK || Z2.MOUTH), mdy = (o.stache ? 6 : 0) + (o.mouthDy || 0);
+    h += `<g transform="translate(200 ${235 + mdy}) scale(${f1(mk * 100) / 100}) translate(-200 -235)">${o.lip && e.mouthFill === 'none' ? `<ellipse cx="200" cy="238" rx="10" ry="5" fill="${o.lip}" opacity=".9"/>` : ''}<path d="${e.mouth}" fill="${e.mouthFill}" ${S} stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     if (e.fx) h += typeof e.fx === 'function' ? e.fx(t, look) : e.fx;
     if (e.sweat || o.sweat) { const sd = (t * 40) % 30; h += `<path d="M306 ${112 + sd * 0.4} Q292 ${138 + sd * 0.4} 306 ${148 + sd * 0.4} Q320 ${138 + sd * 0.4} 306 ${112 + sd * 0.4} Z" fill="#9ED8FF" ${S} stroke-width="5"/>`; }
     h += `</g>`;
@@ -280,24 +292,24 @@ function z2Person(o) {
 
 /* ---------- 인물 표. k = 키 배율(s에 곱한다) ---------- */
 /* 젊은 여자 인물의 얼굴 · 몸 공통값(운영자 2026-12-06: "여자들은 좀 더 귀엽고 매력적으로").
-   원칙(zw/girls.js와 같다): 몸매 강조나 노출 없이 눈 · 머리 · 색 · 소품으로. 큰 머리, 동그란 눈 + 속눈썹 선 + 눈빛, 가는 눈썹, 작은 입, 볼, 가는 팔다리 */
-const Z2_GIRL = { wide: -5, slim: true, lash: true, eyeK: 0.86, eyeDy: 5, browK: 0.6, browW: 6, mouthK: 0.64, cheek: 0.45 };
+   원칙(zw/girls.js와 같다): 몸매 강조나 노출 없이 눈 · 머리 · 색 · 소품으로. 조금 갸름한 얼굴, 큰 눈(홍채 · 눈빛 · 꼬리 올라간 속눈썹), 머리색을 닮은 가는 눈썹, 작은 입 + 입술 색, 볼, 가는 팔다리 */
+const Z2_GIRL = { wide: -6, slim: true, faceRx: 104, faceRy: 108, pretty: true, lash: true, eyeK: 1.0, eyeDy: 7, browK: 0.7, browW: 5.5, browDy: -6, mouthK: 0.62, mouthDy: 5, lip: '#F0808C', cheek: 0.42 };
 const Z2_CAST = {
   zero: {},
   zeroW: { outfit: 'vest', inner: '#F6F4EE', lanyard: Z2.scarf },                                                                                    // 사무실의 제로: 코트 색 조끼 + 목도리 색 사원증 줄
   boss: { k: 1.05, wide: 5, outfit: 'suit', coat: '#4A5670', inner: '#F4F4F8', tie: '#8A3A2A', pants: '#3B4459', shoe: '#2B2B2B', hairStyle: 'side', hair: '#2B2B2B', temple: '#9A9AA2', wrinkle: 'brow', browW: 11 },
-  seoyun: Object.assign({ k: 0.94, hs: 0.8, outfit: 'cardi', coat: '#E79AA6', inner: '#FFF6E8', collar: 'round', ribbon: '#3F4A6B', skirt: '#3F4A6B', pants: '#5A5068', shoe: '#5A3A2E', hairStyle: 'bob', hair: '#6B4636' }, Z2_GIRL),
+  seoyun: Object.assign({ k: 0.94, hs: 0.8, outfit: 'cardi', coat: '#E79AA6', inner: '#FFF6E8', collar: 'round', ribbon: '#3F4A6B', skirt: '#3F4A6B', pants: '#5A5068', shoe: '#5A3A2E', hairStyle: 'bob', hair: '#7A4E3A', earring: '#F6F1E6' }, Z2_GIRL),
   taeho: { k: 1.03, wide: 4, outfit: 'puffer', coat: '#4E7F63', pants: '#4A6488', shoe: '#F1F1F1', hairStyle: 'short', hair: '#2E2A33', browW: 11 },
-  mom: { k: 0.92, wide: -3, hs: 0.78, outfit: 'cardi', coat: '#9DBE9A', inner: '#FFF6E8', collar: 'round', pants: '#6B5B53', shoe: '#7A5A4A', hairStyle: 'perm', hair: '#5A4038', lash: true, eyeK: 0.7, eyeDy: 3, browK: 0.64, browW: 7, mouthK: 0.68, cheek: 0.45, wrinkle: 'smile', earring: '#F6F1E6' },
+  mom: { k: 0.92, wide: -3, hs: 0.78, outfit: 'cardi', coat: '#9DBE9A', inner: '#FFF6E8', collar: 'round', pants: '#6B5B53', shoe: '#7A5A4A', hairStyle: 'perm', hair: '#5A4038', pretty: true, lash: true, eyeK: 0.82, eyeDy: 4, browK: 0.64, browW: 6.5, browDy: -4, mouthK: 0.68, mouthDy: 2, lip: '#E58A8A', cheek: 0.45, wrinkle: 'smile', earring: '#F6F1E6' },
   doc: { k: 0.9, outfit: 'lab', coat: '#F7F7F2', inner: '#8A6A4A', bow: '#B5483A', pants: '#5B5B66', shoe: '#3A3A3A', hairStyle: 'thin', hair: '#EDEAE4', glasses: 'round', stache: '#EDEAE4', wrinkle: 'old', browW: 11 },
   grandpa: { k: 0.9, outfit: 'cardi', coat: '#7A8A9C', inner: '#EFE6D2', pants: '#5B5B66', shoe: '#4A362B', hairStyle: 'thin', hair: '#EDEAE4', stache: '#EDEAE4', wrinkle: 'old', browW: 11 },
   grandma: { k: 0.86, wide: -3, hs: 0.8, outfit: 'cardi', coat: '#B58BA6', inner: '#F6EFE2', collar: 'round', pants: '#6B5B6B', shoe: '#5A4A4A', hairStyle: 'bun', hair: '#D8D4CE', shine: true, eyeK: 0.68, eyeDy: 3, browK: 0.66, browW: 7, cheek: 0.5, wrinkle: 'old' }
 };
 const Z2_EXTRA = [
   { k: 1.0, outfit: 'shirt', coat: '#CFE0F2', pants: '#3A3F4B', shoe: '#2B2B2B', hairStyle: 'short', hair: '#3A2A22', lanyard: '#3B7BD6' },                       // 동료(남)
-  Object.assign({ k: 0.94, hs: 0.8, outfit: 'knit', coat: '#F0BE55', inner: '#FFF6E8', collar: 'round', pants: '#5F7FA8', shoe: '#F1F1F1', hairStyle: 'pony', hair: '#3A2A2E' }, Z2_GIRL),                              // 동료(여, 묶은 머리)
+  Object.assign({ k: 0.94, hs: 0.8, outfit: 'knit', coat: '#F0BE55', inner: '#FFF6E8', collar: 'round', pants: '#5F7FA8', shoe: '#F1F1F1', hairStyle: 'pony', hair: '#3A2A2E', iris: '#6E7FA0' }, Z2_GIRL),                              // 동료(여, 묶은 머리)
   { k: 1.02, outfit: 'knit', coat: '#8A8F9C', pants: '#3B4459', shoe: '#4A362B', hairStyle: 'side', hair: '#4A3A35', glasses: 'square' },                         // 동료(남, 안경)
-  Object.assign({ k: 0.96, hs: 0.78, outfit: 'suit', coat: '#E3D2B2', inner: '#FFF6E8', tie: false, skirt: '#4F5F78', skirtLen: 514, pants: '#4A4458', shoe: '#2B2B2B', hairStyle: 'wave', hair: '#4A3028', earring: '#F2C14E' }, Z2_GIRL)   // 동료(여, 웨이브 + 재킷)
+  Object.assign({ k: 0.96, hs: 0.78, outfit: 'suit', coat: '#E3D2B2', inner: '#FFF6E8', tie: false, skirt: '#4F5F78', skirtLen: 514, pants: '#4A4458', shoe: '#2B2B2B', hairStyle: 'wave', hair: '#5A3528', earring: '#F2C14E', iris: '#7A8A4E' }, Z2_GIRL)   // 동료(여, 웨이브 + 재킷)
 ];
 const z2Of = spec => o => z2Person(Object.assign({}, spec, o, { s: (o.s || 1) * (spec.k || 1) }));
 const zero2 = z2Person, zero2w = z2Of(Z2_CAST.zeroW);
