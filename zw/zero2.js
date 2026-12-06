@@ -15,7 +15,7 @@
    생김새 옵션(인물 표 Z2_CAST에 들어 있고, 부를 때 덮어쓸 수 있다):
      outfit 'coat' | 'suit' | 'shirt' | 'vest' | 'knit' | 'cardi' | 'puffer' | 'lab' · coat(겉옷 색) · inner(안쪽 옷 색) · sleeveC · pants · shoe
      hairStyle 'swept' | 'side' | 'bob' | 'perm' | 'short' | 'thin' | 'bun' | 'pony' | 'wave' · hair(색) · temple(옆머리 새치 색) · skin · pin(핀 · 머리끈 색)
-     scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(가는 팔다리)
+     scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(여자 몸: 좁은 어깨 · 들어간 허리 · 긴 다리) · crop(윗옷이 허리에서 끝남) · figure: false(허리선 없이)
      build { tx, ty, K }(몸 비율: 어깨 폭 · 몸통 길이 · 다리 길이. slim이면 Z2.SLIM)
      glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · pretty(홍채 · 눈빛 · 꼬리 올라간 속눈썹) · iris(색) · lip(입술 색) · faceRx · faceRy · eyeK · eyeDy · browK · browDy · browC · mouthK · mouthDy · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
    조용한 연기용 표정(c로 시작): c기본 · c꾹 · c읽기 · c뭉클 · c멋쩍.  말할 때 입: z2Talk('c기본', 소리 크기 0~1) */
@@ -25,6 +25,8 @@ const Z2 = { skin: '#F7DCC3', hair: '#3A2A22', coat: '#C9A26B', scarf: '#2F7F86'
 const z2Dark = (c, k = 0.8) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 const z2Pts = q => q.map(v => f1(v[0]) + ',' + f1(v[1])).join(' ');
 const z2Tube = (q, col, win, wout) => `<polyline points="${z2Pts(q)}" fill="none" stroke="${INK}" stroke-width="${wout}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${z2Pts(q)}" fill="none" stroke="${col}" stroke-width="${win}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const z2Line = (q, col, w) => `<polyline points="${z2Pts(q)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const z2Leg = (q, col, w1, w2) => { const a = [q[0], q[1]], b = [q[1], q[2]]; return z2Line(a, INK, w1 + 8) + z2Line(b, INK, w2 + 8) + z2Line(a, col, w1) + z2Line(b, col, w2); };   // 위는 굵고 아래는 가는 다리
 const z2Mix = (a, b, k) => a.map((v, i) => f1(v + (b[i] - v) * k));
 /* 머리 위(기호 자리)와 손 위치: gfAbove · gfHand 대신. 키 배율이 있는 인물은 s에 Z2_CAST.이름.k를 곱해서 넘긴다 */
 const z2Above = (x, y, s, dx = 0, dy = 0) => [x + dx * s, y - (505 - dy) * s];
@@ -144,12 +146,13 @@ function z2Person(o) {
   let h = `<g transform="translate(${f1(o.x)} ${f1(o.y)}) rotate(${f1(rot)}) scale(${s * sx} ${s * sy}) translate(-200 -560)">`;
   h += `<g transform="translate(0 ${f1(p.dy - GY)})">`;
   const lgw = o.slim ? 13 : 18;
-  h += z2Tube(legL, pants, lgw * lw, (lgw + 8) * lw) + z2Tube(legR, pants, lgw * lw, (lgw + 8) * lw);
-  const boot = f => `<ellipse cx="${f1(f[0])}" cy="${f1(f[1])}" rx="${o.slim ? 24 : 30}" ry="${o.slim ? 12 : 15}" fill="${shoe}" ${S} stroke-width="6" transform="rotate(${f1(f[2])} ${f1(f[0])} ${f1(f[1])})"/>`;
+  h += B ? z2Leg(legL, pants, 15 * lw, 12 * lw) + z2Leg(legR, pants, 15 * lw, 12 * lw) : z2Tube(legL, pants, lgw * lw, (lgw + 8) * lw) + z2Tube(legR, pants, lgw * lw, (lgw + 8) * lw);
+  const boot = f => `<ellipse cx="${f1(f[0])}" cy="${f1(f[1])}" rx="${o.slim ? 22 : 30}" ry="${o.slim ? 11 : 15}" fill="${shoe}" ${S} stroke-width="6" transform="rotate(${f1(f[2])} ${f1(f[0])} ${f1(f[1])})"/>`;
   h += boot(fL) + boot(fR);
-  if (o.skirt) { const kw = B ? 0.84 : 1, top = hipY - 10, sl = o.skirtLen || (ly(470) + (B ? -8 : 9)), sv = hem * 0.9;   // 치마: 허리에서 무릎 언저리까지(옷자락처럼 걸음을 따라 흔들린다)
-    h += `<path d="M${f1(200 - 48 * kw)} ${f1(top)} L${f1(200 + 48 * kw)} ${f1(top)} L${f1(200 + 74 * kw + sv)} ${f1(sl)} Q${f1(200 + sv)} ${f1(sl + 14)} ${f1(200 - 74 * kw + sv)} ${f1(sl)} Z" fill="${o.skirt}" ${SJ} stroke-width="7"/>` +
-      z2Ln(`M${f1(200 - 22 * kw)} ${f1(top + 22)} L${f1(200 - 34 * kw + sv)} ${f1(sl + 2)} M200 ${f1(top + 22)} L${f1(200 + sv)} ${f1(sl + 8)} M${f1(200 + 22 * kw)} ${f1(top + 22)} L${f1(200 + 34 * kw + sv)} ${f1(sl + 2)}`, 4, 0.26); }
+  if (o.skirt) { const kw = B ? 0.84 : 1, hi = !!B && !!o.crop, top = hi ? TY(372) : hipY - 10, wt = hi ? 33 : 48 * kw, wb = (hi ? 82 : 74) * kw, sl = o.skirtLen || (ly(470) + (B ? -8 : 9)), sv = hem * 0.9, my = top + (sl - top) * 0.28;
+    // 치마: 허리(또는 윗옷 자락 아래)에서 무릎 언저리까지. 여자 몸이면 옆선이 둥글게 퍼진다. 옷자락처럼 걸음을 따라 흔들린다
+    h += `<path d="M${f1(200 - wt)} ${f1(top)} L${f1(200 + wt)} ${f1(top)} ` + (B ? `Q${f1(200 + wb * 0.94)} ${f1(my)} ${f1(200 + wb + sv)} ${f1(sl)}` : `L${f1(200 + wb + sv)} ${f1(sl)}`) + ` Q${f1(200 + sv)} ${f1(sl + 14)} ${f1(200 - wb + sv)} ${f1(sl)} ` + (B ? `Q${f1(200 - wb * 0.94)} ${f1(my)} ${f1(200 - wt)} ${f1(top)}` : '') + ` Z" fill="${o.skirt}" ${SJ} stroke-width="7"/>` +
+      z2Ln(`M${f1(200 - wt * 0.45)} ${f1(top + 26)} L${f1(200 - wb * 0.46 + sv)} ${f1(sl + 2)} M200 ${f1(top + 26)} L${f1(200 + sv)} ${f1(sl + 8)} M${f1(200 + wt * 0.45)} ${f1(top + 26)} L${f1(200 + wb * 0.46 + sv)} ${f1(sl + 2)}`, 4, 0.26); }
   h += `<g transform="translate(${sh} ${f1(-breath)})">`;
   // 목
   h += B ? `<rect x="189" y="240" width="22" height="38" rx="6" fill="${skin}" ${S} stroke-width="6"/>` : `<rect x="186" y="246" width="28" height="30" rx="6" fill="${skin}" ${S} stroke-width="6"/>`;
@@ -160,10 +163,17 @@ function z2Person(o) {
   // 몸통
   const hemY = kind === 'coat' ? 456 : 450;
   const shl = (xl, xr) => `M${xl} 280 Q${xl} 261 ${xl + 20} 257 Q200 246 ${xr - 20} 257 Q${xr} 261 ${xr} 280`;   // 둥근 어깨
-  const bp = long ? `${shl(134 - W, 266 + W)} L${f1(282 + W + hx)} ${hemY} Q${f1(200 + hx)} ${hemY + 18} ${f1(118 - W + hx)} ${hemY} Z`
+  let bp = long ? `${shl(134 - W, 266 + W)} L${f1(282 + W + hx)} ${hemY} Q${f1(200 + hx)} ${hemY + 18} ${f1(118 - W + hx)} ${hemY} Z`
     : kind === 'suit' ? `${shl(132 - W, 268 + W)} L${f1(276 + W + hx)} 430 Q${f1(200 + hx)} 444 ${f1(124 - W + hx)} 430 Z`
     : kind === 'puffer' ? `${shl(130 - W, 270 + W)} Q${288 + W} 344 ${f1(276 + W + hx)} 428 Q${f1(200 + hx)} 442 ${f1(124 - W + hx)} 428 Q${112 - W} 344 ${130 - W} 280 Z`
     : `${shl(138 - W, 262 + W)} L${f1(270 + W + hx)} 424 Q${f1(200 + hx)} 436 ${f1(130 - W + hx)} 424 Z`;
+  // 여자 몸(build가 있을 때): 어깨에서 허리로 들어갔다가 자락에서 다시 퍼진다. crop이면 윗옷이 허리에서 끝난다(치마가 허리에서 시작)
+  const fem = !!B && kind !== 'puffer' && o.figure !== false;
+  let hy = long ? hemY : kind === 'suit' ? 430 : 424;
+  if (fem) { const xl = (long ? 134 : kind === 'suit' ? 132 : 138) - W, xr = 400 - xl, wl = xl + 17, wr = xr - 17, up = `C${xr + 4} 314 ${xr - 19} 344 ${wr} 372`, dn = `C${xl + 19} 344 ${xl - 4} 314 ${xl} 280 Z`;
+    if (o.crop && !long) { hy = 384; bp = `${shl(xl, xr)} ${up} L${wr + 1} ${hy} Q200 ${hy + 10} ${wl - 1} ${hy} L${wl} 372 ${dn}`; }
+    else { const hw = xr - 200 + (long ? 14 : -3), m = f1((372 + hy) / 2);
+      bp = `${shl(xl, xr)} ${up} Q${wr + 2} ${m} ${f1(200 + hw + hx)} ${hy} Q${f1(200 + hx)} ${hy + 14} ${f1(200 - hw + hx)} ${hy} Q${wl - 2} ${m} ${wl} 372 ${dn}`; } }
   h += tg + `<path d="${bp}" fill="${coat}" ${SJ} stroke-width="${B ? 9 : 8}"/>`;
   const vneck = d => `<path d="M176 256 Q200 250 224 256 L200 ${d} Z" fill="${inner}" ${SJ} stroke-width="5"/>`;
   const wings = `<path d="M176 256 L191 277 L200 263 Z" fill="${inner}" ${SJ} stroke-width="5"/><path d="M224 256 L209 277 L200 263 Z" fill="${inner}" ${SJ} stroke-width="5"/>`;
@@ -187,9 +197,10 @@ function z2Person(o) {
     } else if (kind === 'vest') {
       h += vneck(312) + wings + tie(o.tie) + `<path d="M176 256 L200 312 L224 256" fill="none" stroke="${cd}" stroke-width="5" stroke-linejoin="round" transform="translate(0 7)" opacity=".7"/>` + z2Ln(`M${134 - W} 410 Q200 422 ${266 + W} 410`, 4, 0.3);
     } else if (kind === 'knit') {
-      h += `<path d="M174 254 Q200 262 226 254 L224 268 Q200 290 176 268 Z" fill="${cd}" ${SJ} stroke-width="5"/>` + z2Ln(`M${134 - W} 410 Q200 422 ${266 + W} 410`, 4, 0.3) + pcol + rib(o.ribbon);
+      h += `<path d="M174 254 Q200 262 226 254 L224 268 Q200 290 176 268 Z" fill="${cd}" ${SJ} stroke-width="5"/>` + (fem ? '' : z2Ln(`M${134 - W} 410 Q200 422 ${266 + W} 410`, 4, 0.3)) + pcol + rib(o.ribbon);
     } else if (kind === 'cardi') {
-      h += `<path d="M178 256 Q200 282 222 256 L220 430 Q200 436 180 430 Z" fill="${inner}" ${SJ} stroke-width="5"/>` + btn(228, 322, 4.5) + btn(228, 358, 4.5) + btn(228, 394, 4.5) + z2Ln(`M${134 - W} 412 Q152 418 176 420 M224 420 Q248 418 ${266 + W} 412`, 4, 0.3) + pcol + rib(o.ribbon);
+      h += `<path d="M178 256 Q200 282 222 256 L${fem ? 217 : 220} ${hy + 6} Q200 ${hy + 12} ${fem ? 183 : 180} ${hy + 6} Z" fill="${inner}" ${SJ} stroke-width="5"/>` + [322, 358, 394].filter(y => y < hy - 14).map(y => btn(fem ? 226 : 228, y, 4.5)).join('') +
+        (fem ? '' : z2Ln(`M${134 - W} 412 Q152 418 176 420 M224 420 Q248 418 ${266 + W} 412`, 4, 0.3)) + pcol + rib(o.ribbon);
     } else if (kind === 'puffer') {
       h += [302, 344, 386].map(y => z2Ln(`M${124 - W} ${y} Q200 ${y + 12} ${276 + W} ${y}`, 4, 0.35)).join('') + `<path d="M200 270 L${f1(200 + hx)} 434" fill="none" ${S} stroke-width="5" stroke-linecap="round" opacity=".6"/>` +
         `<path d="M166 250 Q200 266 234 250 L238 276 Q200 294 162 276 Z" fill="${coat}" ${SJ} stroke-width="6"/>`;
@@ -301,13 +312,15 @@ function z2Person(o) {
 /* ---------- 인물 표. k = 키 배율(s에 곱한다) ---------- */
 /* 젊은 여자 인물의 얼굴 · 몸 공통값(운영자 2026-12-06: "여자들은 좀 더 귀엽고 매력적으로").
    원칙(zw/girls.js와 같다): 몸매 강조나 노출 없이 눈 · 머리 · 색 · 소품으로. 조금 갸름한 얼굴, 큰 눈(홍채 · 눈빛 · 꼬리 올라간 속눈썹), 머리색을 닮은 가는 눈썹, 작은 입 + 입술 색, 볼.
-   몸은 Z2.SLIM 비율(운영자: "여자들 몸 비율이 다 아줌마 같음" → 좁은 어깨, 짧은 몸통, 긴 다리, 가는 팔다리, 작은 손발). 엄마 · 할머니는 기본 비율 그대로 */
+   몸은 Z2.SLIM 비율(운영자: "여자들 몸 비율이 다 아줌마 같음" → 좁은 어깨, 짧은 몸통, 긴 다리, 가는 팔다리, 작은 손발).
+   몸 선(운영자: "여자들의 몸매가 여자처럼 매력적이게" → 이전 원칙 '몸매 강조 없이'를 운영자가 바꿈): 허리가 들어가고 자락 · 치마가 퍼지는 실루엣, 아래로 가늘어지는 다리.
+   가슴 · 엉덩이를 따로 그리거나 강조하지 않고 노출도 없다(광고 친화 기준 유지). 엄마 · 할머니는 기본 비율 그대로 */
 const Z2_GIRL = { wide: -6, slim: true, faceRx: 104, faceRy: 108, pretty: true, lash: true, eyeK: 1.0, eyeDy: 7, browK: 0.7, browW: 5.5, browDy: -6, mouthK: 0.62, mouthDy: 5, lip: '#F0808C', cheek: 0.42 };
 const Z2_CAST = {
   zero: {},
   zeroW: { outfit: 'vest', inner: '#F6F4EE', lanyard: Z2.scarf },                                                                                    // 사무실의 제로: 코트 색 조끼 + 목도리 색 사원증 줄
   boss: { k: 1.05, wide: 5, outfit: 'suit', coat: '#4A5670', inner: '#F4F4F8', tie: '#8A3A2A', pants: '#3B4459', shoe: '#2B2B2B', hairStyle: 'side', hair: '#2B2B2B', temple: '#9A9AA2', wrinkle: 'brow', browW: 11 },
-  seoyun: Object.assign({ k: 0.95, hs: 0.76, outfit: 'cardi', coat: '#E79AA6', inner: '#FFF6E8', collar: 'round', ribbon: '#3F4A6B', skirt: '#3F4A6B', pants: '#5A5068', shoe: '#5A3A2E', hairStyle: 'bob', hair: '#7A4E3A', earring: '#F6F1E6' }, Z2_GIRL),
+  seoyun: Object.assign({ k: 0.95, hs: 0.76, outfit: 'cardi', coat: '#E79AA6', inner: '#FFF6E8', collar: 'round', ribbon: '#3F4A6B', skirt: '#3F4A6B', crop: true, pants: '#5A5068', shoe: '#5A3A2E', hairStyle: 'bob', hair: '#7A4E3A', earring: '#F6F1E6' }, Z2_GIRL),
   taeho: { k: 1.03, wide: 4, outfit: 'puffer', coat: '#4E7F63', pants: '#4A6488', shoe: '#F1F1F1', hairStyle: 'short', hair: '#2E2A33', browW: 11 },
   mom: { k: 0.92, wide: -3, hs: 0.78, outfit: 'cardi', coat: '#9DBE9A', inner: '#FFF6E8', collar: 'round', pants: '#6B5B53', shoe: '#7A5A4A', hairStyle: 'perm', hair: '#5A4038', pretty: true, lash: true, eyeK: 0.82, eyeDy: 4, browK: 0.64, browW: 6.5, browDy: -4, mouthK: 0.68, mouthDy: 2, lip: '#E58A8A', cheek: 0.45, wrinkle: 'smile', earring: '#F6F1E6' },
   doc: { k: 0.9, outfit: 'lab', coat: '#F7F7F2', inner: '#8A6A4A', bow: '#B5483A', pants: '#5B5B66', shoe: '#3A3A3A', hairStyle: 'thin', hair: '#EDEAE4', glasses: 'round', stache: '#EDEAE4', wrinkle: 'old', browW: 11 },
