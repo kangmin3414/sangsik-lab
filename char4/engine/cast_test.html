@@ -1,0 +1,94 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>새 얼굴 · 인물 움직임 시험</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script src="../../shorts/engine.js"></script>
+<script src="../../zw/face2.js"></script>
+<script src="../../zw/act.js"></script>
+<script src="../../zw/gf.js"></script>
+<script src="../../zw/zero2.js"></script>
+</head><body>
+<svg id="st" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF3E2"/><stop offset="1" stop-color="#F3E3C8"/></linearGradient></defs>
+<g id="g"></g></svg>
+<script>
+const DUR = 15.5, GY = 860, S0 = 0.78;
+const ez = (t, a, b) => easeInOut(prog(t, a, b));
+const fix = n => ({ expr: n, prev: n, k: 1, blink: 0 });
+/* 등장 순서: 양쪽에서 번갈아, 가운데 자리부터(서 있는 사람 앞을 지나가지 않게) */
+const CAST = [
+  { id: 'zero', name: '제로', fn: zero2, k: 1, col: Z2.coat, x: 1085, from: 1, t0: 0.2, t1: 2.0, seed: 3 },
+  { id: 'seoyun', name: '서윤', fn: z2Seoyun, k: Z2_CAST.seoyun.k, col: Z2_CAST.seoyun.coat, x: 565, from: -1, t0: 2.4, t1: 3.9, seed: 5 },
+  { id: 'boss', name: '팀장', fn: z2Boss, k: Z2_CAST.boss.k, col: Z2_CAST.boss.coat, x: 825, from: -1, t0: 0.9, t1: 2.9, seed: 7 },
+  { id: 'taeho', name: '태호', fn: z2Taeho, k: Z2_CAST.taeho.k, col: Z2_CAST.taeho.coat, x: 1345, from: 1, t0: 3.2, t1: 4.7, seed: 9 },
+  { id: 'mom', name: '엄마', fn: z2Mom, k: Z2_CAST.mom.k, col: Z2_CAST.mom.coat, x: 305, from: -1, t0: 4.5, t1: 5.6, seed: 11 },
+  { id: 'doc', name: '박사', fn: z2Doc, k: Z2_CAST.doc.k, col: '#B9C4D6', x: 1605, from: 1, t0: 5.2, t1: 6.5, seed: 13 }
+];
+const T_TALK = 7.3, T_HOP = 9.5, T_TURN = 10.9, T_FRONT = 12.7, T_BYE = 13.5;
+function bg(t) {
+  let h = `<rect width="1920" height="1080" fill="url(#wall)"/>`;
+  // 인물 자리마다 옅은 색 동그라미(도착하면 톡 켜진다)
+  CAST.forEach(c => { const k = gfIn(t, c.t1 - 0.1, 2.6, 0.5); if (k > 0.01) h += `<circle cx="${c.x}" cy="${GY - 250}" r="${f1(150 * k)}" fill="${c.col}" opacity="0.2"/>`; });
+  h += `<rect x="0" y="${GY - 26}" width="1920" height="${1080 - GY + 26}" fill="#D9B98C"/><rect x="0" y="${GY - 26}" width="1920" height="10" fill="#C29E6E"/>`;
+  for (let i = 0; i < 9; i++) h += `<path d="M${i * 240 - 40} ${GY - 16} L${i * 240 - 120} 1080" stroke="#C29E6E" stroke-width="4" opacity=".55"/>`;
+  return h;
+}
+function turnAt(t, t0, d = 0.42) { const k = prog(t, t0, t0 + d); return { on: k > 0, half: k >= 0.5, sx: k <= 0 || k >= 1 ? 1 : Math.max(0.14, Math.abs(Math.cos(k * Math.PI))) }; }
+function actor(c, i, t) {
+  if (t < c.t0) return '';
+  const x0 = c.from < 0 ? -150 : 2070, o = { x: c.x, y: GY, s: S0, t, seed: c.seed, ex: fix('c기본'), look: [0, 0] }; let m = {};
+  if (t < c.t1) {                                     // 걸어 들어온다(왼쪽으로 갈 때는 몸을 뒤집는다)
+    const k = (t - c.t0) / (c.t1 - c.t0), d = Math.abs(c.x - x0) * k, w = gfWalk(d, 0.8, 0.044);
+    o.x = lerp(x0, c.x, k); o.pose = w.pose; o.sx = c.from < 0 ? 1 : -1; m = { sy: w.sy, dy: w.dy }; o.look = [0.5, 0];
+    return gfActor(c.fn, o, m);
+  }
+  const a = t - c.t1, j = gfJelly(t, c.t1, 0.09); m = { sx: j.sx, sy: j.sy };
+  if (c.from > 0 && a < 0.3) { const tk = a / 0.3; m.sx *= Math.max(0.14, Math.abs(Math.cos(tk * Math.PI))); if (tk < 0.5) o.sx = -1; }   // 정면으로 돌아선다
+  o.pose = mixPose(walkPose(Math.abs(c.x - x0) * 0.044, 0.8), '서기', ez(a, 0, 0.3));
+  // 도착하고 나서: 인물마다 한 가지 몸짓
+  const hi = ez(a, 0.35, 0.6) * (1 - ez(a, 1.5, 1.8));
+  if (c.id === 'seoyun' || c.id === 'mom') { if (hi > 0) { o.pose = mixPose('서기', '손인사', hi); o.ex = fix(c.id === 'mom' ? 'c뭉클' : 'z빵긋'); o.tilt = 4 * hi * Math.sin(t * 9); } }
+  if (c.id === 'taeho' && a > 0.3 && a < 1.7) { const hp = gfHop(t, c.t1 + 0.45, 40, 0.38); m = gfM(m, hp); o.pose = mixPose('서기', '만세', hi); o.ex = fix('z빵긋'); }
+  if (c.id === 'boss') o.cross = a > 0.5 && t < T_HOP - 0.2;
+  if (c.id === 'doc') o.behind = a > 0.4 && t < T_HOP - 0.2;
+  if (c.id === 'zero' && a > 0.4 && t < T_TALK) o.pocket = t < 6.6 && a > 0.5;
+  // 이야기: 서윤이 제로에게 말을 건다 → 제로는 멋쩍고, 팀장은 고개를 끄덕인다
+  if (t >= T_TALK && t < T_HOP) { const u = t - T_TALK, tk = ez(u, 0, 0.3) * (1 - ez(u, 1.9, 2.2));
+    const dir = c.x < 1085 ? 1 : -1;
+    if (c.id === 'seoyun') { E['_sy'] = z2Talk('c기본', u < 1.5 ? 0.25 + 0.6 * Math.abs(Math.sin(t * 11)) * Math.abs(Math.sin(t * 3.1)) : 0); o.ex = fix(u < 1.5 ? '_sy' : 'z빵긋'); o.look = [0.9 * tk, 0]; o.turn = 0.7 * tk; o.headDy = -3 * Math.abs(Math.sin(t * 5.5)) * (u < 1.5 ? 1 : 0); }
+    else if (c.id === 'zero') { o.look = [-0.9 * tk, 0]; o.turn = -0.7 * tk; o.ex = u < 0.9 ? fix('c기본') : exprAt([[0, 'c기본'], [T_TALK + 0.9, 'c멋쩍']], t); if (u > 1.0) o.scarf = 0.7 * ez(u, 1.0, 1.4); }
+    else if (c.id === 'boss') { o.look = [0.7 * tk, 0]; o.turn = 0.5 * tk; o.ex = u < 1.3 ? fix('z의심') : exprAt([[0, 'z의심'], [T_TALK + 1.3, 'c뭉클']], t); o.headDy = actNod(t, T_TALK + 1.45, 2, 9, 0.3); }
+    else { o.look = [0.7 * tk * dir, 0]; o.turn = 0.5 * tk * dir; o.ex = u < 1.2 ? fix('c기본') : fix(c.id === 'taeho' ? 'z히죽' : 'c뭉클'); if (c.id === 'doc') o.headDy = actNod(t, T_TALK + 1.6, 2, 8, 0.3); }
+  }
+  // 다 같이 깡충
+  if (t >= T_HOP - 0.15 && t < T_TURN) { const hp = gfHop(t, T_HOP + i * 0.09, c.id === 'doc' || c.id === 'mom' ? 22 : 38, 0.36); m = gfM(m, hp);
+    o.ex = fix(c.id === 'zero' ? 'c뭉클' : c.id === 'boss' ? 'c뭉클' : c.id === 'doc' ? 'c뭉클' : 'z빵긋'); const up = ez(t, T_HOP + i * 0.09, T_HOP + i * 0.09 + 0.2) * (1 - ez(t, T_HOP + 0.9, T_HOP + 1.15));
+    if (c.id !== 'boss' && c.id !== 'doc') o.pose = mixPose('서기', c.id === 'zero' ? '손인사' : '만세', up); }
+  // 돌아서서 뒷모습 → 다시 정면
+  const tb = turnAt(t, T_TURN + i * 0.1), tf = turnAt(t, T_FRONT + i * 0.08);
+  if (tb.on && !tf.half) { o.back = tb.half; m.sx = (m.sx || 1) * (tf.on ? tf.sx : tb.sx); if (tb.half && !tf.on) { if (c.id === 'doc' || c.id === 'boss') o.behind = true; if (c.id === 'zero' || c.id === 'taeho') o.pocket = true; } }
+  else if (tf.on) m.sx = (m.sx || 1) * tf.sx;
+  // 마지막 인사
+  if (t >= T_BYE) { const up = ez(t, T_BYE + i * 0.06, T_BYE + i * 0.06 + 0.25); o.pose = mixPose('서기', '손인사', up); o.tilt = 4 * up * Math.sin(t * 8 + i); o.ex = fix(c.id === 'seoyun' || c.id === 'taeho' ? 'z빵긋' : 'c뭉클'); }
+  return gfActor(c.fn, o, m);
+}
+function tags(t) {
+  let h = '';
+  CAST.forEach(c => { const k = gfIn(t, c.t1 + 0.15, 3, 0.45); if (k < 0.02) return; const w = 56 + c.name.length * 34;
+    h += `<g transform="translate(${c.x} ${GY + 64}) scale(${f1(k * 1000) / 1000})"><rect x="${-w / 2}" y="-28" width="${w}" height="56" rx="20" fill="#fff" stroke="${INK}" stroke-width="5"/><text x="0" y="12" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="32" fill="${INK}">${c.name}</text></g>`; });
+  return h;
+}
+function chip(t) {
+  const beats = [[0, '걸어 들어온다'], [6.7, '선다'], [T_TALK, '이야기 · 조용한 표정'], [T_HOP - 0.1, '깡충'], [T_TURN, '뒷모습'], [T_FRONT, '다시 정면'], [T_BYE, '인사']];
+  let lab = beats[0][1]; for (const b of beats) if (t >= b[0]) lab = b[1];
+  const w = 60 + lab.length * 30;
+  return `<rect x="48" y="40" width="388" height="52" rx="16" fill="#fff" opacity=".94"/><text x="72" y="76" font-family="${FONT}" font-weight="900" font-size="26" fill="${INK}">새 얼굴 · 인물 움직임 시험</text>` +
+    `<rect x="${1872 - w}" y="38" width="${w}" height="56" rx="18" fill="rgba(14,20,34,0.82)"/><text x="${1872 - w / 2}" y="76" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="28" fill="#fff">${lab}</text>`;
+}
+function draw(t) {
+  // 이야기 구간에서는 가운데로 조금 다가간다
+  const zk = ez(t, T_TALK - 0.3, T_TALK + 0.5) * (1 - ez(t, T_HOP - 0.5, T_HOP)), Z = 1 + 0.5 * zk, fx = lerp(960, 830, zk), fy = lerp(540, 610, zk);
+  const order = CAST.map((c, i) => [c, i]).sort((a, b) => a[0].x - b[0].x);
+  document.getElementById('g').innerHTML = `<g transform="translate(${f1(960 - fx * Z)} ${f1(540 - fy * Z)}) scale(${Z.toFixed(4)})">` + bg(t) + order.map(([c, i]) => actor(c, i, t)).join('') + tags(t) + '</g>' + chip(t);
+}
+draw(0); window.READY = 1;
+</script></body></html>

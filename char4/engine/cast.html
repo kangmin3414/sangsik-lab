@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>새 얼굴 · 인물 시트</title>
+<style>html,body{margin:0;background:#E9EDF4}</style>
+<script src="../../shorts/engine.js"></script>
+<script src="../../zw/face2.js"></script>
+<script src="../../zw/act.js"></script>
+<script src="../../zw/gf.js"></script>
+<script src="../../zw/zero2.js"></script>
+</head><body>
+<svg id="st" xmlns="http://www.w3.org/2000/svg" width="2400" height="3330" viewBox="0 0 2400 3330">
+<defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath></defs>
+<g id="g"></g></svg>
+<script>
+const T = (x, y, s, fs = 22, wt = 700, fill = '#141414', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-weight="${wt}" font-size="${fs}" fill="${fill}">${s}</text>`;
+const fix = n => ({ expr: n, prev: n, k: 1, blink: 0 });
+const base = { t: 0, still: true, noBlink: true };
+let h = `<rect width="2400" height="3330" fill="#E9EDF4"/>` + T(48, 66, '새 얼굴 · 인물 시트', 42, 900, '#141414', 'start');
+// 1) 나란히: 키와 색 비교
+const row = [['엄마', z2Mom, {}], ['서윤', z2Seoyun, {}], ['제로', zero2, {}], ['제로(사무실)', zero2w, {}], ['팀장', z2Boss, {}], ['태호', z2Taeho, {}], ['박사', z2Doc, {}], ['할아버지', z2Grandpa, {}], ['할머니', z2Grandma, {}],
+  ['동료 1', z2Extra(0), {}], ['동료 2', z2Extra(1), {}], ['동료 3', z2Extra(2), {}], ['동료 4', z2Extra(3), {}]];
+h += `<rect x="40" y="96" width="2320" height="470" rx="24" fill="#F8FAFD"/><path d="M70 500 H2330" stroke="#C9D2E0" stroke-width="4" stroke-linecap="round"/>`;
+row.forEach(([lab, fn, o], i) => { const x = 150 + i * 175, y = 500; h += gfBlob(x, y, 50) + fn(Object.assign({ x, y, s: 0.66, ex: fix('c기본') }, base, o)) + T(x, 544, lab, 22, 900); });
+// 2) 인물마다: 앞 · 뒤 · 걷기 · 몸짓 둘 + 표정 넷
+const rows = [
+  ['팀장', z2Boss, [['팔짱', { cross: true, ex: fix('z의심') }], ['뒷짐', { behind: true }]], ['c기본', 'c꾹', 'c뭉클', 'z버럭']],
+  ['서윤', z2Seoyun, [['손인사', { pose: '손인사', ex: fix('z빵긋') }], ['사원증', { lanyard: '#E9B44C' }]], ['c기본', 'c읽기', 'c뭉클', 'z당황']],
+  ['제로(사무실)', zero2w, [['주머니', { pocket: true }], ['턱괴기', { pose: '턱괴기', armFront: 'R', ex: fix('c읽기') }]], ['c기본', 'c꾹', 'c뭉클', 'c멋쩍']],
+  ['태호', z2Taeho, [['만세', { pose: '만세', ex: fix('z빵긋') }], ['주머니', { pocket: true, ex: fix('z히죽') }]], ['c기본', 'z히죽', 'c뭉클', 'z삐짐']],
+  ['엄마', z2Mom, [['앞치마', { apron: '#F2D9A0' }], ['손인사', { pose: '손인사', ex: fix('c뭉클') }]], ['c기본', 'c꾹', 'c뭉클', '걱정']],
+  ['박사', z2Doc, [['뒷짐', { behind: true }], ['턱괴기', { pose: '턱괴기', armFront: 'R', ex: fix('z의심') }]], ['c기본', 'c읽기', 'c뭉클', '놀람']],
+  ['할아버지', z2Grandpa, [['뒷짐', { behind: true, ex: fix('c뭉클') }], ['겨울', { outfit: 'coat', coat: '#6B6F7A', bag: false, scarfC: '#B5483A', ex: fix('c기본') }]], ['c기본', 'c꾹', 'c뭉클', 'z졸음']],
+  ['할머니', z2Grandma, [['뒷짐', { behind: true }], ['손인사', { pose: '손인사', ex: fix('c뭉클') }]], ['c기본', 'c꾹', 'c뭉클', '걱정']]
+];
+rows.forEach(([lab, fn, extra, exs], r) => { const y0 = 600 + r * 340, gy = y0 + 280;
+  h += `<rect x="40" y="${y0}" width="2320" height="322" rx="24" fill="#F8FAFD"/>` + T(70, y0 + 44, lab, 30, 900, '#141414', 'start');
+  const cells = [['앞', {}], ['뒤', { back: true }], ['걷기', { pose: walkPose(2.2, 0.8) }], ['뒤 · 걷기', { back: true, pose: walkPose(0.7, 0.8) }]].concat(extra);
+  cells.forEach(([cl, o], i) => { const x = 330 + i * 190; h += gfBlob(x, gy, 42) + fn(Object.assign({ x, y: gy, s: 0.52, ex: fix('c기본') }, base, o)) + T(x, gy + 34, cl, 19, 700, '#4A5263'); });
+  exs.forEach((n, i) => { const x = 1480 + i * 216; h += `<rect x="${x}" y="${y0 + 14}" width="200" height="294" rx="18" fill="#EEF2F8"/>` +
+    `<svg x="${x + 6}" y="${y0 + 18}" width="188" height="250" viewBox="80 40 240 320">` + fn({ x: 200, y: 560, s: 1, t: 1.3, still: true, noBlink: true, ex: fix(n) }).replace(/scale\(([\d.]+) ([\d.]+)\)/, 'scale(1 1)') + `</svg>` + T(x + 100, y0 + 294, n, 21, 700, '#4A5263'); });
+});
+document.getElementById('g').innerHTML = h;
+window.READY = 1;
+</script></body></html>
