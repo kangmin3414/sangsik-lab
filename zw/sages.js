@@ -71,8 +71,11 @@ const ZS_FACE = {
   bushy: c => `<path d="M108 196 Q104 258 136 300 Q148 330 176 334 Q192 352 212 340 Q236 352 250 326 Q280 316 290 270 Q300 236 292 196 Q284 238 262 250 Q246 266 232 264 Q216 282 200 278 Q184 282 168 264 Q154 266 138 250 Q116 238 108 196 Z" fill="${c}" ${zsJ} stroke-width="5"/>` +
     `<path d="M166 228 Q182 216 200 223 Q218 216 234 228 Q220 236 200 231 Q180 236 166 228 Z" fill="${c}" ${zsJ} stroke-width="5"/>` + z2Ln('M150 280 q8 10 18 6 M196 300 q8 10 18 4 M238 280 q8 10 16 4', 4, 0.3),
   // 아주 큰 바다코끼리 콧수염(니체): 입을 덮는다
-  walrus: c => `<path d="M136 236 Q140 206 172 208 Q190 206 200 216 Q210 206 228 208 Q260 206 264 236 Q270 262 252 268 Q244 252 232 252 Q218 262 200 252 Q182 262 168 252 Q156 252 148 268 Q130 262 136 236 Z" fill="${c}" ${zsJ} stroke-width="5"/>` +
-    z2Ln('M160 224 l6 20 M182 222 l2 22 M218 222 l-2 22 M240 224 l-6 20', 4, 0.3),
+  walrus: c => (t, back, o, ex) => { const n = (ex && ex.expr) || '', up = n.includes('흡족'), roar = n.includes('포효');   // 표정 따라 들썩인다
+    const L = `<path d="M200 216 Q190 206 172 208 Q140 206 136 236 Q130 262 148 268 Q156 252 168 252 Q182 262 200 252 Z" fill="${c}" ${zsJ} stroke-width="5"/>` + z2Ln('M160 224 l6 20 M182 222 l2 22', 4, 0.3);
+    const R = `<path d="M200 216 Q210 206 228 208 Q260 206 264 236 Q270 262 252 268 Q244 252 232 252 Q218 262 200 252 Z" fill="${c}" ${zsJ} stroke-width="5"/>` + z2Ln('M218 222 l-2 22 M240 224 l-6 20', 4, 0.3);
+    const a = up ? 14 : 0, dy = roar ? -12 + Math.sin(t * 30) * 2 : 0;
+    return `<g transform="translate(0 ${f1(dy)})"><g transform="rotate(${a} 200 222)">${L}</g><g transform="rotate(${-a} 200 222)">${R}</g></g>`; },
   // 가는 콧수염 + 아랫입술 밑 작은 수염(데카르트 · 추사)
   thin: c => `<path d="M168 226 Q184 216 198 222 Q184 224 170 234 Z M232 226 Q216 216 202 222 Q216 224 230 234 Z" fill="${c}" ${zsJ} stroke-width="3.5"/><path d="M192 256 Q200 280 208 256 Z" fill="${c}" ${zsJ} stroke-width="3.5"/>`,
   // 가슴까지 내려오는 긴 수염 + 처진 콧수염(공자)
@@ -165,7 +168,7 @@ const ZS_CAST = {
   descartes: { name: '데카르트', k: 0.95, outfit: 'suit', tie: false, coat: '#2A2A33', inner: '#2A2A33', pants: '#2A2A33', shoe: '#1E1E24', scarfOn: false, bag: false, hairStyle: 'zsLong', hair: '#2B2420', faceRy: 116,
     faceOn: ZS_FACE.thin('#2B2420'), bodyOn: ZS_BODY.rabat, holdR: ZS_PROP.quill, sign: '어깨까지 오는 검은 물결 머리 · 가는 콧수염 · 넓은 흰 깃 · 깃펜', habit: '눈을 가늘게 뜨고 "정말 그런가?"', pose: 'write', expr: 'c읽기' },
   nietzsche: { name: '니체', k: 1.0, outfit: 'coat', coat: '#3B3E4A', pants: '#2E3038', shoe: '#1E1E24', scarfOn: false, bag: false, hairStyle: 'zsBack', hair: '#4A3426', browW: 14, browDy: 4,
-    faceOn: ZS_FACE.walrus('#4A3426') + ZS_FACE.frown, bodyOn: ZS_BODY.cravat('#2A2A30'), holdR: ZS_PROP.stick, sign: '뒤로 넘긴 머리 · 굵은 눈썹 · 입을 덮는 큰 콧수염 · 긴 검은 코트', habit: '지팡이를 짚고 산길을 걷는다', expr: 'c꾹' },
+    faceOn: (t, b, o, ex) => ZS_FACE.walrus('#4A3426')(t, b, o, ex) + (((ex && ex.expr) || '').includes('흡족') ? '' : ZS_FACE.frown), bodyOn: ZS_BODY.cravat('#2A2A30'), holdR: ZS_PROP.stick, sign: '뒤로 넘긴 머리 · 굵은 눈썹 · 입을 덮는 큰 콧수염 · 긴 검은 코트', habit: '지팡이를 짚고 산길을 걷는다', expr: 'c꾹' },
   schopenhauer: { name: '쇼펜하우어', k: 0.98, outfit: 'coat', coat: '#3E4636', pants: '#2E3038', shoe: '#1E1E24', scarfOn: false, bag: false, hairStyle: 'zsTufts', hair: '#F2F0EA', browW: 12, wrinkle: 'old',
     faceOn: ZS_FACE.chops('#F2F0EA') + ZS_FACE.frown, bodyOn: ZS_BODY.cravat('#2A2A30'), cross: true, sign: '벗겨진 정수리 · 양옆으로 뻗친 흰 머리 · 흰 구레나룻 · 찌푸린 미간', habit: '팔짱을 끼고 투덜댄다(곁에 푸들)', expr: 'c꾹' },
   camus: { name: '카뮈', k: 1.0, outfit: 'coat', coat: '#C7B48C', pants: '#4A4A52', shoe: '#2E2622', scarfOn: false, bag: false, hairStyle: 'zsSlick', hair: '#2B2420',
@@ -173,7 +176,9 @@ const ZS_CAST = {
   sartre: { name: '사르트르', k: 0.88, outfit: 'coat', coat: '#4A4A52', pants: '#3A3A42', shoe: '#1E1E24', scarfOn: false, bag: false, hairStyle: 'zsSlick', hair: '#6A625A', glasses: 'round',
     holdL: ZS_PROP.notebook, sign: '작은 키 · 동그란 두꺼운 안경 · 회색 외투 · 카페 수첩', habit: '수첩을 들고 쉬지 않고 말한다', pose: 'write', expr: 'c기본' }
 };
-const zsOf = id => { const c = ZS_CAST[id]; return o => { const q = Object.assign({}, c, { pose: c.pose ? ZS_POSE[c.pose] : undefined }, o, { s: (o.s || 1) * (c.k || 1) });
+/* 귀여운 몸 비율(운영자 2026-12-07 "다들 귀엽고"): 큰 머리 · 짧은 몸 · 큰 눈 + 눈빛 · 옅은 볼. 사람마다 덮어쓸 수 있다 */
+const ZS_CUTE = { hs: 0.88, build: { tx: 0.92, ty: 0.86, K: 1.0 }, eyeK: 0.8, mouthK: 0.92, browK: 0.86, shine: true, cheek: 0.26 };
+const zsOf = id => { const c = ZS_CAST[id]; return o => { const q = Object.assign({}, ZS_CUTE, c, { pose: c.pose ? ZS_POSE[c.pose] : undefined }, o, { s: (o.s || 1) * (c.k || 1) });
   for (const k of ['holdL', 'holdR']) if (typeof q[k] === 'function') q[k] = q[k](q.t || 0);   // 움직이는 소품(등불 불꽃)
   return z2Person(q); }; };
 const zsSagan = zsOf('sagan'), zsSocrates = zsOf('socrates'), zsDiogenes = zsOf('diogenes'), zsConfucius = zsOf('confucius'), zsZhuangzi = zsOf('zhuangzi'), zsWonhyo = zsOf('wonhyo');

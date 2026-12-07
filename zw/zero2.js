@@ -18,7 +18,7 @@
      hat 'gat'(갓) · beard(턱수염 색) · robe(도포 여밈) · sash(허리끈 색) · hemY(긴 옷 자락 높이) · sleeveW(소매 굵기)
      scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(여자 몸: 좁은 어깨 · 들어간 허리 · 긴 다리) · crop(윗옷이 허리에서 끝남) · figure: false(허리선 없이)
      build { tx, ty, K }(몸 비율: 어깨 폭 · 몸통 길이 · 다리 길이. slim이면 Z2.SLIM)
-     덧그림 훅(2026-12-07): faceOn(얼굴 · 머리 로컬, 얼굴과 같이 돎) · headOn(머리 로컬, 모자 뒤) · bodyOn(몸 로컬, 머리 앞에 그리기 전) — 문자열 또는 (t, back, o) 함수. 철학자 도감 zw/sages.js가 쓴다
+     덧그림 훅(2026-12-07): 표정의 eye1(cx, t, sg) — 눈마다 · faceOn(얼굴 · 머리 로컬, 얼굴과 같이 돎) · headOn(머리 로컬, 모자 뒤) · bodyOn(몸 로컬, 머리 앞에 그리기 전) — 문자열 또는 (t, back, o) 함수. 철학자 도감 zw/sages.js가 쓴다
      glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · pretty(홍채 · 눈빛 · 꼬리 올라간 속눈썹) · iris(색) · lip(입술 색) · faceRx · faceRy · eyeK · eyeDy · browK · browDy · browC · mouthK · mouthDy · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
    조용한 연기용 표정(c로 시작): c기본 · c꾹 · c읽기 · c뭉클 · c멋쩍.  말할 때 입: z2Talk('c기본', 소리 크기 0~1) */
 const Z2 = { skin: '#F7DCC3', hair: '#3A2A22', coat: '#C9A26B', scarf: '#2F7F86', pants: '#3A3F4B', strap: '#6B4A36', boot: '#4A362B', shirt: '#F6F4EE',
@@ -278,6 +278,7 @@ function z2Person(o) {
         if (round && (o.lash || o.shine)) h += `<circle cx="${cx - 4}" cy="184" r="4.6" fill="#fff"/><circle cx="${cx + 5}" cy="196" r="2.2" fill="#fff" opacity=".8"/>`;
         if (o.pretty && e.eyeFill === 'none') h += `<path d="M${cx + sg * 15} 195 l${sg * 7} -5" fill="none" ${S} stroke-width="5" stroke-linecap="round"/>`;   // 감은 눈에도 속눈썹 꼬리
       }
+      if (e.eye1) h += e.eye1(cx, t, sg);   // 눈 하나마다 덧그림(눈빛 · 별 · 소용돌이), 그 눈 중심 cx · 190 기준 원래 크기 좌표
       h += `</g>`;
     }
     if (o.lash && !o.pretty && !e.whites) { const q = 17 * k + 1; h += `<path d="M${f1(165 - q)} 189 l-6 -5 M${f1(235 + q)} 189 l6 -5" fill="none" ${S} stroke-width="4" stroke-linecap="round"/>`; }

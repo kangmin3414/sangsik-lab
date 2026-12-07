@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#fff}svg{display:block}</style>
-<script src="../shorts/engine.js"></script><script src="../zw/face2.js"></script><script src="../zw/act.js"></script><script src="../zw/gf.js"></script><script src="../zw/zero2.js"></script><script src="sages.js"></script>
+<script src="../shorts/engine.js"></script><script src="../zw/face2.js"></script><script src="../zw/act.js"></script><script src="../zw/gf.js"></script><script src="../zw/zero2.js"></script><script src="sages.js"></script><script src="sages_act.js"></script>
 </head><body><svg id="v" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
 <script>
 /* 철학자 도감 시트: 열두 사람을 한 줄에 여섯씩. python3 zw/sages_sheet.py out.jpg [t] */
 const env = () => 0;
+function renderFaces(t) {   // 표정 시트: 네 칸 × 세 줄, 칸마다 표정 셋(가슴 위)
+  const ids = ['socrates', 'diogenes', 'confucius', 'zhuangzi', 'wonhyo', 'chusa', 'descartes', 'nietzsche', 'schopenhauer', 'camus', 'sartre', 'sagan'];
+  let g = `<rect width="1920" height="1080" fill="#EEF2F7"/><rect width="1920" height="1080" fill="url(#gfDots)"/>` + gfT(960, 50, '철학자 도감 · 표정 시안 v1', 38, GFC.navy), defs = '';
+  ids.forEach((id, i) => {
+    const c = ZS_CAST[id], col = i % 4, row = Math.floor(i / 4), cx = 24 + col * 474, cy = 84 + row * 330;
+    g += `<rect x="${cx}" y="${cy}" width="456" height="316" rx="22" fill="#fff" stroke="${INK}" stroke-width="5"/>` + gfT(cx + 22, cy + 40, c.name, 30, GFC.navy, { anchor: 'start' });
+    ZS_FACES[id].forEach(([n, e, note], j) => {
+      const sx = cx + 16 + j * 144, sy = cy + 56, cid = `fc${i}_${j}`;
+      defs += `<clipPath id="${cid}"><rect x="${sx}" y="${sy}" width="136" height="196" rx="14"/></clipPath>`;
+      g += `<rect x="${sx}" y="${sy}" width="136" height="196" rx="14" fill="${['#FFF4D6', '#E4F1FF', '#E8F6EA'][j]}"/>`;
+      g += `<g clip-path="url(#${cid})">` + zsOf(id)({ x: sx + 68, y: sy + 300, s: 0.55, t: t + j, seed: 3, ex: zsEx(id, n), pose: '서기', holdL: null, holdR: null, cross: false, pocket: false }) + `</g>`;
+      g += gfT(sx + 68, sy + 228, n, 24, GFC.navy);
+    });
+  });
+  document.getElementById('v').innerHTML = `<defs>${defs}</defs>` + (typeof gfDefs === 'function' ? gfDefs() : '') + g;
+}
 function render(t) {
+  if (new URLSearchParams(location.search).get('faces')) return renderFaces(t);
   const one = new URLSearchParams(location.search).get('one');
-  if (one) { document.getElementById('v').innerHTML = `<rect width="1920" height="1080" fill="#fff"/>` + zsOf(one)({ x: 960, y: 1040, s: 1.75, t, seed: 3, ex: { expr: ZS_CAST[one].expr || 'c기본', prev: ZS_CAST[one].expr || 'c기본', k: 1, blink: 0 } }); return; }
+  if (one) { document.getElementById('v').innerHTML = `<rect width="1920" height="1080" fill="#fff"/>` + zsOf(one)({ x: 960, y: 1040, s: 1.75, t, seed: 3, ex: zsEx(one, ZS_FACES[one][0][0]) }); return; }
   const ids = ['socrates', 'diogenes', 'confucius', 'zhuangzi', 'wonhyo', 'chusa', 'descartes', 'nietzsche', 'schopenhauer', 'camus', 'sartre', 'sagan'];
   let g = `<rect width="1920" height="1080" fill="#EEF2F7"/><rect width="1920" height="1080" fill="url(#gfDots)"/>` + gfT(960, 62, '제로의 세계 · 철학자 도감 (시안 v1)', 44, GFC.navy);
   ids.forEach((id, i) => {
@@ -16,7 +33,7 @@ function render(t) {
     g += `<rect x="${x - 146}" y="${y - 380}" width="292" height="440" rx="26" fill="#fff" stroke="${INK}" stroke-width="5" opacity=".9"/>`;
     g += `<ellipse cx="${x}" cy="${y + 2}" rx="78" ry="12" fill="${INK}" opacity=".12"/>`;
     if (id === 'schopenhauer') g += zsPoodle(x + 74, y, 0.5, t);
-    g += zsOf(id)({ x, y, s: 0.62, t, seed: i + 3, ex: { expr: c.expr || 'c기본', prev: c.expr || 'c기본', k: 1, blink: 0 } });
+    g += zsOf(id)({ x, y, s: 0.62, t, seed: i + 3, ex: zsEx(id, ZS_FACES[id][0][0]) });
     g += gfT(x, y + 46, c.name, 34, GFC.navy);
   });
   document.getElementById('v').innerHTML = (typeof gfDefs === 'function' ? gfDefs() : '') + g;
