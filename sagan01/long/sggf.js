@@ -13,7 +13,7 @@ const sgSpeaking = (t, id) => { const l = sgLine(id); return !!l && t >= l.t0 &&
 const camLerp = (k, A, B) => { k = easeInOut(clamp(k, 0, 1)); return [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)]; };
 GF.names.Z = ['제로', '#B8894F']; GF.names.B = ['팀장', '#4A5670']; GF.names.S = ['서윤', '#D9788A']; GF.names.T = ['태호', '#4E7F63'];
 const sgTaehoW = o => z2Taeho(Object.assign({ outfit: 'shirt', coat: '#DCE6D5', lanyard: '#4E7F63' }, o));        // 사무실의 태호: 셔츠 + 사원증
-const sgSagan = z2Of({ k: 1.02, outfit: 'suit', coat: '#8A6440', inner: '#33323C', pants: '#4A3E36', shoe: '#2E2622', hairStyle: 'swept', hair: '#4A3426', browW: 11 });   // 지어낸 얼굴
+const sgSagan = zsSagan;   // 철학자 도감(zw/sages.js): 숱 많은 옆 가르마 머리 · 짙은 눈썹 · 갈색 코듀로이 재킷 + 터틀넥(운영자 2026-12-07)
 const sgGrey = (x, y, s = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-58" y="-150" width="116" height="150" rx="44" fill="${o.col || '#B9C2CE'}" stroke="${INK}" stroke-width="7"/><circle cx="0" cy="-205" r="62" fill="#C9D0DA" stroke="${INK}" stroke-width="7"/>` +
   (o.eyes ? `<ellipse cx="${-18 + o.eyes * 10}" cy="-208" rx="9" ry="12" fill="#fff" stroke="${INK}" stroke-width="4"/><ellipse cx="${18 + o.eyes * 10}" cy="-208" rx="9" ry="12" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="${-18 + o.eyes * 14}" cy="-206" r="4.5" fill="${INK}"/><circle cx="${18 + o.eyes * 14}" cy="-206" r="4.5" fill="${INK}"/>` : '') + `</g>`;
 const SG = {};

@@ -18,6 +18,7 @@
      hat 'gat'(갓) · beard(턱수염 색) · robe(도포 여밈) · sash(허리끈 색) · hemY(긴 옷 자락 높이) · sleeveW(소매 굵기)
      scarfOn · scarfC · bag · tie(색) · bow(색) · lanyard(줄 색) · apron(색) · pen · collar 'round'(둥근 깃) · ribbon(색) · skirt(색) · skirtLen · slim(여자 몸: 좁은 어깨 · 들어간 허리 · 긴 다리) · crop(윗옷이 허리에서 끝남) · figure: false(허리선 없이)
      build { tx, ty, K }(몸 비율: 어깨 폭 · 몸통 길이 · 다리 길이. slim이면 Z2.SLIM)
+     덧그림 훅(2026-12-07): faceOn(얼굴 · 머리 로컬, 얼굴과 같이 돎) · headOn(머리 로컬, 모자 뒤) · bodyOn(몸 로컬, 머리 앞에 그리기 전) — 문자열 또는 (t, back, o) 함수. 철학자 도감 zw/sages.js가 쓴다
      glasses 'round' | 'square' · stache(색) · lash(속눈썹 선 + 눈빛) · shine(눈빛만) · pretty(홍채 · 눈빛 · 꼬리 올라간 속눈썹) · iris(색) · lip(입술 색) · faceRx · faceRy · eyeK · eyeDy · browK · browDy · browC · mouthK · mouthDy · cheek(true 또는 진하기) · earring(색) · wrinkle 'brow' | 'smile' | 'old' · hs(머리 크기) · wide(어깨 넓이 더하기) · k(키 배율, 인물 표에서만)
    조용한 연기용 표정(c로 시작): c기본 · c꾹 · c읽기 · c뭉클 · c멋쩍.  말할 때 입: z2Talk('c기본', 소리 크기 0~1) */
 const Z2 = { skin: '#F7DCC3', hair: '#3A2A22', coat: '#C9A26B', scarf: '#2F7F86', pants: '#3A3F4B', strap: '#6B4A36', boot: '#4A362B', shirt: '#F6F4EE',
@@ -239,6 +240,7 @@ function z2Person(o) {
   }
   if (o.pocket && !back && (long || kind === 'puffer')) h += tg + `<path d="M130 384 L166 376 L170 404 L134 412 Z" fill="${cd}" ${SJ} stroke-width="5"/><path d="M270 384 L234 376 L230 404 L266 412 Z" fill="${cd}" ${SJ} stroke-width="5"/>` + tge;
 
+  if (o.bodyOn) h += tg + (typeof o.bodyOn === 'function' ? o.bodyOn(t, back, o) : o.bodyOn) + tge;   // 몸에 덧그림(깃 · 터틀넥 · 기운 자국 등)
   // 머리: 목(200,280)을 축으로 기울고, 작게
   const hsq = o.headSq ? ` translate(200 280) scale(${f1(o.headSq[0] * 1000) / 1000} ${f1(o.headSq[1] * 1000) / 1000}) translate(-200 -280)` : '';
   const H = (Z2_HAIR[o.hairStyle] || Z2_HAIR.swept)(hair, t, o);
@@ -289,11 +291,13 @@ function z2Person(o) {
     const mk = (ex.k < 1 ? 0.7 + 0.3 * ex.k : 1) * (o.mouthK || Z2.MOUTH), mdy = (o.stache ? 6 : 0) + (o.mouthDy || 0);
     h += `<g transform="translate(200 ${235 + mdy}) scale(${f1(mk * 100) / 100}) translate(-200 -235)">${o.lip && e.mouthFill === 'none' ? `<ellipse cx="200" cy="238" rx="10" ry="5" fill="${o.lip}" opacity=".9"/>` : ''}<path d="${e.mouth}" fill="${e.mouthFill}" ${S} stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     if (o.beard) h += `<path d="M168 248 Q200 264 232 248 Q230 300 200 324 Q170 300 168 248 Z" fill="${o.beard}" ${SJ} stroke-width="5"/>`;
+    if (o.faceOn) h += typeof o.faceOn === 'function' ? o.faceOn(t, false, o, ex) : o.faceOn;   // 얼굴에 덧그림(수염 · 코 등, 얼굴과 같이 돈다)
     if (e.fx) h += typeof e.fx === 'function' ? e.fx(t, look) : e.fx;
     if (e.sweat || o.sweat) { const sd = (t * 40) % 30; h += `<path d="M306 ${112 + sd * 0.4} Q292 ${138 + sd * 0.4} 306 ${148 + sd * 0.4} Q320 ${138 + sd * 0.4} 306 ${112 + sd * 0.4} Z" fill="#9ED8FF" ${S} stroke-width="5"/>`; }
     h += `</g>`;
   }
   if (o.hat === 'gat') h += (back ? '' : Z2_GAT_STRAP) + Z2_GAT;
+  if (o.headOn) h += typeof o.headOn === 'function' ? o.headOn(t, back, o) : o.headOn;   // 머리에 덧그림(모자 · 머리 장식 · 나비 등)
   h += `</g>`; // 머리
 
   // 목도리(머리보다 앞). scarf 0 → 1: 턱을 묻는다
