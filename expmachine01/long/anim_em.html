@@ -34,6 +34,9 @@ const DEF0 = `<clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="11
 <script src="emgf.js"></script>
 <script src="emgf2.js"></script>
 <script src="emgf3.js"></script>
+<script src="emfx.js"></script>
+<script src="emv2a.js"></script>
+<script src="emv2b.js"></script>
 <script>
 function render(t) {
   const L = TL.lines; if (!L.length) return;
@@ -44,7 +47,7 @@ function render(t) {
   // 장면이 바뀌는 곳마다 짧게 어두워졌다 밝아짐
   let dip = 0; for (let k = 1; k < L.length; k++) if (L[k].scene !== L[k - 1].scene) { const tb = L[k].t0 - 0.15, d = Math.abs(t - tb); if (d < 0.22) dip = Math.max(dip, 1 - d / 0.22); }
   const fade = Math.max(prog(t, TL.duration - 1.3, TL.duration - 0.3), 0);
-  document.getElementById('v').innerHTML = `<defs>${DEF0}${(typeof gfDefs === 'function' ? '' : '')}${stDefs()}${emDefs()}</defs>` +
+  document.getElementById('v').innerHTML = `<defs>${DEF0}${(typeof gfDefs === 'function' ? '' : '')}${gfDefs()}${stDefs()}${emDefs()}${emfxDefs()}</defs>` +
     `<g transform="${camT(cam[0], cam[1], cam[2])}">${r.g}</g>` + (r.over || '') + (a.idx ? emIndex(a.idx) : '') + emSubtitle(t) +
     `<rect width="1920" height="1080" fill="#000" opacity="${f1(Math.max(dip, fade) * 100) / 100}"/>`;
 }

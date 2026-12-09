@@ -107,8 +107,8 @@ function emSubtitle(t) { const L = TL.lines || []; let l = null; for (const x of
     const cy = l.scene === 'emvoid' ? 540 : (l.scene === 'emwindow' ? lerp(118, 330, hold ? emE(t, l.t1 + 0.3, l.t1 + 1.8) : 0) : 150);
     return `<g opacity="${f1(op)}">${lines.map((s, i) => `<text x="960" y="${f1(cy + (i - (lines.length - 1) / 2) * 78)}" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="${big}" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="10" paint-order="stroke" letter-spacing="2">${esc(s)}</text>`).join('')}</g>`; }
   if (l.scene === 'emvoid' || l.scene === 'emcap' || l.scene === 'emdream' || l.scene === 'emerase' || l.scene === 'emask' || l.scene === 'emlock') return '';   // 인트로는 질문 문장만(가이드)
-  const col = l.v === 'Z' ? '#FFD9B8' : '#fff';
-  return `<g opacity="${f1(fin)}"><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="9" paint-order="stroke">${emHL(c.text)}</text></g>`; }
+  const col = l.v === 'Z' ? '#FFD9B8' : '#fff', pw = Math.min(1700, gfTextW(c.text, 44) + 70);   // 자막 띠: 어떤 배경 · 인물 위에서도 읽히게
+  return `<g opacity="${f1(fin)}"><rect x="${f1(960 - pw / 2)}" y="948" width="${f1(pw)}" height="74" rx="16" fill="#0A0D18" opacity=".62"/><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="7" paint-order="stroke">${emHL(c.text)}</text></g>`; }
 
 /* =================== 장면 =================== */
 const EM = {};
