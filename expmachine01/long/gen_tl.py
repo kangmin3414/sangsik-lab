@@ -11,6 +11,13 @@ GAP = {'i1': 0.1, 'i2': 0.5, 'i3': 0.25, 'i4': 0.5, 'i5': 0.25, 'i6': 0.25, 'i7'
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
+# 전개2 ~ 엔딩: 같은 장면 안 0.3초, 장면이 바뀌면 0.5초. 클라이맥스 핵심 문장(c2) 앞은 1.5초 무음 + 여유
+_prev = None
+for _l in LINES:
+    if _l[0] not in GAP and not _l[0].startswith(('i', 'e')):
+        GAP[_l[0]] = 0.3 if _prev == _l[1] else 0.5
+    _prev = _l[1]
+GAP.update({'n1': 0.55, 'c1': 0.7, 'c2': 1.7, 'c3': 0.45, 'c5': 0.45, 'x1': 0.9, 'x2': 0.6, 'x3': 0.7, 'x5': 0.55, 'x6': 0.5, 'x7': 0.2})
 t = 0.2; out = []; clips = []
 ONLY = SAMPLE if 'sample' in sys.argv else None
 for lid, scene, v, txt, sp, args in LINES:

@@ -93,17 +93,22 @@ function emBubble(t, x, y, r, icon, o = {}) { const tIn = o.tIn == null ? -9 : o
   return g; }
 
 /* ---------- 자막(영화처럼: 흰 명조체, 인트로의 질문 문장은 화면 가운데) ---------- */
-function emSubtitle(t) { const L = TL.lines || []; let l = null; for (const x of L) if (x.sub && t >= x.t0 - 0.1 && t <= x.t1 + 0.35) l = x;
+// 질문 줄 뒤에 말 없는 질문 줄(x7)이 오면 그 끝까지 질문을 남긴다
+const emQHold = (L, x) => { const nx = L[L.indexOf(x) + 1]; return nx && !nx.sub && nx.args && nx.args.q ? nx.t1 - x.t1 : 0; };
+const emHL = s => esc(s).replace(/'([^']+)'/g, (m, w) => `<tspan fill="#FFD84A">'${w}'</tspan>`);
+function emSubtitle(t) { const L = TL.lines || []; let l = null; for (const x of L) if (x.sub && t >= x.t0 - 0.1 && t <= x.t1 + 0.35 + emQHold(L, x)) l = x;
   if (!l) return ''; const cues = cuesOf(l); let c = cues[0]; for (const q of cues) if (t >= q.t0 - 0.05) c = q;
   const fin = clamp((t - (l.t0 - 0.1)) / 0.25, 0, 1) * clamp((l.t1 + 0.35 - t) / 0.3, 0, 1);
   if (l.args && l.args.q) { const big = 54; const lines = l.sub.length > 26 ? cuesOf(l).map(q => q.text) : [l.sub];
-    const op = clamp((t - (l.t0 - 0.1)) / 0.6, 0, 1) * clamp((l.t1 + 1.0 - t) / 0.5, 0, 1);
-    if (t > l.t1 + 1.0) return '';
-    const cy = l.scene === 'emvoid' ? 540 : 150;   // 인물 · 캡슐이 있는 장면에서는 위쪽 가운데
+    const hold = emQHold(L, l), te = l.t1 + hold;
+    const op = clamp((t - (l.t0 - 0.1)) / 0.6, 0, 1) * clamp((te + 1.0 - t) / 0.5, 0, 1);
+    if (t > te + 1.0) return '';
+    // 인물 · 캡슐이 있는 장면에서는 위쪽 가운데. 마지막 질문은 화면이 어두워지면서 가운데로 내려와 여운으로 남는다
+    const cy = l.scene === 'emvoid' ? 540 : (l.scene === 'emwindow' ? lerp(118, 330, hold ? emE(t, l.t1 + 0.3, l.t1 + 1.8) : 0) : 150);
     return `<g opacity="${f1(op)}">${lines.map((s, i) => `<text x="960" y="${f1(cy + (i - (lines.length - 1) / 2) * 78)}" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="${big}" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="10" paint-order="stroke" letter-spacing="2">${esc(s)}</text>`).join('')}</g>`; }
   if (l.scene === 'emvoid' || l.scene === 'emcap' || l.scene === 'emdream' || l.scene === 'emerase' || l.scene === 'emask' || l.scene === 'emlock') return '';   // 인트로는 질문 문장만(가이드)
   const col = l.v === 'Z' ? '#FFD9B8' : '#fff';
-  return `<g opacity="${f1(fin)}"><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="9" paint-order="stroke">${esc(c.text)}</text></g>`; }
+  return `<g opacity="${f1(fin)}"><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="9" paint-order="stroke">${emHL(c.text)}</text></g>`; }
 
 /* =================== 장면 =================== */
 const EM = {};
