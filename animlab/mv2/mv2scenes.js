@@ -45,7 +45,7 @@ function mvAgora(t) {
   const soPose = soT.hand > 0.03 ? moTalkPose(soI.pose, soT) : soI.pose;
   let mid = mvShadowAt(470 + soI.dx, 905, 0.54) + zcSocrates({ t, seed: 23, x: 470 + soI.dx, y: 905, s: 0.54, pose: soPose, rot: soI.rot, look: [0.8, -0.1], turn: 0.45, tilt: soI.tilt, armFront: soI.armFront, ex: soT.k > 0.05 ? moMouth('so', 'z의심', soT.k) : moEx('z의심') });
   const basket = { svg: stBasket(0, 46, 0.62, '#6E8A3A'), rot: 0 }, amph = { svg: stAmphora(74, -40, 0.5, '#C97A4E', '#3A2A20', -64), rot: 0 };
-  mid += mvWalker(mvGreek('#F2E6D0', '#7E9CC0', HAIR.long(GH.chestnut)), t, { x0: -260, x1: 2400, t0: -2.5, t1: 14, s: 0.5, gait: 'light', seed: 31 }, 912, { holdR: basket, ex: moEx('z빵긋') });
+  mid += mvWalker(fmGreekGirl, t, { x0: -260, x1: 2400, t0: -2.5, t1: 14, s: 0.5, gait: 'light', seed: 31 }, 912, { holdR: basket, ex: moEx('z빵긋') });
   mid += mvWalker(mvGreek('#D7C7A6', '#8E6E4A', { beard: '#6B4A2E', hair: '#6B4A2E' }), t, { x0: 2600, x1: 0, t0: 0.5, t1: 15, s: 0.53, gait: 'office', seed: 33, hR: [258, 232] }, 925, { holdR: amph, ex: moEx('기본') });
   mid += mvWalker(mvGreek('#EFE8D8', '#A9A196', { beard: '#E8E8E8', hair: '#E8E8E8' }), t, { x0: 1250, x1: 2000, t0: 0, t1: 12, s: 0.5, gait: 'old', seed: 35 }, 900, { ex: moEx('지침') });
   let g = stAgora(cam, t, { back, mid, main });
@@ -68,7 +68,7 @@ function mvLobby(t) {
   { const s = 0.72, cup = { svg: `<g><path d="M-16 -36 L16 -36 L13 8 L-13 8 Z" fill="#fff" ${stL(4)}/><rect x="-17" y="-22" width="34" height="14" fill="#B98A58"/><rect x="-18" y="-42" width="36" height="8" rx="3" fill="#E8E2D6" ${stL(3.5)}/>` +
       [0, 1].map(i => { const k = (t * 0.6 + i * 0.5) % 1; return `<path d="M${-4 + i * 8} ${f1(-48 - k * 40)} q${f1(6 * Math.sin(k * 6 + i))} -10 0 -20" fill="none" stroke="#fff" stroke-width="4" opacity="${f1((1 - k) * 0.7)}"/>`; }).join('') + `</g>`, rot: 0 };
     const id = moIdle(t, { seed: 45, s, fidgets: ['sip', 'hair'], t0: 1.8, every: [1.6, 2.4], hR: [262, 360] }); const x = 820 + id.dx;
-    people.push({ y: GY + 4, s, x, d: mvSeoyun({ t, seed: 45, x, y: GY + 4, s, pose: id.pose, rot: id.rot, look: atDoor ? doorLook(x) : id.look, turn: atDoor ? -0.4 : id.turn, tilt: id.tilt, headDy: id.headDy, armFront: id.armFront, holdR: cup, ex: moEx(id.ex || (atDoor ? 'z빵긋' : '기본')) }) }); }
+    people.push({ y: GY + 4, s, x, d: fmSeoyun({ t, seed: 45, x, y: GY + 4, s, pose: id.pose, rot: id.rot, look: atDoor ? doorLook(x) : id.look, turn: atDoor ? -0.4 : id.turn, tilt: id.tilt, headDy: id.headDy, armFront: id.armFront, holdR: cup, ex: moEx(id.ex || (atDoor ? 'z빵긋' : '기본')) }) }); }
   // 태호: 주머니에 손 + 머리 긁기
   { const s = 0.78, id = moIdle(t, { seed: 47, s, pocket: true, fidgets: ['scratch'], t0: 3.2, every: [3.5, 4] }); const x = 1120 + id.dx;
     people.push({ y: GY + 8, s, x, d: mvTaeho({ t, seed: 47, x, y: GY + 8, s, pose: id.pose, rot: id.rot, look: atDoor ? doorLook(x) : id.look, turn: atDoor ? -0.45 : id.turn, tilt: id.tilt, headDy: id.headDy, armFront: id.armFront, ex: moEx(id.ex || 'z멍') }) }); }
@@ -89,7 +89,7 @@ function mvStreet(t) {
   const G = [
     { fn: mvBoss, w: { x0: 640, x1: 1840, t0: 0.3, t1: 9.8, s: 0.74, gait: 'brisk', seed: 51 }, y: 952, key: 'b', base: '기본', talk: [[6.0, 7.9]] },
     { fn: mvZeroOffice, w: { x0: 410, x1: 1610, t0: 0.4, t1: 9.8, s: 0.73, gait: 'zero', seed: 53 }, y: 966, key: 'z', base: 'z빵긋', talk: [[3.6, 5.6]] },
-    { fn: mvSeoyun, w: { x0: 180, x1: 1380, t0: 0.35, t1: 9.8, s: 0.7, gait: 'light', seed: 55 }, y: 944, key: 's', base: 'z빵긋', talk: [[1.2, 3.2]] },
+    { fn: fmSeoyun, w: { x0: 180, x1: 1380, t0: 0.35, t1: 9.8, s: 0.7, gait: 'light', seed: 55 }, y: 944, key: 's', base: 'z빵긋', talk: [[1.2, 3.2]] },
     { fn: mvTaeho, w: { x0: -60, x1: 1140, t0: 0.5, t1: 9.8, s: 0.76, gait: 'office', seed: 57 }, y: 980, key: 't', base: '기본', talk: [[8.2, 9.5]] } ];
   const xs = G.map(p => moWalkX(t, p.w)), cx = xs.reduce((a, b) => a + b, 0) / xs.length, CX = tt => G.map(p => moWalkX(tt, p.w)).reduce((a, b) => a + b, 0) / G.length;
   const cam = { x: A2.follow(CX, t, 0.5, 0.9, 1.6, 20) + 60, y: 560, z: 1.0 };
@@ -102,7 +102,7 @@ function mvStreet(t) {
   const main = people.map(p => mvShadowAt(p.x, p.y, p.s) + p.d).join('');
   // 뒤쪽 줄: 반대로 걷는 사람들 · 앞 층: 화면 앞을 지나가는 사람
   const back = [[mvOffice('#4A4E5A', { hair: '#2E2A33' }), { x0: 2600, x1: 200, t0: -1, t1: 12, s: 0.55, gait: 'brisk', seed: 61 }, 880],
-    [mvC(Object.assign({ vest: '#B65A4A', vshade: 'rgba(0,0,0,0.2)' }, HAIR.long(GH.black))), { x0: 3000, x1: 600, t0: 0.5, t1: 13, s: 0.53, gait: 'light', seed: 63 }, 872],
+    [fmCoatGirl, { x0: 3000, x1: 600, t0: 0.5, t1: 13, s: 0.53, gait: 'light', seed: 63 }, 872],
     [mvOffice('#2F3E5C', { hair: '#6E6A78' }), { x0: 400, x1: 2800, t0: 1, t1: 16, s: 0.52, gait: 'old', seed: 65 }, 866],
     [mvOffice('#7A5A44', { hair: '#4A3A30' }), { x0: 3300, x1: 900, t0: 2.5, t1: 12, s: 0.55, gait: 'office', seed: 67 }, 884]].map(([fn, w, y]) => mvWalker(fn, t, w, y, { ex: moEx('기본') })).join('');
   const front = mvWalker(mvOffice('#5A4E6A', { hair: '#2B2B2B' }), t, { x0: 3600, x1: 300, t0: 3.2, t1: 8.6, s: 1.08, gait: 'brisk', seed: 69 }, 1330, { ex: moEx('기본') });

@@ -1,7 +1,7 @@
 # 움직임 · 배경 v2 (zw/motion2.js · zw/sets2.js)
 
 운영자(2026-12-09): "모든 케릭터에 대한 움직임과 뒷 배경에 대한 세세한 디자인도 다시 개선해 보자"
-시험 영상: `animlab/mv2/out/움직임배경_시험_v1.mp4`(30초, 소리 없음, 저장소 밖 — .gitignore), 전후 비교 `animlab/mv2/out/전후비교_v1.jpg`.
+시험 영상: `animlab/mv2/out/움직임배경_시험_v2.mp4`(v2 = 여자 인물 바꿈)(30초, 소리 없음, 저장소 밖 — .gitignore), 전후 비교 `animlab/mv2/out/전후비교_v1.jpg`.
 인물은 원래 스틱맨(char)과 철학자 도감 원래판(`zw/sages_classic.js`).
 
 ## 움직임 (motion2.js, 접두사 mo) — `shorts/anim2.js`(A2) 위에 얹는다
@@ -21,6 +21,12 @@
 - `stLobby(cam, t, { main, refl, open1, floor1, arrow1, call, … })` 엘리베이터 앞: 돌판 벽 · 나무 벽 · 천장 조명과 벽에 번지는 빛 · 엘리베이터 둘(층 표시가 내려오고, 문이 열리면 따뜻한 안쪽과 바닥으로 번지는 빛) · 호출 버튼 · 시계 화면 · 화분 · 의자 · 광택 바닥(인물이 옅게 비침: `refl`에 인물 문자열을 한 번 더) · 앞 층 기둥과 잎.
 - `stStreet(cam, t, { back, main, front })` 겨울 점심 거리: 먼 산 능선과 높은 건물 → 사무실 건물 창문 → 1층 가게 줄(국밥 · 칼국수 · 김밥 · 카페 · 분식 · 국수 · 백반, 위층 치과 · 학원 · 부동산 같은 보통 낱말만) · 줄무늬 차양 · 따뜻한 가게 안 · 환풍구 김 · 메뉴판 → 보도블록 · 노란 점자 블록 · 연석 · 차도 → 짚 감은 겨울 가로수 · 가로등 · 자전거 거치대 → 인물 → 앞 층(빨리 지나가는 나무 줄기 · 앞사람).
 - 규칙: 상표 · 로고 · 종교 상징 · 국기 없음. 기기 화면은 그리지 않는다(시계 화면은 벽에 붙은 시각 표시만).
+
+## 여자 인물 (zw/fem.js, 접두사 fm) — 운영자(같은 날): "여자가 남자처럼 보임 좀 더 여성스럽게 매력적으로"
+- 머리 · 눈 크기는 제로와 같게 두고, 여자로 읽히는 표지를 겹친다: 좁은 어깨 → 들어간 허리 → 퍼지는 치마(무릎 덮음, 걸으면 끝자락이 살랑) · 허리띠 · 가슴 리본 · 가디건, 얼굴선을 따라 내려오는 옆머리 + 옆 가르마 앞머리 + 어깨에 닿는 뒷머리(한 박자 늦게 흔들림) · 핀, 눈꼬리 속눈썹 · 가는 눈썹 · 늘 옅은 볼 · 입술 색, 작은 손 · 색 있는 구두 · 가는 팔다리, 키 0.97배.
+- 가슴 · 엉덩이는 따로 그리지 않고 노출도 없다(광고 친화).
+- 쓰기: `fmSeoyun({ t, x, y, s, pose, ex, holdR … })`(char 옵션 그대로). 새 사람은 `fmGirl({ top, skirt, cardigan, bow, belt, shoe, lip, hem, hair: FM_HAIR.mid | wave | pony(색) })`. 시장 여자 `fmGreekGirl`(발목 치마 · 긴 물결 머리 · 머리띠), 코트 여자 `fmCoatGirl`(포니테일).
+- 시트: `animlab/mv2/fem_sheet.html` → `python3 animlab/mv2/fem_shot.py out.jpg` → `animlab/mv2/out/여자인물_전후_v1.jpg`.
 
 ## 시험 방법
 - `animlab/mv2/mv2.html` + `mv2scenes.js`(세 장면). 스틸: `python3 animlab/mv2/shot.py out.jpg 1.0 13.5 24` (콘솔 오류도 찍음). 렌더: `python3 animlab/mv2/render.py a b` 네 개 병렬(720프레임에 약 4분) → ffmpeg.

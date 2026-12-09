@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#fff}svg{display:block}</style>
+<script src="../../shorts/engine.js"></script><script src="../../zw/face2.js"></script><script src="../../shorts/anim2.js"></script>
+<script src="../../zw/girls.js"></script><script src="../../zw/sages_classic.js"></script><script src="../../zw/motion2.js"></script><script src="../../zw/sets2.js"></script><script src="../../zw/fem.js"></script>
+<script src="mv2scenes.js"></script>
+</head><body><svg id="v" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const DEFS = `<defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath><clipPath id="vestClip"><path d="M142 262 Q200 248 258 262 L270 412 Q200 424 130 412 Z"/></clipPath>
+<filter id="halo" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#FFF8EC" flood-opacity=".9"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const T = (x, y, s, size, fill = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="${size}" fill="${fill}">${esc(s)}</text>`;
+function render(t) {
+  let g = DEFS + `<rect width="1920" height="1080" fill="#F2F0EA"/>` + T(960, 54, '여자 인물 · 원래 스틱맨판 (전 → 후)', 40);
+  const ex = n => ({ expr: n, prev: n, k: 1, blink: 0 });
+  const cards = [
+    ['지금 서윤', x => mvSeoyun({ t, x, y: 520, s: 0.62, ex: ex('z빵긋') })],
+    ['새 서윤', x => fmSeoyun({ t, x, y: 520, s: 0.62, ex: ex('z빵긋') })],
+    ['새 서윤 · 걷기', x => { const q = moWalk(t + 1.3, { x0: x - 60, x1: x + 60, t0: 0, t1: 3, s: 0.62, gait: 'light' }); return fmSeoyun({ t, x: q.x, y: 520, s: 0.62, pose: q.pose, rot: q.rot, turn: q.turn, ex: ex('z기본') }); }],
+    ['제로(키 비교)', x => mvZeroOffice({ t, x, y: 520, s: 0.62, ex: ex('z빵긋') })],
+    ['시장 여자', x => fmGreekGirl({ t, x, y: 1010, s: 0.62, ex: ex('z빵긋') })],
+    ['거리 여자(코트)', x => fmCoatGirl({ t, x, y: 1010, s: 0.62, ex: ex('기본') })],
+    ['새 서윤 · 설렘', x => fmSeoyun({ t, x, y: 1010, s: 0.62, ex: ex('z설렘') })],
+    ['새 서윤 · 당황', x => fmSeoyun({ t, x, y: 1010, s: 0.62, ex: ex('z당황'), pose: P['만세'] })]];
+  cards.forEach(([name, fn], i) => { const col = i % 4, row = Math.floor(i / 4), x = 260 + col * 466, yb = row ? 1010 : 520;
+    g += `<rect x="${x - 210}" y="${yb - 410}" width="420" height="460" rx="24" fill="#fff" stroke="${INK}" stroke-width="4"/>` + `<ellipse cx="${x}" cy="${yb + 2}" rx="70" ry="10" fill="${INK}" opacity=".12"/>` + fn(x) + T(x, yb + 38, name, 28, i === 0 ? '#888' : INK); });
+  document.getElementById('v').innerHTML = g;
+}
+</script></body></html>
