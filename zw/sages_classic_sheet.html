@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#fff}svg{display:block}</style>
+<script src="../shorts/engine.js"></script><script src="face2.js"></script><script src="sages_classic.js"></script>
+</head><body><svg id="v" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* 철학자 도감 · 원래 스틱맨판 시트. python3 zw/sages_classic_sheet.py out.jpg [t] [faces | 사람 id] */
+const DEFS = `<defs><clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath><clipPath id="vestClip"><path d="M142 262 Q200 248 258 262 L270 412 Q200 424 130 412 Z"/></clipPath>
+<filter id="halo" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#FFF8EC" flood-opacity=".9"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const T = (x, y, s, size, fill = INK, w = 900, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-weight="${w}" font-size="${size}" fill="${fill}">${esc(s)}</text>`;
+const FACES = { zero: ['z빵긋', 'z당황', 'z울먹'], socrates: ['z의심', 'z히죽', 'z반짝'], diogenes: ['z멍', 'z하품', 'z메롱'], confucius: ['z빵긋', 'z뿌듯', '결심'], zhuangzi: ['z졸음', '졸림', '놀람'],
+  wonhyo: ['z히죽', 'z반짝', '신남'], chusa: ['결심', 'z의심', 'z울먹'], descartes: ['z의심', '걱정', '결심'], nietzsche: ['결심', 'z버럭', '뿌듯'], schopenhauer: ['z삐짐', '지침', 'z설렘'],
+  camus: ['z히죽', 'z민망', 'z빵긋'], sartre: ['신남', 'z반짝', 'z당황'], sagan: ['z빵긋', 'z반짝', 'z기본'] };
+const exOf = n => ({ expr: n, prev: n, k: 1, blink: 0 });
+function renderLineup(t) {
+  let g = DEFS + `<rect width="1920" height="1080" fill="#F2F0EA"/>` + T(960, 58, '제로의 세계 · 철학자 도감 (원래 스틱맨판 v1)', 42);
+  ZC_IDS.forEach((id, i) => {
+    const row = i < 7 ? 0 : 1, col = row ? i - 7 : i, n = row ? 6 : 7, w = 262, x0 = 960 - (n * w) / 2 + w / 2, x = x0 + col * w, y = row ? 990 : 506;
+    const c = ZC_CAST[id], card = id === 'zero' ? '#FFE3CC' : '#fff';
+    g += `<rect x="${x - 122}" y="${y - 400}" width="244" height="452" rx="22" fill="${card}" stroke="${INK}" stroke-width="4"/>`;
+    g += `<ellipse cx="${x}" cy="${y - 34}" rx="70" ry="10" fill="${INK}" opacity=".14"/>`;
+    if (c.poodle) g += zcPoodle(x + 62, y - 34, 0.36, t);
+    g += zcOf(id)({ x: id === 'schopenhauer' ? x - 30 : x, y: y - 34, s: 0.6, t, seed: i + 3 });
+    g += T(x, y + 2, c.name, 30, id === 'zero' ? '#C2410C' : INK);
+    if (c.from) g += T(x, y - 372, '올린 영상: ' + c.from, 16, '#6B7280', 700);
+  });
+  document.getElementById('v').innerHTML = g;
+}
+function renderFaces(t) {   // 표정 시트: 사람마다 가슴 위 세 칸
+  let g = DEFS + `<rect width="1920" height="1080" fill="#F2F0EA"/>` + T(960, 44, '원래 스틱맨판 · 사람마다 자주 쓸 표정 셋(제로와 같은 표정 세트에서 고름)', 30), cl = '';
+  ZC_IDS.forEach((id, i) => {
+    const col = i % 5, row = Math.floor(i / 5), cx = 22 + col * 378, cy = 70 + row * 336;
+    g += `<rect x="${cx}" y="${cy}" width="366" height="324" rx="18" fill="#fff" stroke="${INK}" stroke-width="4"/>` + T(cx + 18, cy + 36, ZC_CAST[id].name, 26, INK, 900, 'start');
+    FACES[id].forEach((n, j) => { const sx = cx + 12 + j * 116, sy = cy + 50, cid = `c${i}_${j}`;
+      cl += `<clipPath id="${cid}"><rect x="${sx}" y="${sy}" width="110" height="230" rx="12"/></clipPath>`;
+      g += `<rect x="${sx}" y="${sy}" width="110" height="230" rx="12" fill="${['#FFF4D6', '#E4F1FF', '#E8F6EA'][j]}"/>`;
+      g += `<g clip-path="url(#${cid})">` + zcOf(id)({ x: sx + 55, y: sy + 262, s: 0.46, t: t + j, seed: 5, ex: exOf(n), pose: '서기', holdR: null, holdL: null, headFx: id === 'sartre' ? zcSartreGlass : (id === 'zhuangzi' ? null : undefined) }) + `</g>`;
+      g += T(sx + 55, sy + 260, n.replace(/^z/, ''), 18, '#374151', 700); });
+  });
+  document.getElementById('v').innerHTML = g.replace('</defs>', cl + '</defs>');
+}
+function render(t) {
+  const q = new URLSearchParams(location.search), one = q.get('one');
+  if (q.get('faces')) return renderFaces(t);
+  if (one) { document.getElementById('v').innerHTML = DEFS + `<rect width="1920" height="1080" fill="#F2F0EA"/>` + zcZero({ x: 620, y: 1040, s: 1.5, t }) + zcOf(one)({ x: 1260, y: 1040, s: 1.5, t }); return; }
+  renderLineup(t);
+}
+</script></body></html>
