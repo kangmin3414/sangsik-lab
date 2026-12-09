@@ -143,7 +143,7 @@ const ZS_PROP = {
 /* ---------- 버릇 자세(엔진의 자세 표와 같은 꼴) ---------- */
 const zsPose = r => ({ armL: pts(r.armL), armR: pts(r.armR), legL: pts(r.legL || '180,412 176,470 172,522'), legR: pts(r.legR || '220,412 224,470 228,522'), hL: r.hL, hR: r.hR, fL: r.fL || [160, 534, 0], fR: r.fR || [240, 534, 0], dy: 0 });
 const ZS_POSE = {
-  ask: zsPose({ armL: '148,285 122,345 116,398', hL: [114, 406], armR: '252,285 292,260 304,206', hR: [306, 196] }),          // 검지를 세우고 묻는다(소크라테스)
+  ask: zsPose({ armL: '148,285 122,345 116,398', hL: [114, 406], armR: '252,285 292,260 304,206', hR: [306, 196] }),          // 손바닥을 들고 묻는다(소크라테스). 손가락 하나만 세운 손은 그리지 않는다(작게 보면 오해됨, HANDOFF)
   wonder: zsPose({ armL: '148,285 122,345 116,398', hL: [114, 406], armR: '252,285 304,268 344,236', hR: [352, 228] }),        // 손바닥을 펴 하늘을 가리킨다(세이건)
   hold: zsPose({ armL: '148,285 122,345 116,398', hL: [114, 406], armR: '252,285 286,330 306,370', hR: [310, 378] }),          // 소품을 앞으로 든다
   clasp: zsPose({ armL: '148,285 140,340 188,352', hL: [192, 352], armR: '252,285 260,340 212,352', hR: [208, 352] }),          // 두 손을 모아 인사(공자)
@@ -155,7 +155,7 @@ const ZS_CAST = {
   sagan: { name: '칼 세이건', k: 1.02, outfit: 'suit', tie: false, coat: '#7A5236', inner: '#2F3038', pants: '#4A3E36', shoe: '#2E2622', hairStyle: 'zsSagan', hair: '#4A3426', browW: 15, browK: 0.86, browDy: -2, bodyOn: ZS_BODY.turtle('#2F3038'), scarfOn: false, bag: false,
     sign: '숱 많은 갈색 머리 · 짙은 눈썹 · 갈색 코듀로이 재킷 + 터틀넥', habit: '손바닥을 펴 하늘을 가리키며 웃는다', pose: 'wonder', expr: 'c기본' },
   socrates: { name: '소크라테스', k: 0.95, wide: 10, outfit: 'coat', robe: true, coat: '#DCCFB4', sash: '#9C8668', hemY: 500, sleeveW: 22, pants: '#DCCFB4', shoe: '#F0C6A6', scarfOn: false, bag: false, hairStyle: 'zsBald', hair: '#EDEAE4', browW: 12, wrinkle: 'old', mouthDy: 16,
-    faceOn: ZS_FACE.snub + ZS_FACE.bushy('#EDEAE4'), bodyOn: ZS_BODY.drape('#B9AE98'), sign: '벗겨진 이마 · 넓적한 코 · 북슬 흰 수염 · 맨발', habit: '검지를 세우고 "그게 무슨 뜻이죠?"', pose: 'ask', handR: 'point', expr: 'c기본' },
+    faceOn: ZS_FACE.snub + ZS_FACE.bushy('#EDEAE4'), bodyOn: ZS_BODY.drape('#B9AE98'), sign: '벗겨진 이마 · 넓적한 코 · 북슬 흰 수염 · 맨발', habit: '손바닥을 들고 "그게 무슨 뜻이죠?"', pose: 'ask', expr: 'c기본' },
   diogenes: { name: '디오게네스', k: 0.97, outfit: 'coat', robe: true, coat: '#A08A6A', sash: '#6B5A44', hemY: 470, sleeveW: 18, pants: '#A08A6A', shoe: '#F0C6A6', scarfOn: false, bag: false, hairStyle: 'zsWild', hair: '#9A9AA2', browW: 12,
     faceOn: ZS_FACE.scruff('#9A9AA2'), bodyOn: ZS_BODY.patch('#7E6A50'), holdR: ZS_PROP.lantern, sign: '빗지 않은 회색 머리 · 덥수룩한 수염 · 기운 옷 · 맨발', habit: '대낮에 등불을 들고 다닌다', pose: 'hold', expr: 'c멋쩍' },
   confucius: { name: '공자', k: 1.08, outfit: 'coat', robe: true, coat: '#2E3F66', sash: '#B5483A', hemY: 516, sleeveW: 28, pants: '#2E3F66', shoe: '#2B2B2B', scarfOn: false, bag: false, hairStyle: 'zsKnot', hair: '#3A3A3E', pinC: false, temple: '#9A9AA2', wrinkle: 'smile',
