@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}svg{display:block;position:absolute;left:0;top:0}</style>
+<script src="../../shorts/engine.js"></script>
+<script src="../../zw/face2.js"></script>
+<script src="../../shorts/anim2.js"></script>
+<script src="../../zw/act.js"></script>
+<script src="../../zw/gf.js"></script>
+<script src="../../zw/motion2.js"></script>
+<script src="../../zw/sets2.js"></script>
+</head>
+<body>
+<svg id="v" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* 경험 기계 편 — 원래 제로(char) + 움직임 v2. 장면은 emgf.js. */
+window.TL = window.TL || { duration: 10, lines: [] };
+const env = t => (TL.env && TL.env[Math.floor(t * 24)]) || 0;
+const camT = (cx, cy, z) => `translate(960 540) scale(${f1(z * 1000) / 1000}) translate(${f1(-cx)} ${f1(-cy)})`;
+function splitLong(p, max = 28) { if (p.length <= max) return [p]; const w = p.split(' '), n = Math.ceil(p.length / max), tgt = p.length / n, out = []; let cur = '';
+  w.forEach(x => { if (cur && (cur + ' ' + x).length > tgt + 4) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; }); if (cur) out.push(cur); return out; }
+function chunksOf(s) { const parts = s.split(/(?<=[,.?!])\s+/).flatMap(p => splitLong(p)), out = []; let cur = '';
+  parts.forEach(p => { if ((cur + ' ' + p).trim().length <= 30) cur = (cur + ' ' + p).trim(); else { if (cur) out.push(cur); cur = p; } }); if (cur) out.push(cur); return out; }
+function cuesOf(l) { if (l._cues) return l._cues;
+  const segs = [{ v: l.v, text: l.sub, t0: l.t0, t1: l.t1 }], out = [];
+  segs.forEach(s => { const ch = chunksOf(s.text), tot = ch.reduce((a, c) => a + c.length, 0) || 1; let acc = s.t0; ch.forEach(c => { out.push({ text: c, t0: acc, v: s.v }); acc += (s.t1 - s.t0) * c.length / tot; }); });
+  return (l._cues = out); }
+const DEF0 = `<clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="112"/></clipPath><clipPath id="vestClip"><path d="M142 262 Q200 248 258 262 L270 412 Q200 424 130 412 Z"/></clipPath>
+<filter id="halo" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#FFF8EC" flood-opacity=".9"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+</script>
+<script src="emgf.js"></script>
+<script>
+function render(t) {
+  const L = TL.lines; if (!L.length) return;
+  let i = 0; while (i + 1 < L.length && t >= L[i + 1].t0 - 0.15) i++;
+  const line = L[i], lt = t - (line.t0 - 0.15);
+  const a = Object.assign({ _dur: line.t1 - line.t0 + 0.15, _words: line.words || [], _id: line.id, _t0: line.t0, _v: line.v }, line.args || {});
+  const fn = EM[line.scene], r = fn ? fn(t, lt, a, line) : { g: '' }, cam = r.cam || [960, 540, 1];
+  // 장면이 바뀌는 곳마다 짧게 어두워졌다 밝아짐
+  let dip = 0; for (let k = 1; k < L.length; k++) if (L[k].scene !== L[k - 1].scene) { const tb = L[k].t0 - 0.15, d = Math.abs(t - tb); if (d < 0.35) dip = Math.max(dip, 1 - d / 0.35); }
+  const fade = Math.max(prog(t, TL.duration - 1.3, TL.duration - 0.3), 0);
+  document.getElementById('v').innerHTML = `<defs>${DEF0}${(typeof gfDefs === 'function' ? '' : '')}${stDefs()}${emDefs()}</defs>` +
+    `<g transform="${camT(cam[0], cam[1], cam[2])}">${r.g}</g>` + (r.over || '') + emSubtitle(t) +
+    `<rect width="1920" height="1080" fill="#000" opacity="${f1(Math.max(dip, fade) * 100) / 100}"/>`;
+}
+window.render = render; window.AI_READY = Promise.resolve();
+</script>
+</body>
+</html>
