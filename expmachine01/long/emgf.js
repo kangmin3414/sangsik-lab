@@ -111,13 +111,13 @@ const EM = {};
 EM.emvoid = (t, lt, a) => { const k = clamp((t - emAt('i1', '상상', 0.6)) / 2.0, 0, 1);
   return { g: `<rect x="-400" y="-300" width="2720" height="1680" fill="#000"/><circle cx="960" cy="560" r="${f1(40 + 160 * k)}" fill="url(#emCyan)" opacity="${f1(k * 0.7)}"/>`, cam: [960, 540, 1] }; };
 // 1. 캡슐이 서서히 드러남 → 제로가 정면을 본다(무표정) → 캡슐 안 실루엣(인서트)
-EM.emcap = (t, lt, a) => { const s0 = emS0('emcap'), u = t - s0, rev = emE(u, 0, 3.0), zIn = emE(u, 2.2, 3.6), ins = a._id === 'i3' && lt > emW(a, '눕기', 0.35) - 0.2;
+EM.emcap = (t, lt, a) => { const s0 = emS0('emcap'), u = t - s0, rev = emE(u, 0, 1.6), zIn = emE(u, 1.0, 1.8), ins = a._id === 'i3' && lt > emW(a, '눕기', 0.35) - 0.2;
   if (ins) { // 인서트: 유리 너머 누워서 미소 짓는 실루엣
     const k = emE(lt, emW(a, '눕기', 0.35) - 0.2, emW(a, '눕기', 0.35) + 0.6);
     return { g: emRoom(t, { spot: 0.4 }) + emCapsule(t, 960, 560, 1.9, { sil: k }) + emDust(t, 26, 300, 1620, 200, 800) + emFog(t, 900, '#7FD8FF', 0.1), cam: [960, 520, 1.05 + 0.04 * clamp(lt / 6, 0, 1)] }; }
   let g = `<g opacity="${f1(rev)}">` + emRoom(t) + emCapsule(t, 960, 700, 1.05) + emFog(t, 890, '#7FD8FF', 0.12) + emDust(t, 22, 300, 1620, 300, 880) + `</g>`;
   if (zIn > 0) g += `<g opacity="${f1(zIn)}">${shadow(960, 1002, 70, 0.3)}${emZ({ t, seed: 3, x: 960, y: 1010, s: 0.98, night: true, ex: emEx('기본'), look: [0, 0.05], still: false })}</g>`;
-  return { g, cam: [960, 600 - 30 * rev, 1.0 + 0.08 * clamp(u / 8, 0, 1)] }; };
+  return { g, cam: [960, 600 - 30 * rev, 1.0 + 0.1 * clamp(u / 5, 0, 1)] }; };
 // 2. 꿈속: 걱정은 방울째 터지고, 성공 · 사랑 · 좋은 일이 피어난다
 EM.emdream = (t, lt, a) => { const s0 = emS0('emdream'), u = t - s0;
   let g = `<rect x="-400" y="-300" width="2720" height="1680" fill="url(#emDreamBg)"/>` + Array.from({ length: 18 }, (_, i) => `<circle cx="${f1((stR(i, 2) * 2400 - 240 + t * (6 + i)) % 2400 - 240)}" cy="${f1(stR(i, 3) * 1080)}" r="${f1(30 + stR(i, 4) * 70)}" fill="${['#8FB8FF', '#C9A8FF', '#FFB8E0'][i % 3]}" opacity=".12" filter="url(#emBlur2)"/>`).join('');
@@ -173,10 +173,10 @@ EM.emthink = (t, lt, a) => { const s0 = emS0('emthink'), u = t - s0, l14 = emLin
   const chin = l14 && t > l14.t0 ? -4 : 0, nod = (l14 && t > l14.t0 && t < l14.t1) ? Math.sin(t * 5) * 2 : 0;
   g += shadow(960, 902, 70, 0.3) + emZ({ t, seed: 7, x: 960, y: 900, s: 0.95, pose, crossArms: cross, handR: hk > 0.5 ? 'fist' : undefined, tilt: chin, headDy: nod, look: [0.2, -0.1], ex: emTalkEx(t > (l14 ? l14.t0 - 0.2 : 1e9) ? 'z히죽' : '기본', t) });
   // 속생각 풍선: 캡슐 + 빨간 X
-  const kB = l14 ? emE(t, l14.t0 + 0.4, l14.t0 + 1.0) : 0;
+  const kB = l14 ? emE(t, l14.t0 + 0.1, l14.t0 + 0.5) : 0;
   if (kB > 0) g += `<g opacity="${f1(kB)}" transform="translate(1330 360) scale(${f1(0.7 + 0.3 * kB)})"><circle cx="-210" cy="170" r="14" fill="#fff"/><circle cx="-180" cy="130" r="22" fill="#fff"/><ellipse cx="0" cy="0" rx="190" ry="130" fill="#fff" stroke="#141414" stroke-width="6"/>` +
     `<g transform="scale(0.28) translate(0 30)">${emCapsule(t, 0, 0, 1)}</g><path d="M-80 -70 L80 70 M80 -70 L-80 70" stroke="#E5484D" stroke-width="18" stroke-linecap="round"/></g>`;
-  return { g, cam: [1060, 600, 1.22 + 0.05 * clamp(u / 8, 0, 1)] }; };
+  return { g, cam: [1060, 600, 1.22 + 0.08 * clamp(u / 5, 0, 1)] }; };
 // 7. "말은 다들 멋있게 해요" → 가슴에 손 → 제로 둘레에 유리 캡슐 윤곽이 희미하게 드러남
 EM.emdoubt = (t, lt, a) => { const s0 = emS0('emdoubt'), u = t - s0, l17 = emLine('e17'), l18 = emLine('e18');
   let g = `<rect x="-400" y="-300" width="2720" height="1680" fill="#26324A"/><circle cx="960" cy="520" r="620" fill="#3A4A6A" opacity=".55" filter="url(#emBlur)"/><rect x="-400" y="900" width="2720" height="500" fill="#1C2638"/>`;
@@ -186,7 +186,7 @@ EM.emdoubt = (t, lt, a) => { const s0 = emS0('emdoubt'), u = t - s0, l17 = emLin
   g += shadow(960, 902, 70, 0.3) + emZ({ t, seed: 7, x: 960, y: 900, s: 0.95, pose, look, turn: look[0] * 0.35, ex: emEx(kG > 0.4 ? '걱정' : (kH > 0.5 ? 'z기본' : 'z히죽')) });
   if (kG > 0) g += `<g opacity="${f1(kG)}"><path d="M660 900 L660 420 Q660 200 960 190 Q1260 200 1260 420 L1260 900" fill="url(#emGlass)" fill-opacity=".35" stroke="#BFF3FF" stroke-width="6" stroke-opacity=".8"/>` +
     `<path d="M720 420 Q740 260 900 236" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".35"/><ellipse cx="960" cy="902" rx="320" ry="40" fill="url(#emCyan)" opacity=".5"/></g>`;
-  return { g, cam: [960, 580 - 20 * clamp(u / 9, 0, 1), 1.38 - 0.2 * emE(u, 0, 5)] }; };
+  return { g, cam: [960, 580 - 20 * clamp(u / 6, 0, 1), 1.38 - 0.2 * emE(u, 0, 3)] }; };
 // 침실(밤): 창밖 불빛 · 커튼 · 협탁 · 침대. o.k = 폰 불빛 세기
 function emBedroom(t, o = {}) { let g = `<rect x="-400" y="-300" width="2720" height="1680" fill="#0B1220"/>`;
   g += `<rect x="1180" y="150" width="520" height="420" fill="url(#emNightWin)" stroke="#05080F" stroke-width="10"/>`;
@@ -209,7 +209,7 @@ function emBedZero(t, o = {}) { const ph = o.phone || 0;
 EM.embed = (t, lt, a) => { const s0 = emS0('embed'), u = t - s0, l20 = emLine('e20'), ph = l20 ? emE(t, emAt('e20', '스마트폰', 0.5) - 0.2, emAt('e20', '스마트폰', 0.5) + 0.3) : 0;
   let g = emBedroom(t) + emBedZero(t, { phone: ph });
   g += `<rect x="-400" y="-300" width="2720" height="1680" fill="#000" opacity="${f1(0.25 * (1 - ph))}"/>`;
-  return { g, cam: [900, 600, 1.3 + 0.12 * clamp(u / 9, 0, 1)] }; };
+  return { g, cam: [900, 600, 1.3 + 0.14 * clamp(u / 6, 0, 1)] }; };
 // 9. 제로 시점: 두 손이 폰을 쥐고, 피드는 저절로 넘어간다(손가락으로 튕기지 않음)
 function emFeedCard(i, t) { const pal = [['#FF8A65', '#FFE0B2'], ['#7E57C2', '#D1C4E9'], ['#26A69A', '#B2DFDB'], ['#EF5350', '#FFCDD2'], ['#42A5F5', '#BBDEFB'], ['#FFCA28', '#FFF8E1']][i % 6];
   const kind = i % 5; let art = '';
@@ -221,7 +221,7 @@ function emFeedCard(i, t) { const pal = [['#FF8A65', '#FFE0B2'], ['#7E57C2', '#D
   return `<rect x="-200" y="-330" width="400" height="660" rx="16" fill="${pal[0]}"/>${art}<rect x="-170" y="240" width="220" height="16" rx="8" fill="#fff" opacity=".7"/><rect x="-170" y="270" width="150" height="14" rx="7" fill="#fff" opacity=".5"/>` +
     `<g transform="translate(160 120)"><circle r="22" fill="#fff" opacity=".85"/><path d="M0 9 C-14 0 -14 -9 -7 -11 C-3 -12 0 -9 0 -6 C0 -9 3 -12 7 -11 C14 -9 14 0 0 9 Z" fill="#FF5A6E"/></g>`; }
 EM.empov = (t, lt, a) => { const s0 = emS0('empov'), u = t - s0, l22 = emLine('e22');
-  const tB = l22 ? l22.t0 : 1e9, tLux = l22 ? emAt('e22', '나가는', 0.45) - 0.5 : 1e9, step = 0.95, i0 = Math.floor(u / step), fr = (u % step) / step, sl = fr < 0.35 ? easeInOut(fr / 0.35) : 1;   // 0.95초마다 저절로 넘어감
+  const tB = l22 ? l22.t0 : 1e9, tLux = l22 ? emAt('e22', '나가는', 0.45) - 0.5 : 1e9, step = 0.7, i0 = Math.floor(u / step), fr = (u % step) / step, sl = fr < 0.35 ? easeInOut(fr / 0.35) : 1;   // 0.7초마다 저절로 넘어감
   let scr = '';
   if (t < tB) { for (let k = -1; k <= 1; k++) scr += `<g transform="translate(0 ${f1((k - sl) * 690)})">${emFeedCard(i0 + k + 1, t)}</g>`; }
   else { const kLux = emE(t, tLux, tLux + 0.5);   // 잔고 카드(그대로) → 잘나가는 사람들
@@ -250,7 +250,7 @@ EM.emfog = (t, lt, a) => { const s0 = emS0('emfog'), u = t - s0, l24 = emLine('e
   let g = emBedroom(t) + emBedZero(t, { phone: 1, ex: t > tCap + 1.2 ? 'z멍' : '지침' });
   // 피어오르는 아이콘(게임 · 술잔 · 짧은 영상 · 하트)
   const names = ['level', 'sword', 'glass', 'play', 'heart', 'play', 'star', 'glass', 'level', 'play'];
-  for (let i = 0; i < 14; i++) { const k = ((u * 0.22 + stR(i, 3)) % 1), sw = Math.sin(u * 1.1 + i) * 40;
+  for (let i = 0; i < 14; i++) { const k = ((u * 0.34 + stR(i, 3)) % 1), sw = Math.sin(u * 1.1 + i) * 40;
     let x = 880 + (stR(i, 4) - 0.5) * 900 + sw, y = 900 - k * 760; const op = Math.sin(k * Math.PI) * (0.85 - 0.5 * kC);
     // 캡슐이 생기면 아이콘이 캡슐 둘레로 빨려 들어간다
     if (kC > 0) { const ang = u * 1.4 + i * 0.45; x = lerp(x, 880 + Math.cos(ang) * 420, kC); y = lerp(y, 560 + Math.sin(ang) * 260, kC); }

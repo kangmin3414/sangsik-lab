@@ -6,12 +6,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_em import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'i1': 0.2, 'i2': 0.9, 'i3': 0.5, 'i4': 0.9, 'i5': 0.5, 'i6': 0.5, 'i7': 1.0, 'i8': 0.5, 'i9': 1.2, 'i10': 0.6, 'i11': 0.6, 'i12': 1.0, 'i13': 0.1,
-       'e13': 0.8, 'e14': 0.4, 'e15': 0.3, 'e16': 0.8, 'e17': 0.5, 'e18': 0.5, 'e19': 1.2, 'e20': 0.5, 'e21': 1.0, 'e22': 0.6, 'e23': 1.0, 'e24': 0.6, 'e25': 0.1}
+GAP = {'i1': 0.1, 'i2': 0.5, 'i3': 0.25, 'i4': 0.5, 'i5': 0.25, 'i6': 0.25, 'i7': 0.55, 'i8': 0.25, 'i9': 0.6, 'i10': 0.3, 'i11': 0.3, 'i12': 0.55, 'i13': 0.05,
+       'e13': 0.45, 'e14': 0.2, 'e15': 0.15, 'e16': 0.45, 'e17': 0.25, 'e18': 0.25, 'e19': 0.6, 'e20': 0.25, 'e21': 0.5, 'e22': 0.3, 'e23': 0.5, 'e24': 0.3, 'e25': 0.05}
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
-t = 0.4; out = []; clips = []
+t = 0.2; out = []; clips = []
 ONLY = SAMPLE if 'sample' in sys.argv else None
 for lid, scene, v, txt, sp, args in LINES:
     if ONLY and lid not in ONLY: continue
