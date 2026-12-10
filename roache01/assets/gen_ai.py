@@ -28,6 +28,12 @@ J = {
  'il_handstop': (True, MITT + 'Side-view close-up at table height. From the top right corner of the frame a thin black stick arm, like a stick figure\'s arm, reaches down diagonally; only a short piece of an orange t-shirt sleeve is visible at the very edge of the frame and the rest of the body is outside the frame. '
      'At the end of the stick arm a round white mitten hand with NO fingers is frozen in mid-air just above a big glossy glowing red dome push button on a dark grey metal console, with a clear gap between hand and button. '
      'Tiny trembling motion lines around the hand and one small sweat drop. The hand is not touching the button. Dark moody background, the red glow of the button lights the underside of the hand. No face, no head, no body visible.'),
+ 'bg_court_pov': (False, 'The view of a judge sitting behind a high judge bench, looking down into a dim empty courtroom in a cold grey palette. In the foreground the dark polished wooden desktop of the bench fills the bottom third of the frame, seen from just above; '
+     'the center of the desktop is completely empty, and at the far left of the desktop a wooden gavel rests on a small round sound block. Beyond the desk, lower down, an empty floor with one round pool of cold light from a single ceiling spotlight exactly in the center where a defendant would stand, '
+     'rows of empty dark wooden benches on both sides, tall dim windows, and a closed heavy double door at the far end of the aisle. No people, no flags, no emblems, no scales symbol. Solemn, cold, silent.'),
+ 'bg_pyre': (False, 'A medieval European town square at night in a dark cold palette: silhouettes of timber-framed houses and a stone tower around the square, cobblestone ground. In the center a tall bare wooden stake stands on a big neat pile of firewood, not burning. '
+     'Two burning torches on poles at the left and right edges give flickering warm orange light and long shadows, thin smoke drifts across a dark blue sky with a pale moon. '
+     'No people, no crosses, no religious symbols, no flags, no church. The ground occupies the bottom quarter of the frame. Grim, quiet, tense.'),
  'roache_desk': (False, 'Black and white ink illustration with thick black outlines and grey wash (monochrome, no color at all): a philosopher\'s desk at night seen from the front, '
      'an open notebook with blank pages, a fountain pen, a large hourglass with sand falling, a small stack of old books, a desk lamp casting a soft circle of light, '
      'a dark window behind. No people, no faces, no text on any page or book spine.'),
@@ -44,4 +50,4 @@ for n, kk in enumerate(keys):
         print(kk, st, str(r)[:150], flush=True); time.sleep(40)
     imgs, _ = vx.inline_parts(r) if st == 200 else ([], '')
     if not imgs: print(kk, 'fail', flush=True); continue
-    Image.open(io.BytesIO(imgs[-1][1])).convert('RGB').resize((1920, 1080), Image.LANCZOS).save(f'ai/{k}_{v}.png'); print(kk, 'ok', flush=True)
+    im = Image.open(io.BytesIO(imgs[-1][1])).convert('RGB'); im.save(f'ai/{k}_{v}_full.png'); im.resize((1920, 1080), Image.LANCZOS).save(f'ai/{k}_{v}.png'); print(kk, 'ok', im.size, flush=True)

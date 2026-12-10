@@ -1,5 +1,5 @@
 """형벌편 녹음(Gemini TTS). 테이크는 /dev/shm/ro/takes(세션이 끝나면 사라짐, takes_opus/에 백업), 고른 것은 takes.json.
-속도는 말투 지시로만(늘이기 없음). 통과한 테이크 둘 중 짧은 것."""
+속도는 말투 지시로만(늘이기 없음). 통과한 테이크 중 인식이 가장 또렷한 것(같으면 짧은 것)."""
 import json, os, re, sys, time
 import numpy as np, requests, soundfile as sf
 from scipy.signal import resample_poly
@@ -42,7 +42,7 @@ for lid, scene, v, txt, sp, args in LINES:
         hyp = ''.join(s.text for s in seg).strip(); c = cer(hyp, sp)
         print(lid, k, round(c, 3), round(len(w) / sr, 2), hyp[:70], flush=True); takes.append((c, path, hyp, len(w) / sr))
         if sum(1 for x in takes if x[0] < ok) >= 2: break
-    good = [x for x in takes if x[0] < ok]; best = min(good, key=lambda x: x[3]) if good else min(takes)
+    good = [x for x in takes if x[0] < ok]; best = min(good, key=lambda x: (round(x[0], 2), x[3])) if good else min(takes)      # 통과한 것 중 가장 또렷한 것(같으면 짧은 것)
     rep[lid] = {'take': best[1], 'cer': round(best[0], 3), 'hyp': best[2], 'text': txt}
     json.dump(rep, open('takes.json', 'w'), ensure_ascii=False, indent=1)
 import backup_takes; backup_takes.sync()      # 고른 테이크를 바로 takes_opus/에 백업(작업 공간이 꺼져도 남게)

@@ -37,10 +37,13 @@ const DEF0 = `<clipPath id="headClip"><ellipse cx="200" cy="170" rx="118" ry="11
 <script src="../../expmachine01/long/emfx.js"></script>
 <script src="rogf.js"></script>
 <script src="rogf2.js"></script>
+<script src="rogf3.js"></script>
+<script src="rogf4.js"></script>
 <script>
 // AI 그림 판: 미리 불러 둔 <image>를 아래 층에 두고 투명도 · 위치만 바꾼다(프레임마다 다시 읽지 않게)
 const RO_PLATE = { interro: '01_배경_취조실.jpg', court: '02_배경_법정.jpg', cell: '03_배경_독방_암흑.jpg', desk: '07_로치_대신_흑백_책상.jpg', syringe: '08_삽화1a_빛나는_주사기.jpg',
-  button: '09_삽화1b_빨간_버튼.jpg', shadow: '12_삽화3_주사기_손_괴물그림자.jpg', hand: '13_삽화4_버튼_위에서_멈춘_손.jpg' };
+  button: '09_삽화1b_빨간_버튼.jpg', shadow: '12_삽화3_주사기_손_괴물그림자.jpg', hand: '13_삽화4_버튼_위에서_멈춘_손.jpg',
+  courtpov: '14_배경_법정_판사석_시점.jpg', pyre: '15_배경_중세_광장.jpg' };
 const PIMG = {}, PG = document.getElementById('pg');
 for (const [k, f] of Object.entries(RO_PLATE)) { const im = document.createElementNS('http://www.w3.org/2000/svg', 'image'); im.setAttribute('href', '../assets/final/' + f);
   im.setAttribute('width', 1920); im.setAttribute('height', 1080); im.setAttribute('opacity', 0); PG.appendChild(im); PIMG[k] = im; }

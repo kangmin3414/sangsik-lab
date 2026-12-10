@@ -1,5 +1,5 @@
 """timeline_ro.json: 줄별 시각 + 낱말 시각 + 입 모양용 음량(24fps, 인물 목소리만) + 테이크 자른 위치. 목소리 합본은 /dev/shm/ro/voice_ro.wav(점검용).
-python3 gen_tl.py"""
+python3 gen_tl.py [sample]   (sample = 1막만)"""
 import json, os, sys, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
@@ -7,7 +7,12 @@ from lines_ro import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
 GAP = {'h0': 0.0, 'h1': 0.1, 'h2': 0.4, 'h3': 0.9, 'h4': 0.5, 'h5': 0.5, 'h6': 0.6, 'h7': 0.7, 'h8': 0.4,
-       'p1': 0.5, 'p2': 0.35, 'p3': 0.4, 'p4': 0.6, 'p5': 0.35, 'p6': 0.5, 'p7': 0.5}
+       'p1': 0.5, 'p2': 0.35, 'p3': 0.4, 'p4': 0.6, 'p5': 0.35, 'p6': 0.5, 'p7': 0.5,
+       # 심화: 장마다 함정 카드가 뒤집히는 말 없는 줄(d1i · d6i · d11i) → 바로 말이 이어진다
+       'd1i': 0.6, 'd1': 0.05, 'd2': 0.5, 'd3': 0.45, 'd4': 0.6, 'd5': 0.5, 'd6i': 0.6, 'd6': 0.05, 'd7': 0.45, 'd8': 0.4, 'd9': 0.6, 'd10': 0.5,
+       'd11i': 0.6, 'd11': 0.05, 'd12': 0.45, 'd13': 0.6, 'd14': 0.45, 'd15': 0.55,
+       # 클라이맥스: 핵심 문장(c2) 앞은 1.5초 무음 + 여유. 엔딩은 질문마다 숨을 둔다
+       'c1': 0.9, 'c2': 1.7, 'c3': 0.8, 'c4': 0.45, 'c5': 0.7, 'c6': 0.55, 'x1': 1.0, 'x2': 0.55, 'x3': 0.7, 'x4': 0.6, 'x5': 0.8, 'x6': 0.4}
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
@@ -35,7 +40,7 @@ for lid, scene, v, txt, sp, args in LINES:
                 'segs': [{'v': v, 'text': txt, 't0': round(t, 3), 't1': round(t + d, 3)}]})
     t += d
 json.dump(words, open('words.json', 'w'), ensure_ascii=False, indent=1)
-DUR = t + 3.0; N = int(DUR * SR); voice = np.zeros(N); chv = np.zeros(N)
+DUR = t + (3.0 if ONLY else 1.8); N = int(DUR * SR); voice = np.zeros(N); chv = np.zeros(N)
 for st, w, v in clips:
     i = int(st * SR); voice[i:i + len(w)] += w[:N - i]
     if v != 'N': chv[i:i + len(w)] += w[:N - i]
