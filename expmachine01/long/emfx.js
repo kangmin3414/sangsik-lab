@@ -102,3 +102,9 @@ function emPola(x, y, rot, inner, k = 1, id = 'p', s = 0.9) { if (k <= 0) return
 // 작은 인물 그림(폴라로이드 · 카드 안): 머리 · 몸 · 팔다리만
 function emMini(x, y, s, o = {}) { const c = o.col || EM_TEE, a = o.arm || 0, l = o.leg || 0; return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s}) rotate(${o.rot || 0})" ${emK(5)} fill="none"><path d="M-8 0 L${f1(-14 - l * 12)} 44 M8 0 L${f1(14 + l * 12)} 44"/><path d="M-16 -44 L${f1(-34 - a * 6)} ${f1(-20 - a * 40)} M16 -44 L${f1(34 + a * 6)} ${f1(-20 - a * 40)}"/><path d="M-18 -50 Q0 -56 18 -50 L20 2 Q0 8 -20 2 Z" fill="${c}"/><circle cx="0" cy="-80" r="30" fill="#fff"/>` +
   (o.face === 'sad' ? `<path d="M-12 -84 l8 3 M12 -84 l-8 3 M-8 -66 q8 -8 16 0" />` : o.face === 'none' ? '' : `<path d="M-12 -84 q4 -5 8 0 M4 -84 q4 -5 8 0 M-8 -70 q8 8 16 0"/>`) + `</g>`; }
+
+// 반창고(머리에 붙음): char의 headFx로 넘긴다. k = 붙는 정도(0~1, 톡 붙음)
+const emBandage = (k = 1, cx = 238, cy = 92, rot = -24) => k <= 0 ? '' : `<g clip-path="url(#headClip)"><g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${f1(easeOutBack(clamp(k, 0, 1)) * 100) / 100})">` +
+  `<rect x="-31" y="-12" width="62" height="24" rx="11" fill="#000" opacity=".12" transform="translate(2 3)"/><rect x="-31" y="-12" width="62" height="24" rx="11" fill="#F2D3A8" stroke="#141414" stroke-width="4"/>` +
+  `<rect x="-11" y="-12" width="22" height="24" fill="#E6B886"/><path d="M-11 -12 V12 M11 -12 V12" stroke="#141414" stroke-width="2.5" opacity=".55"/>` +
+  `${[[-22, -4], [-20, 4], [20, -4], [22, 4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#B8865A"/>`).join('')}<path d="M-26 -7 Q-12 -10 0 -9" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/></g></g>`;

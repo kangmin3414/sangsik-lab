@@ -192,8 +192,7 @@ EM.emwall = (t, lt, a) => { const s0 = emS0('emwall'), d7 = emL1('d7'), in7 = t 
     if (zy <= top + 1) g += gfRays(t, wx, 330, 700, '#FFE9A0', 14, 0.22 * fill, 8) + gfStarBurst(t, tTop + 0.1, wx, 300, { n: 12, r0: 60, r1: 380, d: 0.8 }) + gfTwinkle(t, wx - 220, 200, 24, 1, '#FFE98A') + gfTwinkle(t, wx + 240, 260, 20, 2, '#FFE98A'); }
   // 벽
   g += `<rect x="${wx - 110}" y="${top}" width="220" height="${900 - top}" fill="#B8603E" ${emK(7)}/>` + Array.from({ length: 10 }, (_, r) => `<path d="M${wx - 110} ${top + 40 * (r + 1)} H${wx + 110}" stroke="#141414" stroke-width="3"/>` + [0, 1, 2].map(c => `<path d="M${wx - 110 + 73 * c + (r % 2 ? 36 : 0) + 37} ${top + 40 * r} v40" stroke="#141414" stroke-width="3"/>`).join('')).join('');
-  g += (zy >= 899 ? shadow(zx, 902, 55, 0.25) : '') + emZ(Object.assign({ t, seed: 15, x: zx, y: zy, s: 0.78, pose, rot, ex: emEx(ex), turn: in7 && zy > top ? 0.35 : 0, look: in7 && zy > top ? [0.7, -0.4] : [0, -0.2] }, o2));
-  if (in7 && t > tF1 + 0.3) g += emG(`translate(${f1(zx + 44)} ${f1(zy - 330)}) rotate(-20)`, `<rect x="-22" y="-9" width="44" height="18" rx="6" fill="#F4D7B0" ${emK(3)}/><rect x="-7" y="-9" width="14" height="18" fill="#E8B88A"/>`);
+  g += (zy >= 899 ? shadow(zx, 902, 55, 0.25) : '') + emZ(Object.assign({ t, seed: 15, x: zx, y: zy, s: 0.78, pose, rot, ex: emEx(ex), headFx: in7 && t > tF1 + 0.3 ? emBandage(emE(t, tF1 + 0.3, tF1 + 0.55)) : null, turn: in7 && zy > top ? 0.35 : 0, look: in7 && zy > top ? [0.7, -0.4] : [0, -0.2] }, o2));
   g += emHeartCup(zx, zy - 480, 1.0, fill, glow) + (in7 && fill <= 0 ? '' : gfT(zx, zy - 540, '마음', 30, '#fff', { sw: 7 }));
   return { g, cam: in7 ? emShots(t, [[d7.t0 - 1, 900, 620, 1.2], [tF1 + 0.3, 960, 660, 1.5], [tUp - 0.1, 1160, 440, 1.03, 'move', 0.9]]) : emShots(t, [[s0 - 1, 900, 560, 1.3]]) }; };
 
