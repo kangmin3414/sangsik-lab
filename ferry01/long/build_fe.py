@@ -23,6 +23,7 @@ for l in TL['lines']:
     if l['id'] == 'h7':      # 안내 방송: 확성기 소리(가운데 대역만 조금 살리고 울림)
         w = norm(0.55 * w + 0.45 * GM._bp(w, 320, 3600) * 1.6); M.voice(w, l['t0'], x=760, room='hall', wet=0.2)
     elif l['id'] == 'p5': M.voice(w, l['t0'], x=960, room='hall', wet=0.2)      # 판을 짠 자의 명제: 넓게 울림
+    elif l['id'] == 't8': M.voice(w, l['t0'], x=640, room='hall', wet=0.1)           # 시민 배의 한 사람
     elif l['id'] == 'p8': M.voice(w, l['t0'], x=1180, wet=0.0)                  # 귓가의 속삭임: 울림 없이 오른쪽 가까이
     else: M.voice(w, l['t0'])
 fx = lambda t, w, g=1.0, x=960, room=None: M.sfx(w, t, g, x, room)
@@ -104,7 +105,8 @@ if os.path.exists(B + 'scheme.wav'):      # 전개 1: 슬금슬금 긴장되는 
     M.bed_gain(T0('p6') - 0.3, T1('p6') + 0.2, 0.72, 0.5)                                  # 거리 장면: 말이 또렷하게 반주를 조금 낮춘다
     M.bed_gain(sPark - 0.1, tOf + 0.1, 0.0, 0.25)                                          # 주차장: 8비트 전투음으로 바꿔 낀다
 chip_file(B + 'chip.wav', tOf - sPark + 0.6); M.bed(B + 'chip.wav', sPark + 0.25, tOf + 0.12, g=0.2, fin=0.05, fout=0.12)
-drone_file(B + 'drone.wav', DUR - sHead + 3); M.bed(B + 'drone.wav', sHead - 0.6, DUR, g=0.3, fin=1.8, fout=3.0)      # 속삭임 · 머릿속: 낮게 깔리는 소리(직접 합성)
+FULLV = 't1' in L      # 전체판(전개 2 ~ 엔딩까지 있다)
+drone_file(B + 'drone.wav', (T0('t1') if FULLV else DUR) - sHead + 4); M.bed(B + 'drone.wav', sHead - 0.6, T0('t1') + 0.6 if FULLV else DUR, g=0.3, fin=1.8, fout=2.4)      # 속삭임 · 머릿속: 낮게 깔리는 소리(직접 합성)
 
 # ================= 훅: 초침 · 심장 =================
 tCount = T1('h1') + 0.25      # 화면의 초읽기가 줄어들기 시작하는 때(feSec)
@@ -208,6 +210,166 @@ fx(tJg - 0.15, S.rustle(0.9), 0.06, 300); fx(tJg + 0.1, S.rustle(0.8), 0.05, 160
 fx(tSt - 0.15, S.whoosh(0.3, 300, 1500), 0.03, 1400); fx(tSt + 0.15, thump(70, 0.3), 0.14, 1400); fx(tSt + 0.16, S.land(), 0.06, 1400)
 fx(tMe - 0.1, S.whoosh(0.5, 250, 1200), 0.045); fx(tMe + 0.1, tone(49, 1.6, 0.8), 0.055)
 fx(T0('p9') - 0.15, S.rustle(0.7), 0.035); fx(tHd - 0.05, S.pop(660), 0.05, 1400); fx(tHd + 0.25, S.pop(820), 0.035, 1400); fx(tLv, S.blip(1400), 0.03, 1400); fx(tLv + 0.02, S.blip(990), 0.03, 300)
+
+# =====================================================================
+# 전개 2 ~ 엔딩 (전체판)
+# =====================================================================
+if FULLV:
+    P = lambda t, f=700, g=0.045, x=960: fx(t, S.pop(f), g, x)
+    def buzz(t, g=0.04, x=960): fx(t, sq(196, 0.1) * 0.5, g, x); fx(t + 0.12, sq(156, 0.16) * 0.5, g, x)
+    def slam(t, g=1.0, x=960): fx(t - 0.16, S.whoosh(0.16, 300, 3000), 0.05 * g, x); fx(t, GM.slap(), 0.08 * g, x); fx(t, tone(62, 0.9, 0.4), 0.12 * g, x)
+    def shatter(d=0.7, seed=41):      # 유리 깨짐
+        t = _t(d); z = rng(seed); w = GM._bp(z.standard_normal(len(t)), 2500, 9000) * np.exp(-t / 0.05)
+        for i in range(9): a = int(z.uniform(0.03, d * 0.8) * SR); b = tone(z.uniform(2200, 5200), 0.12, 0.03, 0.002) * 0.5; w[a:a + len(b)] += b[:len(w) - a]
+        return w
+    def splash(d=1.3):               # 풍덩
+        t = _t(d); z = rng(51); n = z.standard_normal(len(t)); return GM._bp(n, 180, 1400) * np.exp(-t / 0.16) * 1.2 + GM._bp(n, 1500, 7000) * np.minimum(1, t / 0.03) * np.exp(-t / 0.35) * 0.6 + np.sin(2 * np.pi * 70 * t * (1 - 0.3 * t)) * np.exp(-t / 0.12) * 0.9
+    def sting(d=0.34):               # 0.3초의 얼굴
+        t = _t(d); return (sum(np.sin(2 * np.pi * f * t) for f in (311, 329.6, 466.2, 622)) / 4 + GM._bp(rng(61).standard_normal(len(t)), 800, 5000) * 0.5) * np.minimum(1, t / 0.005) * np.minimum(1, (d - t) / 0.04)
+    def roll(t0, t1, g=0.028, x=960):   # 드럼롤(점점 빠르게)
+        t = t0; z = rng(71)
+        while t < t1:
+            k = (t - t0) / max(0.01, t1 - t0); w = GM._bp(z.standard_normal(int(0.05 * SR)), 300, 3000) * np.exp(-_t(0.05) / 0.012); fx(t, w, g * (0.6 + 0.6 * k), x); t += 1.0 / (14 + 22 * k)
+    def clock(times, g):            # 초침(화면의 초읽기와 같은 시각)
+        for i, t in enumerate(times): fx(t, S.tick(1900 if i % 2 == 0 else 1500), g, 1650)
+    # ---------- 배경음 ----------
+    sH = S0('fehobbes'); sV2 = S0('fevote'); sF2 = S0('fefake'); LS0 = T0('d2s'); tFlash = LS0 + 0.9; tSpl = LS0 + 2.45
+    M.bed(B + 'scheme.wav', sH - 0.8, tFlash + 0.05, g=0.21, fin=1.8, fout=0.06, off=64.0)                  # 전개 2: 같은 반주의 뒷부분
+    M.bed_gain(T0('d1') - 0.2, T0('d2') - 0.1, 0.55, 0.3)
+    M.bed(B + 'piano.wav', tSpl + 0.9, T1('d21') + 1.6, g=0.19, fin=2.5, fout=2.6, off=2.0)                 # 풍덩 뒤: 서정적인 피아노
+    sR1 = S0('febook'); sStop = S0('festop'); sC1 = S0('femid')
+    M.bed(B + 'daily.wav', sR1 - 0.4, sStop + 0.6, g=0.2, fin=1.2, fout=2.0, off=2.0)                      # 현실 연결: 가벼운 일상 반주
+    M.bed(B + 'piano.wav', sStop - 0.5, sC1 + 1.0, g=0.18, fin=2.0, fout=2.4, off=92.0)                     # 멈추는 이유 ~ 3초: 다시 피아노
+    M.bed(B + 'hope.wav', sC1 - 0.3, DUR, g=0.22, fin=2.2, fout=3.6, off=0.0)                               # 클라이맥스 · 엔딩
+    # ---------- t1 ~ t5: 홉스 ----------
+    tPh = At('t1', '철학', 0.35); tYr = At('t1', '370', 0.62); tOv = At('t1', '겹쳐', 0.9); tNm = At('t2', '토마스', 0.55); tGood = At('t3', '착한', 0.45); tNot3 = At('t3', '아니라고', 0.68)
+    fx(tPh - 0.35, S.whoosh(0.5, 500, 2200), 0.035, 1200); P(tPh, 760, 0.04, 830); ticks(tYr - 0.2, tYr + 0.9, 16, 24, 1000, 520, 0.016, 1420); P(tYr + 0.9, 600, 0.04, 1420); fx(tOv - 0.4, S.rustle(0.6), 0.05, 1100); fx(tOv + 0.2, S.ding(), 0.035, 700)
+    fx(tNm - 0.42, S.whoosh(0.18, 300, 3200), 0.05); fx(tNm - 0.25, GM.slap(), 0.07); fx(tNm - 0.25, boom(0.5), 0.07); P(tGood - 0.2, 700, 0.04, 600); fx(tNot3, S.stamp(), 0.05, 600); buzz(tNot3 + 0.05, 0.025, 600)
+    tLaw = At('t4', '법과', 0); tPol = At('t4', '경찰', 0.06); tSys = At('t4', '시스템', 0.14); tSnap = At('t4', '풀려', 0.3); tNat = At('t4', '자연', 0.36); tStomp = At('t4', '밟는', 0.72); tWar = At('t5', '만인의', 0.3)
+    for i, tp in enumerate((tLaw, tPol, tSys)): P(tp, 640 + i * 90, 0.035, 390 + i * 210)
+    for i in range(3): fx(tSnap + i * 0.05, GM.clack(1200 + i * 200), 0.045, 390 + i * 210)
+    fx(tSnap, S.whoosh(0.25, 600, 2400)[::-1], 0.03); P(tNat, 480, 0.045, 330); fx(tNat + 0.2, growl(0.45), 0.035, 600); fx(tStomp + 0.2, thump(70, 0.3), 0.11, 830); fx(tStomp + 0.21, S.land(), 0.05, 830)
+    slam(tWar - 0.12, 0.5)
+    for i, d in enumerate((0.0, 0.25, 0.45, 0.6)): fx(tWar - 0.2 + d, GM.slap(), 0.035, 420 + i * 200); P(tWar + 0.5 + d, 520 + i * 60, 0.025, 500 + i * 150)
+    # ---------- t6 ~ t11: 투표 ----------
+    L7 = L['t7']; L9 = L['t9']; tHit6 = At('t6', '적중', 0.7); tStop7 = At('t7', '멈추', 0.1); tPanic = At('t7', '사람들', 0.3) + 0.55; tCause = At('t7', '명분', 0.75); tCr8 = At('t8', '범죄자', 0.45); tJust = At('t8', '정당', 0.85)
+    P(sV2 + 0.3, 600, 0.035, 520); P(sV2 + 0.4, 640, 0.035, 1400); fx(tHit6, S.stamp(), 0.045, 760); fx(tHit6 + 0.18, S.stamp(), 0.045, 1640)
+    fx(tStop7, GM.chirp(130, 48, 0.7), 0.09); fx(tStop7 + 0.02, GM.clack(300), 0.07); P(tStop7, 480, 0.04)
+    for j in range(4): P(tPanic - 0.1 + j * 0.12, 900 + j * 80, 0.025, 400 + j * 300)
+    P(tCause, 620, 0.045, 780); fx(tCause + 0.02, S.land(), 0.04, 780); P(tCr8 + 0.5, 760, 0.035, 1130); P(tJust - 0.2, 820, 0.035, 1400); P(tCr8, 520, 0.03, 1550)
+    tVote = At('t9', '투표', 0.15); tYes = At('t9', '압도', 0.7); tMaj = At('t10', '다수결', 0.3); tThat = At('t10', '저쪽', 0.55); tAgree = At('t10', '합의', 0.85); tSmile = At('t11', '웃으며', 0.3); tSure11 = At('t11', '확신', 0.6)
+    fx(tVote - 0.25, S.land(), 0.06, 915); ticks(tVote + 0.15, tYes + 0.2, 9, 13, 1700, 2300, 0.014, 915); roll(tVote + 0.3, tYes + 0.25, 0.022)
+    fx(tYes + 0.3, S.stamp(), 0.08, 1160); fx(tYes + 0.3, boom(0.5), 0.05, 1160)
+    tJ = L9['t1'] + 0.35; fx(tJ - 0.05, S.whoosh(0.25, 800, 3200), 0.04, 1650); fx(tJ, S.blip(1320), 0.05, 1650); fx(tJ + 0.08, S.blip(1760), 0.05, 1650)
+    clock([sV2 + n for n in range(1, 60) if L7['t0'] <= sV2 + n < tJ - 0.3], 0.05); clock([tJ + n for n in range(1, 40) if tJ + n < sF2 - 0.1], 0.10)      # 시계가 훅 뛴 뒤로 초침이 두 배
+    fx(tMaj - 0.3, S.whoosh(0.22, 300, 2600), 0.05); fx(tMaj - 0.02, GM.slap(), 0.07); fx(tMaj - 0.02, tone(70, 0.8, 0.35), 0.09); fx(tThat, S.blip(1200), 0.035, 1550); fx(tThat + 0.09, S.blip(1500), 0.035, 1550); fx(tAgree, S.stamp(), 0.06, 1700)
+    fx(T0('t11') - 0.15, tone(49, 2.6, 1.2), 0.09); P(tSmile - 0.15, 380, 0.04); fx(tSure11, S.ding(), 0.035); fx(tSure11, S.stamp(), 0.05)
+    # ---------- d1 · d2 · d2s: 반전 ----------
+    tFl = At('d1', '뒤집는', 0.5); tRv = At('d1', '반전', 0.7); L2d = L['d2']; tBox = At('d2', '결정', 0.25); tHand = At('d2', '손에', 0.5); tCant = At('d2', '못한', 0.9)
+    fx(tFl - 0.1, S.whoosh(0.45, 400, 2600), 0.045); fx(tRv - 0.02, GM.chirp(2600, 500, 0.22), 0.03); fx(tRv, boom(0.4), 0.06); fx(tRv + 0.05, S.sparkle(5, 0.4), 0.035)
+    P(L2d['t0'], 640, 0.04); fx(tBox, S.stamp(), 0.05, 1250); fx(tHand - 0.6, S.whoosh(0.55, 250, 1600), 0.045); P(tCant - 0.15, 700, 0.04)
+    beats(tHand - 0.3, LS0, lambda t: 132, 0.13, 0.17); beats(LS0, tFlash, lambda t: 140, 0.2, 0.24)
+    clock([L2d['t0'] + (9.99 - k) / (9.99 - 4.2) * (L2d['t1'] - L2d['t0']) for k in (9, 8, 7, 6, 5)], 0.11); clock([LS0, LS0 + 0.79], 0.15)
+    tt = _t(0.85); fx(LS0 + 0.05, np.sin(2 * np.pi * np.cumsum(220 * (4.0 ** (tt / 0.85))) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 17 * tt)) * np.minimum(1, tt / 0.3), 0.045)      # 조여드는 소리
+    fx(tFlash, GM._bp(rng(81).standard_normal(int(0.12 * SR)), 2000, 9000) * np.exp(-_t(0.12) / 0.02), 0.12); fx(tFlash, tone(2093, 0.5, 0.12, 0.002), 0.04)                        # 번쩍
+    fx(tSpl, splash(), 0.22); fx(tSpl + 0.5, S.pop(300), 0.03, 900); fx(tSpl + 0.72, S.pop(360), 0.025, 1040); fx(tSpl + 0.95, S.pop(420), 0.02, 980)                               # 풍덩 · 물방울
+    fx(tSpl + 0.45, sq(392, 0.1) * 0.5, 0.035); fx(tSpl + 0.58, sq(330, 0.1) * 0.5, 0.035); fx(tSpl + 0.71, sq(262, 0.18) * 0.5, 0.035)                                             # 오류 알림
+    # ---------- d3 · d4 · d5 ----------
+    tBig = At('d3', '덩치', 0.33); tGv = At('d3', '건네', 0.62); tThrow = At('d3', '던져', 0.9); tPass = At('d4', '지나고', 0.2); tNo4 = At('d4', '터지지', 0.42); tLose = At('d4', '패배', 0.85)
+    fx(tBig - 0.2, thump(80, 0.2), 0.05, 1200); fx(tBig + 0.15, thump(80, 0.2), 0.05, 1100); P(tGv, 520, 0.035, 800); fx(tThrow - 0.15, S.whoosh(0.5, 400, 2400), 0.05, 960); fx(tThrow + 0.4, splash(0.7), 0.05, 960)
+    for i in range(3): P(tThrow + 0.25 + i * 0.08, 900 + i * 60, 0.025, 200 + i * 700)
+    clock([tPass - k - 0.01 for k in (2, 1, 0) if tPass - k - 0.01 > T0('d4') - 0.1], 0.11); fx(tPass + 0.05, bell(196, 2.2), 0.07); fx(tNo4, S.stamp(), 0.045, 500); fx(tNo4 + 0.2, S.stamp(), 0.045, 1420)
+    fx(tLose - 0.5, S.whoosh(0.3, 400, 2000), 0.035); fx(tLose, static(0.12, 5), 0.04); fx(tLose + 0.02, S.stamp(), 0.06, 1250)
+    tWhy = At('d5', '왜', 0.05); tCalc = At('d5', '계산', 0.5); tMiss = At('d5', '빠진', 0.68); tThree = At('d5', '가지', 0.75)
+    fx(tWhy, S.question(), 0.045, 400); fx(S0('fewhy') + 0.35, S.land(), 0.04, 1160)
+    for i, d in enumerate((-0.3, -0.1, 0.1)): fx(tCalc + d, S.letters(5, 0.04, 1500), 0.014, 1000)
+    for i in range(3): P(tMiss + i * 0.14, 420 + i * 40, 0.04, 910 + i * 250)
+    P(tThree, 760, 0.045, 1160); fx(tThree + 0.05, S.ding(), 0.03, 1160)
+    # ---------- d6 ~ d11: 변수 01 ----------
+    tRo = At('d6', '루소', 0.4); tOpp = At('d7', '반대', 0.08); tLaw7 = At('d7', '법이나', 0.42); tIn = At('d7', '연민', 0.68); tCarve = At('d7', '새겨', 0.82); tPain = At('d8', '고통', 0.35); tCant8 = At('d8', '못', 0.72) - 0.5
+    P(S0('ferous') + 0.25, 600, 0.04); fx(tRo - 0.05, shatter(), 0.07); fx(tRo - 0.05, GM.slap(), 0.06); fx(tRo - 0.05, tone(65, 0.8, 0.35), 0.08); fx(tRo + 0.3, S.sparkle(5, 0.45), 0.03)
+    P(tOpp - 0.2, 560, 0.04, 330); fx(tOpp + 0.1, GM.clack(500), 0.05); fx(tOpp + 0.1, tone(110, 0.4, 0.15), 0.05); P(tLaw7 - 0.2, 640, 0.035); P(tLaw7, 700, 0.03)
+    fx(tIn - 0.05, thump(60, 0.26), 0.07); fx(tIn + 0.2, thump(52, 0.24), 0.05); fx(tIn, tone(523, 1.4, 0.6), 0.02); fx(tIn + 0.02, S.ding(), 0.025); P(tCarve, 760, 0.04, 1210)
+    P(tPain - 0.15, 380, 0.04, 1200); fx(tPain, S.sparkle(3, 0.3), 0.02, 1300); fx(tCant8, zap(0.2, 1800, 500), 0.014); fx(tCant8 + 0.05, thump(60, 0.26), 0.07, 800); fx(tCant8 + 0.3, thump(52, 0.24), 0.05, 800)
+    L10 = L['d10']; L11 = L['d11']; tCalc9 = At('d9', '계산', 0.2); tLive9 = At('d9', '삽니다', 0.85); tNotC = At('d10', '계산기', 0.45); tBr = At('d10', '브레이크', 0.72); tLock = At('d10', '걸려', 0.88); tThere = At('d11', '저', 0); tSame = At('d11', '똑같이', 0.2); tFreeze = At('d11', '얼려', 0.88)
+    P(tCalc9 - 0.2, 700, 0.04, 1280)
+    for i in range(3): fx(tCalc9 + 0.1 + i * 0.16, S.blip(1400 + i * 200), 0.022, 1280)
+    fx(tLive9, S.coin(), 0.04, 1280); P(tLive9 + 0.1, 640, 0.035, 1280)
+    beats(L10['t0'] - 0.1, L11['t1'], lambda t: 126, 0.06, 0.08)
+    buzz(tNotC + 0.3, 0.03, 1560); P(tBr - 0.25, 520, 0.04, 350); fx(tLock - 0.15, GM.chirp(2400, 1700, 0.3), 0.03, 350); fx(tLock + 0.1, GM.clack(400), 0.055, 350); fx(tLock + 0.1, tone(73, 0.7, 0.3), 0.03)
+    P(tThere + 0.15, 620, 0.04, 1000); fx(tThere + 0.6, S.breath(0.5), 0.03, 1050); fx(tSame, thump(64, 0.24), 0.06, 660); fx(tSame, thump(64, 0.24), 0.06, 1330); fx(tFreeze - 0.2, S.sparkle(6, 0.6), 0.035, 1070); fx(tFreeze - 0.15, tone(2637, 0.9, 0.35, 0.01), 0.01, 1070); P(tFreeze + 0.2, 880, 0.035)
+    # ---------- d12 ~ d16: 변수 02 ----------
+    tA12 = At('d12', '익명', 0.2); tB12 = At('d12', '손', 0.5); tDiff = At('d12', '다르기', 0.8); L13 = L['d13']; tHide = At('d13', '숨으면', 0.36); tWe = At('d13', '우리가', 0.55); tResp = At('d13', '책임', 0.78); tShare = At('d13', '나눠', 0.85)
+    fx(tA12 - 0.2, S.land(), 0.055, 520); fx(tB12 - 0.2, S.land(), 0.055, 1400); fx(tDiff - 0.1, boom(0.4), 0.05); fx(tDiff - 0.08, S.sparkle(4, 0.3), 0.03)
+    ticks(L13['t0'] + 0.2, L13['t0'] + 2.0, 8, 10, 1700, 2200, 0.012, 915); fx(tHide - 0.36, S.whoosh(0.22, 300, 2600), 0.045); fx(tHide + 0.1, GM.slap(), 0.06); fx(tHide + 0.1, tone(70, 0.7, 0.3), 0.07); P(tWe - 0.2, 760, 0.035, 760)
+    fx(tResp + 0.1, thump(60, 0.3), 0.10, 1430); fx(tResp + 0.11, GM.clack(300), 0.05, 1430)
+    for i in range(8): fx(tShare + 0.15 + i * 0.05, knock(700 + i * 40), 0.016, 300 + i * 170)
+    P(tShare + 0.35, 640, 0.035, 1430)
+    tAlone = At('d14', '혼자', 0.42); tCrowd = At('d14', '군중', 0.75); tGone = At('d14', '사라', 0.86)
+    for i in range(8): P(tAlone - 0.1 + i * 0.09, 640 - i * 30, 0.025, 300 + i * 180)
+    fx(tAlone + 0.25, GM.clack(500), 0.06); fx(tAlone + 0.25, tone(55, 1.6, 0.8), 0.06); fx(tCrowd + 0.2, thump(55, 0.34), 0.13, 1330); fx(tCrowd + 0.21, GM.clack(260), 0.05, 1330); P(tGone, 700, 0.04)
+    tBlow = At('d15', '날려', 0.25); tGive = At('d15', '쥐어', 0.62); tShake = At('d15', '떨려', 0.8); tDown = At('d15', '내려', 0.88)
+    P(tBlow - 0.25, 820, 0.04, 1150); fx(tGive - 0.25, S.whoosh(0.35, 500, 2400), 0.04, 970); fx(tGive + 0.05, shatter(0.8, 43), 0.08, 820); fx(tGive + 0.12, sq(330, 0.1) * 0.5, 0.03, 1330); fx(tGive + 0.25, sq(262, 0.16) * 0.5, 0.03, 1330)
+    ticks(tShake - 0.3, tShake + 0.5, 20, 20, 900, 900, 0.012, 970); fx(tDown + 0.5, S.land(), 0.05, 1330)
+    tCr16 = At('d16', '군중', 0.08); tCruel = At('d16', '잔인', 0.25); tCon16 = At('d16', '양심', 0.5); tFace16 = At('d16', '마주', 0.6); tMon16 = At('d16', '괴물', 0.82); tNot16 = At('d16', '못합니다', 0.92)
+    P(tCr16, 520, 0.04, 480); fx(tCruel - 0.2, GM.rumble(0.8), 0.05, 480); fx(tCruel + 0.3, growl(0.5), 0.04, 480); fx(tCruel + 0.4, S.stamp(), 0.05, 480); P(tCon16, 700, 0.04, 1615); P(tFace16, 640, 0.035, 1440); fx(tMon16 - 0.2, growl(0.4, 60), 0.025, 1615)
+    buzz(tNot16, 0.03, 1615); fx(tNot16 + 0.2, S.stamp(), 0.05, 1250); fx(tNot16 + 0.25, S.ding(), 0.03, 1250)
+    # ---------- d17 ~ d21: 변수 03 ----------
+    tCr17 = At('d17', '잔인', 0.3); tPr17 = At('d17', '자존심', 0.8); tStick = At('d18', '붙였', 0.3); tAlso = At('d18', '역시', 0.5); tSec = At('d18', '초', 0.66)
+    P(tCr17 - 0.3, 600, 0.04, 1500); ticks(tCr17 - 0.2, tCr17 + 0.5, 12, 12, 900, 1500, 0.014, 1500); fx(tPr17 - 0.1, S.ding(), 0.04); fx(tPr17 - 0.05, S.sparkle(5, 0.45), 0.03)
+    for i in range(4): fx(tStick - 0.25 + i * 0.13, GM.slap(), 0.04, 470 + i * 290)
+    P(tAlso - 0.1, 560, 0.04, 1460); ticks(tAlso + 0.1, tSec + 0.3, 8, 8, 1900, 1900, 0.016, 1330); fx(tSec, S.blip(990), 0.035, 1460)
+    tKnow = At('d19', '알고', 0.75); tNow = At('d20', '지금', 0.22); tPress20 = At('d20', '누르는', 0.32); tMon20 = At('d20', '괴물', 0.68); tProve = At('d20', '증명', 0.88)
+    P(tKnow, 420, 0.03, 740); P(tNow - 0.3, 660, 0.04, 1400); fx(tPress20, S.blip(880), 0.03, 1400); fx(tMon20 - 0.25, S.whoosh(0.25, 400, 2000)[::-1], 0.035, 1400); fx(tMon20, S.stamp(), 0.065, 1400); fx(tMon20, tone(65, 0.6, 0.25), 0.05)
+    P(tProve, 600, 0.035, 1400); fx(tProve + 0.5, S.whoosh(0.35, 400, 2400), 0.04, 1400); fx(tProve + 0.7, S.stamp(), 0.06, 1400); fx(tProve + 0.78, S.ding(), 0.035, 1400)
+    tBot = At('d21', '밑바닥', 0.12); tLine = At('d21', '마지막', 0.7); tKeep = At('d21', '지켜', 0.88)
+    P(tBot, 420, 0.035, 1560); fx(tLine - 0.3, S.whoosh(0.8, 500, 3000), 0.025); fx(tLine - 0.2, tone(523.3, 1.8, 0.8), 0.02); fx(tLine - 0.2, tone(784, 1.8, 0.8), 0.012); P(tLine + 0.2, 700, 0.04); fx(tKeep + 0.2, S.stamp(), 0.055, 1500); fx(tKeep + 0.3, S.ding(), 0.035, 1500)
+    # ---------- r1 ~ r6: 현실 ----------
+    tGoodR = At('r1', '착하게', 0.3); tNoR = At('r1', '아닙니다', 0.88); tReal = At('r2', '현실', 0.25); tMovie = At('r2', '영화', 0.5); tMean = At('r2', '치사', 0.8)
+    fx(tGoodR - 0.35, S.whoosh(0.35, 300, 1800)[::-1], 0.04, 1040); fx(tGoodR, thump(70, 0.3), 0.10, 1040); fx(tGoodR + 0.01, S.land(), 0.06, 1040)
+    fx(tNoR - 0.05, boom(0.3, 95), 0.09, 900); fx(tNoR - 0.05, GM.slap(), 0.08, 900); fx(tNoR, S.whoosh(0.5, 500, 3200), 0.045, 1500)
+    P(tReal - 0.3, 640, 0.04, 1260); fx(tMovie, S.blip(660), 0.03, 1130); ticks(tMean - 0.4, tMean + 0.3, 14, 26, 700, 1700, 0.016, 1390); fx(tMean + 0.3, S.ding(), 0.035, 1390)
+    tSmall = At('r3', '작은', 0.5); tEvery = At('r3', '매일', 0.72); tMis = At('r4', '실수', 0.2); tJr = At('r4', '후배', 0.35); tPassR = At('r4', '떠넘기면', 0.5); tSafe = At('r4', '무사히', 0.75)
+    for i, d in enumerate((0, 0.22, 0.44)): P(tSmall - 0.15 + d, 900 + i * 90, 0.04, 640 + i * 210); fx(tSmall - 0.1 + d, S.blip(1500 + i * 150), 0.02, 640 + i * 210)
+    for i in range(4): fx(tEvery + i * 0.17, S.flip(), 0.03, 1500)
+    P(tMis - 0.2, 600, 0.04, 700); P(tJr, 680, 0.035, 1400); fx(tPassR - 0.6, S.blip(660), 0.035); fx(tPassR - 0.52, S.blip(880), 0.035); fx(tPassR - 0.2, S.blip(520), 0.04); fx(tPassR - 0.1, S.rustle(0.5), 0.045, 1000); fx(tSafe, S.sparkle(4, 0.35), 0.03, 560); P(tSafe, 760, 0.035, 560)
+    sCm = S0('fecmt'); tBite = At('r5', '물어', 0.45); tRelief = At('r5', '스트레스', 0.7); tEye = T1('r5') - 0.1
+    ticks(sCm + 0.2, tBite - 0.1, 9, 12, 2200, 2600, 0.012, 900); P(At('r5', '익명', 0) + 0.1, 600, 0.04, 250); fx(tBite, knock(300), 0.05, 1180); fx(tBite + 0.3, knock(260), 0.05, 860)
+    for i in range(4): fx(tRelief + i * 0.16, S.blip(1100 - i * 150), 0.025, 1670)
+    fx(tEye, tone(49, 1.4, 0.7), 0.08); fx(tEye, tone(1976, 0.6, 0.25, 0.01), 0.012); fx(tEye + 0.5, S.land(), 0.04, 250)
+    tFirst = At('r6', '먼저', 0.2); tSafe6 = At('r6', '탈', 0.38); tProm = At('r6', '승진', 0.48); tUnfair = At('r6', '억울', 0.86); tSway = At('r6', '흔들', 0.93)
+    P(tFirst, 640, 0.04, 1040)
+    for i, k in enumerate((0.42, 0.62, 0.98)): fx(tSafe6 - 0.2 + (tProm + 0.5 - tSafe6) * k, S.pop(600 + i * 150), 0.035, 1200 + i * 120)
+    fx(tSafe6 + 0.2, S.stamp(), 0.045, 1300); fx(tProm + 0.3, S.ding(), 0.045, 1480); fx(tProm + 0.35, S.sparkle(6, 0.5), 0.035, 1480); P(tUnfair - 0.2, 420, 0.035, 620); ticks(tSway, tSway + 0.7, 9, 9, 700, 700, 0.014, 520)
+    # ---------- r7 ~ r12 ----------
+    tBtn7 = At('r7', '버튼', 0.2); tStop7r = At('r7', '멈추는', 0.45); tHo = At('r7', '호구', 0.66); tBa = At('r7', '바보', 0.8); tNot7 = At('r7', '아닙니다', 0.92); tGain = At('r8', '이득', 0.2); tMon8 = At('r8', '괴물', 0.6)
+    fx(tBtn7 - 0.4, S.whoosh(0.5, 300, 1500), 0.035, 1290); P(tStop7r, 520, 0.04, 1290); fx(tStop7r, tone(98, 0.6, 0.25), 0.04); P(tHo, 700, 0.04, 520); P(tBa, 760, 0.04, 1400); fx(tNot7, S.stamp(), 0.045, 520); fx(tNot7 + 0.12, S.stamp(), 0.045, 1400)
+    fx(tGain, S.coin(), 0.04, 1500); fx(tMon8, sting(), 0.09); fx(tMon8 + 0.3, tone(49, 1.6, 0.8), 0.06)
+    tTog = At('r9', '같이', 0.12); tAfter = At('r9', '누른', 0.3); tLife = At('r9', '평생', 0.42); tBlob = At('r9', '찝찝', 0.52); tAlone9 = At('r9', '혼자', 0.9)
+    P(tTog, 640, 0.04)
+    for i in range(6): P(tAfter - 0.2 + i * 0.07, 600 - i * 30, 0.022, 330 + i * 250)
+    ticks(tLife, tLife + 1.6, 7, 7, 1500, 1500, 0.01, 640); fx(tBlob - 0.1, GM.chirp(300, 110, 0.22), 0.04, 1060); P(tBlob - 0.1, 300, 0.04, 1060); P(tAlone9, 700, 0.04); fx(tAlone9, tone(55, 1.4, 0.7), 0.028)
+    L11r = L['r11']; tStep = At('r10', '밟고', 0.15); tTempt = At('r10', '유혹', 0.42); tThree10 = At('r10', '3', 0.7); tEyes = At('r11', '눈을', 0.15)
+    P(tStep - 0.2, 660, 0.04, 1220); fx(tStep + 0.3, thump(70, 0.25), 0.06, 1220); P(tTempt, 520, 0.035, 1220); P(tThree10 - 0.1, 760, 0.045, 1260); fx(tThree10 - 0.05, S.blip(880), 0.035, 1260)
+    for k, f in enumerate((660, 550, 440)): fx(L11r['t0'] + k * (L11r['t1'] - L11r['t0']) / 3 + (0.0 if k else 0.05), S.blip(f), 0.04)
+    fx(L11r['t1'] + 0.05, S.ding(), 0.035); fx(tEyes, S.sparkle(3, 0.3), 0.02)
+    tAnon12 = At('r12', '익명', 0.12); tOne12 = At('r12', '한', 0.38); tLose12 = At('r12', '잃습니다', 0.92)
+    fx(tAnon12 + 0.1, S.whoosh(0.5, 400, 1800)[::-1], 0.03, 1340); fx(tAnon12 + 0.8, S.land(), 0.04, 1400); P(tOne12, 760, 0.04, 1360); fx(tOne12 + 0.05, S.ding(), 0.03, 1360)
+    fx(tLose12 - 0.5, GM.clack(1400), 0.05, 580); fx(tLose12 - 0.42, GM.clack(1500), 0.05, 1340); fx(tLose12 + 0.3, S.land(), 0.045, 580); fx(tLose12 + 0.45, S.land(), 0.045, 1340); fx(tLose12, S.stamp(), 0.06); fx(tLose12 + 0.1, S.ding(), 0.04)
+    # ---------- c1 ~ c9: 클라이맥스 · 엔딩 ----------
+    tDownC = At('c1', '무너뜨린', 0.55); tFist = At('c1', '배트맨', 0.72) + 0.55; tNotC1 = At('c1', '아니었', 0.9); L2c = L['c2']; tHoldC = At('c2', '버텨', 0.3); tCivC = At('c2', '시민', 0.6); tConC = At('c2', '죄수', 0.72); tSil = At('c2', '침묵', 0.85)
+    P(tDownC - 0.2, 640, 0.04, 1340); fx(tFist - 0.35, S.whoosh(0.35, 300, 3000), 0.05, 500); fx(tNotC1, S.stamp(), 0.05, 700); buzz(tNotC1 + 0.03, 0.022, 700)
+    fx(tHoldC - 0.2, tone(220, 1.8, 0.9, 0.3), 0.02); fx(tHoldC + 0.3, S.sparkle(6, 0.7), 0.028, 500); fx(tHoldC + 0.6, S.sparkle(6, 0.7), 0.028, 1420); P(tCivC, 660, 0.035, 500); P(tConC, 560, 0.035, 1420); fx(tCivC + 0.25, S.stamp(), 0.04, 500); fx(tConC + 0.25, S.stamp(), 0.04, 1420)
+    M.bed_gain(tSil - 0.1, L2c['t1'] + 0.9, 0.3, 0.5)                                       # 침묵: 반주를 낮춘다
+    tSelf = At('c3', '이기적', 0.45); tWeak = At('c3', '나약', 0.75); tMoment = At('c4', '결정적', 0.25); tEach = At('c4', '서로를', 0.48); tCantC = At('c4', '버리지', 0.62); tOdd = At('c4', '묘한', 0.8)
+    fx(tSelf, S.stamp(), 0.04, 770); fx(tWeak, S.stamp(), 0.04, 1160); fx(tMoment + 0.1, S.whoosh(0.3, 500, 2000), 0.03, 1220); fx(tEach + 0.4, S.ding(), 0.04, 990); fx(tEach + 0.42, S.sparkle(5, 0.5), 0.03, 990); P(tCantC + 0.2, 760, 0.04, 980); P(tOdd, 700, 0.03, 980)
+    L6c = L['c6']; tTemptC = At('c5', '작은', 0.68) + 0.35; tStopC = At('c5', '멈춰', 0.88); tWin = At('c6', '이기지', 0.45)
+    fx(tTemptC - 0.6, S.whoosh(0.5, 300, 1500), 0.03, 1290); P(tStopC, 520, 0.04, 1290); fx(tStopC + 0.5, GM.creak(0.35, 200), 0.04, 1500); fx(tStopC + 0.55, S.whoosh(0.3, 300, 1200), 0.03, 1500); fx(L6c['t0'] - 0.85, S.land(), 0.04, 1500)
+    fx(L6c['t0'] - 0.16, GM.clack(260), 0.10, 1500); fx(L6c['t0'] - 0.16, thump(80, 0.2), 0.07, 1500)      # 서랍 닫힘: 말이 시작되기 전에
+    for i, f in enumerate((523.3, 659.3, 784.0, 1046.5)): fx(L6c['t1'] + 0.08 + i * 0.11, tone(f, 0.9, 0.35, 0.005), 0.035)      # 결과창 가락: 말이 끝난 뒤에
+    fx(L6c['t1'] + 0.1, S.sparkle(7, 0.8), 0.03); P(tWin - 0.3, 660, 0.03)
+    P(At('c7', '버틸', 0.75), 640, 0.04, 520); P(At('c8', '버튼을', 0.2) + 0.45, 560, 0.04, 1400); P(At('c8', '댓글', 0.8) - 0.1, 760, 0.04); fx(T0('c9') - 0.05, S.whoosh(0.5, 400, 2000), 0.025); fx(T0('c9') + 0.3, S.ding(), 0.03)
+    M.bed(B + 'waves.wav', S0('feask') - 0.3, DUR, g=0.14, fin=1.5, fout=3.0, off=3.0)      # 마지막 질문: 잔잔한 파도를 살짝
 
 pk = M.render(O + 'mix.wav', sfx_gain=0.6, duck=0.55, margin=11.0, max_cut=8.0, stems=O + 'stems.npz')
 print('mix', round(DUR, 1), 'peak', round(pk, 3)); print('말 여유(시작 초, 여유 dB, 더 낮춘 dB):', [m for m in M.margin_log if m[2] > 0.05])
