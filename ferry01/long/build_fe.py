@@ -13,6 +13,8 @@ def At(lid, key, fb=0.5):
     if not m: print('  낱말 못 찾음:', lid, key)
     return l['t0'] + (m[0]['t'] if m else fb * (l['t1'] - l['t0']))
 S0 = lambda sc: next(l['t0'] for l in TL['lines'] if l['scene'] == sc) - 0.15
+for _f in ('stems.npz', 'mix_raw.wav'):      # 지난번 큰 파일(1.6GB)을 먼저 지운다: 프레임과 같이 /dev/shm에 있으면 메모리가 모자라 믹스가 조용히 죽는다
+    if os.path.exists('/dev/shm/fe/' + _f): os.remove('/dev/shm/fe/' + _f)
 M = GM.Mix(DUR)
 def norm(w, target=0.085):
     a = np.abs(w); act = w[a > a.max() * 0.05]; r = float(np.sqrt(np.mean(act ** 2))) if len(act) else 0; return w * float(np.clip(target / (r + 1e-9), 0.5, 2.6))
@@ -180,7 +182,7 @@ fx(t2 - 0.12, S.blip(520), 0.04); fx(tCt - 0.25, S.whoosh(0.25, 800, 3000), 0.02
 fx(tGr - 0.1, S.pop(600), 0.04, 590); fx(tGr, S.pop(520), 0.04, 1330); fx(tEx - 0.1, GM.creak(0.6, 120), 0.05); fx(tEx - 0.1, tone(82, 1.2, 0.6), 0.07); fx(tEx + 0.15, S.pop(480), 0.04)
 fx(tBe - 0.25, S.pop(700), 0.05); fx(tBe, S.blip(660), 0.04); fx(tTr - 0.25, S.pop(760), 0.05); fx(tOr, S.blip(880), 0.045); fx(tTe - 0.05, S.blip(1320), 0.035, 1500); fx(tTe + 0.07, S.blip(1760), 0.035, 1500)
 # ---------- p3i ~ p5: 판을 짠 자 ----------
-tHit = sBoss + 0.7; fx(sBoss + 0.05, GM.rumble(0.75), 0.12); fx(tHit, tone(45, 2.4, 1.0), 0.32); fx(tHit, boom(1.0, 42), 0.16); fx(tHit + 0.02, GM.slap(), 0.08); fx(tHit + 0.1, S.stamp(), 0.06)
+tHit = sBoss + 0.7; fx(sBoss + 0.05, GM.rumble(0.7), 0.12); fx(tHit, tone(45, 1.5, 0.7), 0.30); fx(tHit, boom(0.7, 42), 0.14); fx(tHit + 0.02, GM.slap(), 0.08); fx(tHit + 0.1, S.stamp(), 0.06)
 t100 = At('p3', '100', 0.2); t1k = At('p3', '1000', 0.44); tSure = At('p3', '확신', 0.85)
 ticks(t100 - 0.15, t100 + 0.45, 14, 22, 600, 1200, 0.022, 960); fx(t100 + 0.45, S.ding(), 0.035, 1300)
 fx(t1k - 0.05, static(0.12, 4), 0.04, 1380); ticks(t1k, t1k + 0.45, 20, 34, 1200, 2600, 0.022, 1500); fx(t1k + 0.45, S.bang(), 0.05, 1620); fx(t1k + 0.47, S.sparkle(5, 0.4), 0.035, 1620); fx(tSure - 0.1, tone(49, 1.4, 0.7), 0.055)

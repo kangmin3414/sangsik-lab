@@ -146,7 +146,7 @@ EM.feboss = (t, lt, a) => { const s0 = emS0('feboss'), p3 = emL1('p3'), p4 = emL
   return { g: emG(`translate(${f1(shk)} 0)`, g), cam: emShots(t, [[p5.t0 - 0.15, 960, 520, 1.0], [tCo - 0.3, 960, 590, 1.22, 'move', 1.2], [tBi - 0.2, 960, 620, 1.36, 'move', 0.5]], 0.02) }; };
 
 // p6 · p7 — 요즘 세상(거리의 제로 · 세 장면) → 주차장 쟁탈전(게임 창) → 승진 자리 하나 · 이를 드러냄
-function feStreet(t) { const s = stStreet({ x: 960, y: 540, z: 1 }, t, {}), i = s.lastIndexOf('<g transform="translate(960 540) scale('); return i > 0 ? s.slice(0, i) : s; }      // 앞 층(화면을 가르는 굵은 기둥)은 뺀다
+function feStreet(t) { const s = stStreet({ x: 960, y: 540, z: 1 }, t, {}), i = s.lastIndexOf('<g transform="translate(960 540) scale('); return '<g data-qa="set">' + (i > 0 ? s.slice(0, i) : s) + '</g>'; }      // 앞 층(화면을 가르는 굵은 기둥)은 뺀다. data-qa="set": 간판 글자는 글자 검사에서 뺀다
 function feCar(x, y, s, col, t, o = {}) { const ang = o.angry || 0, jit = ang > 0.05 ? Math.sin(t * 38) * 2.5 * ang : 0, hd = o.head || '#fff';
   return `<g transform="translate(${f1(x + jit)} ${f1(y)}) scale(${o.flip ? -s : s} ${s}) rotate(${f1(2.5 * ang)})"><ellipse cx="0" cy="4" rx="190" ry="14" fill="#000" opacity=".3"/>` +
     (o.beam ? `<path d="M176 -70 L360 -104 V-6 Z" fill="#FFE9A0" opacity="${f1(0.2 * o.beam)}"/>` : '') +
@@ -220,7 +220,7 @@ EM.fehead = (t, lt, a) => { const s0 = emS0('fehead'), p8 = emL1('p8'), p9 = emL
   g += feJungle(t, jk);
   const up = emE(t, tMe - 0.1, tMe + 0.3) * (in9 ? 1 - emE(t, p9.t0 - 0.15, p9.t0 + 0.3) : 1);
   // 어깨 위의 작은 그림자: 머리에 붙여(headFx) 고개와 같이 움직인다
-  const imp = kImp <= 0.01 || in9 && t > tHd ? '' : feImp(352, 232, clamp(kImp, 0, 1.1) * 0.95 * (in9 ? 1 - emE(t, tHd - 0.3, tHd) : 1), t, { arm: 0.4 + 0.6 * vk, rot: -10 }) + [0, 1, 2].map(i => `<path d="M${300 - i * 11} ${176 + i * 2} q-14 20 0 40" fill="none" stroke="#C9B8FF" stroke-width="6" stroke-linecap="round" opacity="${f1(clamp(vk * 1.8 - i * 0.3, 0, 1) * (0.5 + 0.5 * Math.sin(t * 18 - i * 1.5)))}"/>`).join('');
+  const imp = kImp <= 0.01 || in9 && t > tHd - 0.1 ? '' : feImp(352, 232, clamp(kImp, 0, 1.1) * 0.95 * (in9 ? 1 - emE(t, tHd - 0.3, tHd) : 1), t, { arm: 0.4 + 0.6 * vk, rot: -10 }) + [0, 1, 2].map(i => `<path d="M${300 - i * 11} ${176 + i * 2} q-14 20 0 40" fill="none" stroke="#C9B8FF" stroke-width="6" stroke-linecap="round" opacity="${f1(clamp(vk * 1.8 - i * 0.3, 0, 1) * (0.5 + 0.5 * Math.sin(t * 18 - i * 1.5)))}"/>`).join('');
   const ex = in9 ? (t > tLv + 0.5 ? 'z민망' : 'z멍') : (up > 0.4 ? 'z당황' : (t > tJg ? 'z의심' : 'z멍')), look = in9 ? (t > tHd ? [0.8, -0.5] : [0.2, 0]) : (up > 0.4 ? [0, -0.9] : [0.75, 0.1]);
   g += emZ({ t, seed: 6, x: zx, y: zy, s: zs, turn: in9 && t > tHd ? 0.25 : 0.12, look, tilt: up > 0.4 ? -3 : 4, ex: emEx(ex), sweat: up > 0.4, headFx: imp, pose: A2.pose({ hL: [150, 400], hR: [250, 400] }) });
   if (up > 0.01) { const sy = lerp(-200, 250, easeInOut(up)) + Math.sin(t * 34) * 4 * up; g += feSole(zx + 10, sy, 1.7, 0.92) + `<ellipse cx="${zx}" cy="330" rx="${f1(250 * up)}" ry="26" fill="#000" opacity="${f1(0.25 * up)}"/>`; }

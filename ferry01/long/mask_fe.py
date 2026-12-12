@@ -46,3 +46,5 @@ for l in TL['lines']:
         if m < worst: worst, tw = m, i / SR
     if worst < 8: boom.append((round(float(worst), 1), l['id'], round(tw, 2)))
 print(f'낮은 소리: 말 위에서 웅웅대는 곳(목소리 - 낮은 효과음 < 8dB, 0.4초 창) {len(boom)}곳'); [print(f'    {lid:4s} {t:7.2f}s {m:5.1f} dB') for m, lid, t in sorted(boom)]
+import os
+if os.environ.get('KEEP_STEMS') != '1': os.remove('/dev/shm/fe/stems.npz')      # 다 봤으면 지운다(1.6GB, 메모리)

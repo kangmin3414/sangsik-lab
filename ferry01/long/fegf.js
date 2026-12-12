@@ -20,9 +20,9 @@ function feSubtitle(t) { const L = TL.lines || []; let l = null; for (const x of
   if (!l) return ''; const cues = roCues(l); let c = cues[0]; for (const q of cues) if (t >= q.t0 - 0.08) c = q;
   const fin = clamp((t - (l.t0 - 0.1)) / 0.25, 0, 1) * clamp((l.t1 + 0.35 - t) / 0.3, 0, 1);
   if (l.args && l.args.q) { const cy = 128, fs = 50, lh = 72, n = cues.length, shown = cues.filter(q => t >= q.t0 - 0.08);
-    return `<g opacity="${f1(fin)}">${shown.map((q, i) => `<text x="934" y="${f1(cy + (i - (n - 1) / 2) * lh)}" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="${fs}" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="10" paint-order="stroke" letter-spacing="2" opacity="${f1(clamp((t - (q.t0 - 0.08)) / 0.25, 0, 1))}">${esc(q.text)}</text>`).join('')}</g>`; }
+    return `<g data-qa="sub" opacity="${f1(fin)}">${shown.map((q, i) => `<text x="934" y="${f1(cy + (i - (n - 1) / 2) * lh)}" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="${fs}" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="10" paint-order="stroke" letter-spacing="2" opacity="${f1(clamp((t - (q.t0 - 0.08)) / 0.25, 0, 1))}">${esc(q.text)}</text>`).join('')}</g>`; }
   const col = l.v === 'J' ? '#FFC9BE' : (l.v === 'Z' ? '#FFD9B8' : '#fff'), pw = Math.min(1760, gfTextW(c.text, 44) + 70);
-  return `<g opacity="${f1(fin)}"><rect x="${f1(960 - pw / 2)}" y="948" width="${f1(pw)}" height="74" rx="16" fill="${l.v === 'J' ? '#1A0608' : '#0A0D18'}" opacity=".7"${l.v === 'J' ? ' stroke="#FF4A3D" stroke-width="3"' : ''}/><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="7" paint-order="stroke">${esc(c.text)}</text></g>`; }
+  return `<g data-qa="sub" opacity="${f1(fin)}"><rect x="${f1(960 - pw / 2)}" y="948" width="${f1(pw)}" height="74" rx="16" fill="${l.v === 'J' ? '#1A0608' : '#0A0D18'}" opacity=".7"${l.v === 'J' ? ' stroke="#FF4A3D" stroke-width="3"' : ''}/><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" stroke="#000" stroke-opacity=".7" stroke-width="7" paint-order="stroke">${esc(c.text)}</text></g>`; }
 
 /* ---------- 화면 밖 표시 ---------- */
 const feMMSS = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
@@ -100,7 +100,7 @@ function feDet(x, y, s, t, o = {}) { const gl = clamp(o.glow || 0, 0, 1), led = 
     `<circle cx="0" cy="56" r="72" fill="url(#feBtnG)" ${FEK(8)}/><ellipse cx="-22" cy="26" rx="30" ry="15" fill="#fff" opacity="${f1(0.4 + 0.3 * gl)}" transform="rotate(-24 -22 26)"/>` +
     (gl > 0.02 ? `<circle cx="0" cy="56" r="72" fill="#FFD0C0" opacity="${f1(0.22 * gl)}"/>` : '') + `</g>`; }
 // 제로 시점의 두 손(둥근 손) + 기폭 장치. hover = 오른손이 버튼 위에 떠 있는 정도(누르지 않는다), trem = 떨림(px)
-function fePov(t, o = {}) { const cx = o.cx || 960, s = o.s || 1, rise = clamp(o.rise == null ? 1 : o.rise, 0, 1), cy = (o.cy || 740) + 620 * (1 - easeInOut(rise)), tr = o.trem == null ? 3 : o.trem, hv = clamp(o.hover || 0, 0, 1);
+function fePov(t, o = {}) { const cx = o.cx || 960, s = o.s || 1, rise = clamp(o.rise == null ? 1 : o.rise, 0, 1), cy = (o.cy || 740) + 820 * (1 - easeInOut(rise)), tr = o.trem == null ? 3 : o.trem, hv = clamp(o.hover || 0, 0, 1);
   const dx = (Math.sin(t * 31) + Math.sin(t * 17.3) * 0.6) * tr, dy = Math.cos(t * 27) * tr * 0.8, R = 80 * s;
   const opn = clamp(o.open || 0, 0, 1), hL = [cx - (172 + 96 * opn) * s, cy + (84 + 30 * opn) * s], hR0 = [cx + (172 + 96 * opn) * s, cy + (84 + 30 * opn) * s], hR1 = [cx + 104 * s + Math.sin(t * 43) * tr * 1.6, cy + 150 * s - 26 * s + Math.cos(t * 37) * tr * 1.6], e = easeInOut(hv), hR = [lerp(hR0[0], hR1[0], e), lerp(hR0[1], hR1[1], e) - 60 * s * Math.sin(e * Math.PI)];
   const arm = (h, sx) => `<path d="M${f1(cx + sx * 560 * s)} ${f1(cy + 560 * s)} Q${f1(h[0] + sx * 150 * s)} ${f1(h[1] + 250 * s)} ${f1(h[0])} ${f1(h[1])}" fill="none" stroke="#141414" stroke-width="${f1(40 * s)}" stroke-linecap="round"/>`;
@@ -124,7 +124,7 @@ EM.fesea = (t, lt, a) => { const s0 = emS0('fesea'), h1 = emL1('h1'), h2 = emL1(
   const tYou = emAt('h2', '당신', 0), tSea = emAt('h2', '밤바다', 0.3), tB = emAt('h2', '폭탄', 0.45), tL = emAt('h2', '갇혀', 0.82);
   const xr = emE(t, tB - 0.1, tB + 0.35), kY = gfIn(t, tYou + 0.05), kL = gfIn(t, tL - 0.05), hy = 600, fx = 960, wy = 716;
   let g = feSky(t, { hy }) + feSea(t, { hy }) + feFar(t, 1690, hy + 4, 0.13, { lit: 0.8 });
-  const you = `<g transform="translate(330 -84)">${emMini(0, -19, 0.42, {})}` + (kY > 0.01 ? `<g transform="translate(0 ${f1(-98 + Math.sin(t * 5) * 4)}) scale(${f1(kY)})"><path d="M-13 0 H13 L0 18 Z" fill="#FFD84A" ${emK(4)}/>${feT(0, -12, '당신', 38, '#FFD84A', { st: '#070A14', sw: 8 })}</g>` : '') + `</g>`;
+  const you = `<g transform="translate(330 -84)">${emMini(0, -19, 0.42, { face: 'none' })}` + (kY > 0.01 ? `<g transform="translate(0 ${f1(-98 + Math.sin(t * 5) * 4)}) scale(${f1(kY)})"><path d="M-13 0 H13 L0 18 Z" fill="#FFD84A" ${emK(4)}/>${feT(0, -12, '당신', 38, '#FFD84A', { st: '#070A14', sw: 8 })}</g>` : '') + `</g>`;
   g += feGlint(t, fx, wy, 620, 1, 9) + feFerry(fx, wy, 1, t, { heads: true, xray: xr, deck: you }) + feWater(t, wy + 2, fx - 470, fx + 470);
   if (xr > 0.02) g += `<g opacity="${f1(xr)}"><path d="M${fx - 250} ${wy - 62} L${fx - 330} ${wy - 150}" stroke="#FF4A3D" stroke-width="5" stroke-linecap="round"/></g>` + roChip(fx - 372, wy - 178, '폭탄', gfIn(t, tB + 0.05), { fs: 46, bg: '#E5484D', col: '#fff', rot: -4 });
   if (kL > 0.01) { const rk = emE(t, tL - 0.05, tL + 0.4); g += `<ellipse cx="${fx}" cy="${wy - 150}" rx="${f1(lerp(760, 520, rk))}" ry="${f1(lerp(420, 270, rk))}" fill="none" stroke="#FF4A3D" stroke-width="7" stroke-dasharray="26 18" stroke-dashoffset="${f1(-t * 30)}" opacity="${f1(0.85 * rk)}"/>` + fePadlock(fx, wy - 432, 1.0, kL) + gfRing(t, tL, fx, wy - 420, 30, 150, '#FF8A7A', 10, 0.45); }
@@ -206,13 +206,13 @@ EM.ferule = (t, lt, a) => { const s0 = emS0('ferule'), h6 = emL1('h6'), h7 = emL
     g += arrow(dlx + 76, rx - 130, '#FF8A7A', xk, false) + arrow(drx - 76, lx + 130, '#FF8A7A', xk, false) + (fire > 0.01 && p1 > 0.05 ? `<g opacity="${f1(p1)}">${arrow(dlx + 76, rx - 130, '#FFD84A', fire, true)}</g>` : '');
     g += roChip(960, 486, '상대 배', gfIn(t, tX + 0.1), { fs: 40, bg: '#FFD84A', col: '#16070A' });
     // 첫째 경우: 먼저 누른 쪽만 산다
-    g += feBoom(rx, by - 110, 1.25, boomR, t) + roStamp(lx, by - 118, 0.95, '생존', live, '#2E9D5B', -8, '#EFFFF4') + gfRing(t, tBm + 0.28, rx, by - 110, 80, 300, '#FFD84A', 10, 0.45);
+    g += feBoom(rx, by - 150, 1.1, boomR, t) + roStamp(lx, by - 118, 0.95, '생존', live, '#2E9D5B', -8, '#EFFFF4') + gfRing(t, tBm + 0.28, rx, by - 110, 80, 300, '#FFD84A', 10, 0.45);
     if (t > tF - 0.05 && p1 > 0.05) g += `<g opacity="${f1(p1)}">` + roChip(dlx - 190, dy, '먼저 누름', gfIn(t, tF), { fs: 38, bg: '#E5484D', col: '#fff' }) + `</g>`;
     // 둘째 경우: 아무도 안 누르면 자정에 둘 다
     if (ph2 > 0.02) { const hand = -90 + 90 * mid, hit = t > tMid + 0.9;
       g += `<g opacity="${f1(ph2)}">` + roChip(dlx - 180, dy, '안 누름', gfIn(t, tBoth + 0.1), { fs: 38, bg: '#3A4670', col: '#fff' }) + roChip(drx + 180, dy, '안 누름', gfIn(t, tBoth + 0.35), { fs: 38, bg: '#3A4670', col: '#fff' });
       g += `<g transform="translate(960 286) scale(${f1(gfIn(t, tNo + 0.1) * (hit ? 1 + 0.12 * Math.exp(-(t - tMid - 0.9) * 6) : 1) * 1.15)})"><circle r="70" fill="${hit ? '#FF4A3D' : '#16203A'}" ${emK(7)}/><circle r="56" fill="#FFF8EA"/><path d="M0 -50 V-40 M50 0 H40 M0 50 V40 M-50 0 H-40" stroke="#141414" stroke-width="6" stroke-linecap="round"/><path d="M0 0 L0 -44" stroke="#141414" stroke-width="8" stroke-linecap="round"/><path d="M0 0 L0 -38" stroke="#E5484D" stroke-width="7" stroke-linecap="round" transform="rotate(${f1(hand)})"/><circle r="7" fill="#141414"/></g>` + roChip(960, 394, '자정', gfIn(t, tMid), { fs: 34, bg: hit ? '#E5484D' : '#16203A', col: '#fff' });
-      g += feBoom(lx, by - 110, 1.25, boom2, t) + feBoom(rx, by - 110, 1.25, gfIn(t, tAll + 0.22), t) + `</g>`; }
+      g += feBoom(lx, by - 150, 1.1, boom2, t) + feBoom(rx, by - 150, 1.1, gfIn(t, tAll + 0.22), t) + `</g>`; }
     // 아래 정리 줄
     const r1 = gfIn(t, tLive + 0.5), r2 = gfIn(t, tAll + 0.55);
     g += `<g transform="translate(960 786)">` + (r1 > 0.01 ? `<g transform="translate(${r2 > 0.01 ? -316 : 0} 0) scale(${f1(clamp(r1, 0, 1.1))})" opacity="${f1(r2 > 0.01 ? 0.55 : 1)}"><rect x="-290" y="-42" width="580" height="84" rx="16" fill="#12331F" stroke="#2E9D5B" stroke-width="4"/>${feT(0, 15, '① 먼저 누른 쪽만 생존', 42, '#BFF5D2')}</g>` : '') +

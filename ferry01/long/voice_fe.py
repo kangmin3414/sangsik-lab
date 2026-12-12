@@ -4,6 +4,7 @@ import json, os, re, sys, time
 import numpy as np, requests, soundfile as sf
 from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); sys.path.insert(0, HERE); import vx
+sys.path.insert(0, '/home/claude/sangsik-lab/zw/qa'); import ear      # 다른 귀(Gemini 받아쓰기): 인식기가 고쳐 적는 발음 실수를 잡는다
 from lines_fe import LINES, VOICES, STYLES, LINE_STYLE, SAMPLE, FULL
 os.chdir(HERE); T = '/dev/shm/fe/takes'; os.makedirs(T, exist_ok=True)
 URL = f'https://aiplatform.googleapis.com/v1beta1/projects/{vx.PROJECT}/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent'
@@ -42,8 +43,15 @@ for lid, scene, v, txt, sp, args in LINES:
         hyp = ''.join(s.text for s in seg).strip(); c = cer(hyp, sp)
         print(lid, k, round(c, 3), round(len(w) / sr, 2), hyp[:70], flush=True); takes.append((c, path, hyp, len(w) / sr))
         if sum(1 for x in takes if x[0] < ok) >= 2: break
-    good = [x for x in takes if x[0] < ok]; best = min(good, key=lambda x: (round(x[0], 2), x[3])) if good else min(takes)      # 통과한 것 중 가장 또렷한 것(같으면 짧은 것)
-    rep[lid] = {'take': best[1], 'cer': round(best[0], 3), 'hyp': best[2], 'text': txt}
+    good = [x for x in takes if x[0] < ok]; cand = sorted(good, key=lambda x: (round(x[0], 2), x[3])) if good else sorted(takes)      # 통과한 것 중 가장 또렷한 것(같으면 짧은 것)부터
+    best, heard, ear_ok = cand[0], '', None
+    for c in cand:      # 다른 귀로 들어 대본과 한 글자도 다르지 않은 첫 테이크를 고른다(받아쓰기가 비면 판단 보류)
+        e_ok, h, d = ear.check(c[1], txt, sp)
+        if e_ok is not False: best, heard, ear_ok = c, h, e_ok; break
+        print(lid, '다른 귀: 대본과 다르게 들림', d, '글자 |', h[:70], flush=True); heard, ear_ok = h, False
+    rep[lid] = {'take': best[1], 'cer': round(best[0], 3), 'hyp': best[2], 'text': txt, 'ear': heard, 'ear_ok': ear_ok}
     json.dump(rep, open('takes.json', 'w'), ensure_ascii=False, indent=1)
+flag = [k for k, v in rep.items() if v.get('ear_ok') is False]
+if flag: print('!! 다른 귀가 대본과 다르게 들은 줄(다시 녹음할 것: python3 voice_*.py full <id>):', flag)
 import backup_takes; backup_takes.sync()      # 고른 테이크를 바로 takes_opus/에 백업(작업 공간이 꺼져도 남게)
 print('done')
