@@ -310,7 +310,7 @@ if FULLV:
     fx(tAlone + 0.25, GM.clack(500), 0.06); fx(tAlone + 0.25, tone(55, 1.6, 0.8), 0.06); fx(tCrowd + 0.2, thump(55, 0.34), 0.13, 1330); fx(tCrowd + 0.21, GM.clack(260), 0.05, 1330); P(tGone, 700, 0.04)
     tBlow = At('d15', '날려', 0.25); tGive = At('d15', '쥐어', 0.62); tShake = At('d15', '떨려', 0.8); tDown = At('d15', '내려', 0.88)
     P(tBlow - 0.25, 820, 0.04, 1150); fx(tGive - 0.25, S.whoosh(0.35, 500, 2400), 0.04, 970); fx(tGive + 0.05, shatter(0.8, 43), 0.08, 820); fx(tGive + 0.12, sq(330, 0.1) * 0.5, 0.03, 1330); fx(tGive + 0.25, sq(262, 0.16) * 0.5, 0.03, 1330)
-    ticks(tShake - 0.3, tShake + 0.5, 20, 20, 900, 900, 0.012, 970); fx(tDown + 0.5, S.land(), 0.05, 1330)
+    ticks(tShake - 0.3, tShake + 0.5, 20, 20, 900, 900, 0.012, 970); fx(tDown + 0.5, S.land(), 0.05, 1050)
     tCr16 = At('d16', '군중', 0.08); tCruel = At('d16', '잔인', 0.25); tCon16 = At('d16', '양심', 0.5); tFace16 = At('d16', '마주', 0.6); tMon16 = At('d16', '괴물', 0.82); tNot16 = At('d16', '못합니다', 0.92)
     P(tCr16, 520, 0.04, 480); fx(tCruel - 0.2, GM.rumble(0.8), 0.05, 480); fx(tCruel + 0.3, growl(0.5), 0.04, 480); fx(tCruel + 0.4, S.stamp(), 0.05, 480); P(tCon16, 700, 0.04, 1615); P(tFace16, 640, 0.035, 1440); fx(tMon16 - 0.2, growl(0.4, 60), 0.025, 1615)
     buzz(tNot16, 0.03, 1615); fx(tNot16 + 0.2, S.stamp(), 0.05, 1250); fx(tNot16 + 0.25, S.ding(), 0.03, 1250)
@@ -333,7 +333,7 @@ if FULLV:
     for i, d in enumerate((0, 0.22, 0.44)): P(tSmall - 0.15 + d, 900 + i * 90, 0.04, 640 + i * 210); fx(tSmall - 0.1 + d, S.blip(1500 + i * 150), 0.02, 640 + i * 210)
     for i in range(4): fx(tEvery + i * 0.17, S.flip(), 0.03, 1500)
     P(tMis - 0.2, 600, 0.04, 700); P(tJr, 680, 0.035, 1400); fx(tPassR - 0.6, S.blip(660), 0.035); fx(tPassR - 0.52, S.blip(880), 0.035); fx(tPassR - 0.2, S.blip(520), 0.04); fx(tPassR - 0.1, S.rustle(0.5), 0.045, 1000); fx(tSafe, S.sparkle(4, 0.35), 0.03, 560); P(tSafe, 760, 0.035, 560)
-    sCm = S0('fecmt'); tBite = At('r5', '물어', 0.45); tRelief = At('r5', '스트레스', 0.7); tEye = T1('r5') - 0.1
+    sCm = S0('fecmt'); tBite = At('r5', '물어', 0.45); tRelief = At('r5', '스트레스', 0.7); tEye = T1('r5') + 0.12      # 말이 끝난 뒤의 말 없는 박자: 화면 너머의 눈
     ticks(sCm + 0.2, tBite - 0.1, 9, 12, 2200, 2600, 0.012, 900); P(At('r5', '익명', 0) + 0.1, 600, 0.04, 250); fx(tBite, knock(300), 0.05, 1180); fx(tBite + 0.3, knock(260), 0.05, 860)
     for i in range(4): fx(tRelief + i * 0.16, S.blip(1100 - i * 150), 0.025, 1670)
     fx(tEye, tone(49, 1.4, 0.7), 0.08); fx(tEye, tone(1976, 0.6, 0.25, 0.01), 0.012); fx(tEye + 0.5, S.land(), 0.04, 250)
@@ -364,8 +364,8 @@ if FULLV:
     tSelf = At('c3', '이기적', 0.45); tWeak = At('c3', '나약', 0.75); tMoment = At('c4', '결정적', 0.25); tEach = At('c4', '서로를', 0.48); tCantC = At('c4', '버리지', 0.62); tOdd = At('c4', '묘한', 0.8)
     fx(tSelf, S.stamp(), 0.04, 770); fx(tWeak, S.stamp(), 0.04, 1160); fx(tMoment + 0.1, S.whoosh(0.3, 500, 2000), 0.03, 1220); fx(tEach + 0.4, S.ding(), 0.04, 990); fx(tEach + 0.42, S.sparkle(5, 0.5), 0.03, 990); P(tCantC + 0.2, 760, 0.04, 980); P(tOdd, 700, 0.03, 980)
     L6c = L['c6']; tTemptC = At('c5', '작은', 0.68) + 0.35; tStopC = At('c5', '멈춰', 0.88); tWin = At('c6', '이기지', 0.45)
-    fx(tTemptC - 0.6, S.whoosh(0.5, 300, 1500), 0.03, 1290); P(tStopC, 520, 0.04, 1290); fx(tStopC + 0.5, GM.creak(0.35, 200), 0.04, 1500); fx(tStopC + 0.55, S.whoosh(0.3, 300, 1200), 0.03, 1500); fx(L6c['t0'] - 0.85, S.land(), 0.04, 1500)
-    fx(L6c['t0'] - 0.16, GM.clack(260), 0.10, 1500); fx(L6c['t0'] - 0.16, thump(80, 0.2), 0.07, 1500)      # 서랍 닫힘: 말이 시작되기 전에
+    fx(tTemptC - 0.6, S.whoosh(0.5, 300, 1500), 0.03, 1290); P(tStopC, 520, 0.04, 1290); fx(tStopC + 0.5, GM.creak(0.35, 200), 0.04, 1500); fx(tStopC + 0.55, S.whoosh(0.3, 300, 1200), 0.03, 1500); E5 = T1('c5'); fx(E5 + 0.3, S.whoosh(0.5, 300, 900), 0.025, 1400); fx(E5 + 1.0, S.land(), 0.04, 1650); fx(E5 + 1.35, S.whoosh(0.35, 250, 900)[::-1], 0.03, 1650)      # 옮김 · 내려놓음 · 서랍 밀기
+    fx(E5 + 1.72, GM.clack(260), 0.10, 1650); fx(E5 + 1.72, thump(80, 0.2), 0.07, 1650)      # 서랍 닫힘: 말이 시작되기 전에
     for i, f in enumerate((523.3, 659.3, 784.0, 1046.5)): fx(L6c['t1'] + 0.08 + i * 0.11, tone(f, 0.9, 0.35, 0.005), 0.035)      # 결과창 가락: 말이 끝난 뒤에
     fx(L6c['t1'] + 0.1, S.sparkle(7, 0.8), 0.03); P(tWin - 0.3, 660, 0.03)
     P(At('c7', '버틸', 0.75), 640, 0.04, 520); P(At('c8', '버튼을', 0.2) + 0.45, 560, 0.04, 1400); P(At('c8', '댓글', 0.8) - 0.1, 760, 0.04); fx(T0('c9') - 0.05, S.whoosh(0.5, 400, 2000), 0.025); fx(T0('c9') + 0.3, S.ding(), 0.03)

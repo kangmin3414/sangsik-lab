@@ -43,7 +43,7 @@ const feBeats = (t, bpm) => t * bpm / 60;      // 지금까지 뛴 박 수(장�
 function feEcgPath(t, bpm, x0, x1, y, amp = 1, px = 150) { let d = ''; const b = feBeats(t, bpm); for (let x = x0; x <= x1; x += 5) { const ph = (((b - (x1 - x) / px) % 1) + 1) % 1; d += `${x === x0 ? 'M' : 'L'}${x} ${f1(y + feEcg(ph) * amp)}`; } return d; }
 // 왼쪽 위 심박수
 function feBPM(t, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return ''; const bpm = o.bpm || 100, ph = ((feBeats(t, bpm) % 1) + 1) % 1, hb = 1 + 0.28 * Math.exp(-(((ph - 0.12 + 1) % 1)) * 9), hot = clamp((bpm - 100) / 28, 0, 1);
-  return `<g opacity="${f1(k)}" transform="translate(40 ${f1(34 - 50 * (1 - k))})"><rect width="450" height="92" rx="18" fill="#0A0D18" fill-opacity=".86" stroke="${gfMix('#3A4670', '#FF4A3D', hot)}" stroke-width="4"/>` +
+  return `<g opacity="${f1(k)}" transform="translate(40 ${f1((o.y || 34) - 50 * (1 - k))})"><rect width="450" height="92" rx="18" fill="#0A0D18" fill-opacity=".86" stroke="${gfMix('#3A4670', '#FF4A3D', hot)}" stroke-width="4"/>` +
     emHeart(46, 38, 0.36 * hb, '#FF4A5A') + `<path d="${feEcgPath(t, bpm, 92, 240, 50, 0.72, 96)}" fill="none" stroke="#FF6A5A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` +
     feT(256, 58, 'BPM', 26, '#AFC0E0', { a: 'start', w: 800 }) + feT(432, 66, String(Math.round(bpm)), 54, gfMix('#FFD0C8', '#FF5A4A', hot), { a: 'end' }) + `</g>`; }
 
@@ -102,7 +102,7 @@ function feDet(x, y, s, t, o = {}) { const gl = clamp(o.glow || 0, 0, 1), led = 
 // 제로 시점의 두 손(둥근 손) + 기폭 장치. hover = 오른손이 버튼 위에 떠 있는 정도(누르지 않는다), trem = 떨림(px)
 function fePov(t, o = {}) { const cx = o.cx || 960, s = o.s || 1, rise = clamp(o.rise == null ? 1 : o.rise, 0, 1), cy = (o.cy || 740) + 620 * (1 - easeInOut(rise)), tr = o.trem == null ? 3 : o.trem, hv = clamp(o.hover || 0, 0, 1);
   const dx = (Math.sin(t * 31) + Math.sin(t * 17.3) * 0.6) * tr, dy = Math.cos(t * 27) * tr * 0.8, R = 80 * s;
-  const hL = [cx - 172 * s, cy + 84 * s], hR0 = [cx + 172 * s, cy + 84 * s], hR1 = [cx + 104 * s + Math.sin(t * 43) * tr * 1.6, cy + 150 * s - 26 * s + Math.cos(t * 37) * tr * 1.6], e = easeInOut(hv), hR = [lerp(hR0[0], hR1[0], e), lerp(hR0[1], hR1[1], e) - 60 * s * Math.sin(e * Math.PI)];
+  const opn = clamp(o.open || 0, 0, 1), hL = [cx - (172 + 96 * opn) * s, cy + (84 + 30 * opn) * s], hR0 = [cx + (172 + 96 * opn) * s, cy + (84 + 30 * opn) * s], hR1 = [cx + 104 * s + Math.sin(t * 43) * tr * 1.6, cy + 150 * s - 26 * s + Math.cos(t * 37) * tr * 1.6], e = easeInOut(hv), hR = [lerp(hR0[0], hR1[0], e), lerp(hR0[1], hR1[1], e) - 60 * s * Math.sin(e * Math.PI)];
   const arm = (h, sx) => `<path d="M${f1(cx + sx * 560 * s)} ${f1(cy + 560 * s)} Q${f1(h[0] + sx * 150 * s)} ${f1(h[1] + 250 * s)} ${f1(h[0])} ${f1(h[1])}" fill="none" stroke="#141414" stroke-width="${f1(40 * s)}" stroke-linecap="round"/>`;
   const hand = (h, r = R) => `<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(r)}" fill="#fff" stroke="#141414" stroke-width="${f1(12 * s)}"/><path d="M${f1(h[0] - r * 0.45)} ${f1(h[1] + r * 0.36)} Q${f1(h[0])} ${f1(h[1] + r * 0.72)} ${f1(h[0] + r * 0.45)} ${f1(h[1] + r * 0.36)}" fill="none" stroke="#D5E2EE" stroke-width="${f1(9 * s)}" stroke-linecap="round"/>`;
   return `<g transform="translate(${f1(dx)} ${f1(dy)})">` + arm(hL, -1) + feDet(cx, cy, s, t, { glow: o.glow, rot: o.rot || -2 }) + hand(hL) +
@@ -188,7 +188,7 @@ EM.ferule = (t, lt, a) => { const s0 = emS0('ferule'), h6 = emL1('h6'), h7 = emL
   const tX = emAt('h7', '상대', 0.08), tF = emAt('h7', '먼저', 0.2), tBm = emAt('h7', '터뜨리는', 0.25), tLive = emAt('h7', '살려', 0.37), tBoth = emAt('h7', '둘', 0.56), tNo = emAt('h7', '누르면', 0.65), tMid = emAt('h7', '자정에', 0.69), tAll = emAt('h7', '터뜨린다', 0.92);
   const lx = 590, rx = 1330, by = 668, dy = 326, FS = 0.58, vk = env(t), spk = in7 ? clamp(vk * 1.4, 0, 1) : 0;
   let g = emFull('#070A14') + `<ellipse cx="960" cy="520" rx="1400" ry="800" fill="url(#feRedG)" opacity=".14"/><rect x="-400" y="-300" width="2720" height="1680" fill="url(#feGrid)" opacity=".35"/>`;
-  g += feSpeaker(150, 132, 0.7, t, spk) + roChip(160, 300, '안내 방송', gfIn(t, s0 + 0.3), { fs: 30, bg: '#16070A', col: '#FF8A7A' });
+  g += feSpeaker(205, 132, 0.7, t, spk) + roChip(222, 300, '안내 방송', gfIn(t, s0 + 0.3), { fs: 30, bg: '#16070A', col: '#FF8A7A' });
   // h6: '규칙' 카드
   const kc = gfIn(t, tR - 0.1) * (in7 ? 1 - emE(t, h7.t0 - 0.15, h7.t0 + 0.2) : 1);
   if (kc > 0.01) g += roCard(960, 500, 760, 400, '', feT(0, 46, '규칙', 190, '#16070A') + `<g transform="translate(250 -150) rotate(8) scale(${f1(gfIn(t, tOne))})"><circle r="78" fill="#E5484D" ${emK(7)}/>${feT(0, 22, '1 / 1', 54, '#fff')}</g>`, { k: kc, rot: -2, bg: '#FFF6E0' }) + gfStarBurst(t, tOne, 1210, 350, { r0: 70, r1: 240, n: 10, d: 0.5 });
