@@ -2,7 +2,7 @@
 import json, os, sys
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
-HERE = os.path.dirname(os.path.abspath(__file__)); TL = json.load(open(f'{HERE}/timeline_dr.json')); out = sys.argv[1]; ts = [float(x) for x in sys.argv[2:]]
+HERE = os.path.dirname(os.path.abspath(__file__)); TL = json.load(open(os.environ.get('DR_TL') or f'{HERE}/timeline_dr.json')); out = sys.argv[1]; ts = [float(x) for x in sys.argv[2:]]
 cols = int(os.environ.get('COLS', 3)); W, H = 640, 360; tmp = os.environ.get('TMPDIR', '/tmp')
 with sync_playwright() as p:
     br = p.chromium.launch(args=['--disable-gpu']); pg = br.new_page(viewport={'width': 1920, 'height': 1080}); errs = []

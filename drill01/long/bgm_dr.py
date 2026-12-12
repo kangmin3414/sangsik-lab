@@ -9,6 +9,10 @@ NOV = 'Instrumental only. No vocals, no choir, no humming, no spoken words, no v
 TRACKS = {
     'cold': 'Cold, minimal dark ambient underscore for a serious documentary. A slow low synthesizer drone, sparse glassy digital pings, a faint steady pulse like a machine calculating. Clinical, tense, emotionless. Very slow. ' + NOV,
     'hot': 'Over-the-top heroic instrumental rock for an action climax. Starts immediately at full energy: driving distorted electric guitar riff, fast pounding drums, bold brass stabs. Triumphant, passionate, unstoppable, around 170 bpm. ' + NOV,
+    'cave': 'Quiet underground cave ambience as music: a low earthy drone, slow hollow wooden percussion far away, sparse muted low piano notes, damp and enclosed, patient and a little sad. Very slow. ' + NOV,
+    'office': 'Light, dry, slightly comic underscore for an everyday office scene: pizzicato strings, soft marimba and a muted clarinet, medium-slow tempo, tidy and a bit fussy, never loud. ' + NOV,
+    'rise': 'An emotional build for a hero standing up again: begins with a lone quiet piano figure, strings join, then drums and electric guitar enter and it grows into a triumphant, soaring orchestral rock climax around 150 bpm and stays there. ' + NOV,
+    'hope': 'Warm, hopeful ending music: gentle acoustic guitar and piano with soft strings, open and bright like sunlight coming into a dark place, calm medium tempo, a feeling of a first step. ' + NOV,
     'doc': 'Calm, dry documentary underscore. Soft felt piano and warm low strings, thoughtful and slightly mysterious, slow tempo, lots of space. It should sit quietly under a narrator. ' + NOV,
 }
 from faster_whisper import WhisperModel

@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_dr import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'h1': 0.7, 'h2': 0.9, 'h3': 0.8, 'h4': 0.45, 'h5': 0.9, 'h6': 0.5, 'h7': 1.3, 'h8': 0.55, 'h9': 0.6, 'h10': 0.7, 'h11': 0.7, 'h12': 0.7}
+GAP = {'h1': 0.7, 'h2': 0.9, 'h3': 0.8, 'h4': 0.45, 'h5': 0.9, 'h6': 0.5, 'h7': 1.3, 'h8': 0.55, 'h9': 0.6, 'h10': 0.7, 'h11': 0.7, 'h12': 0.7, 'p0': 0.5, 'p1': 0.5, 'p5': 0.7, 'p9': 0.7, 'p13': 1.5, 'p14': 0.7, 'w0': 1.0, 'w1': 0.5, 'w6': 0.7, 'w9': 0.7, 's0': 2.3, 's1': 0.5, 's3': 0.8, 's6': 0.9, 's8': 0.5, 's11': 0.8, 's12': 2.0, 's13': 1.0, 's14': 0.7, 's15': 0.8, 'r1': 1.4, 'r3': 0.9, 'r5': 0.8, 'r7': 0.6, 'r9': 1.2, 'r10': 0.7, 'r11': 0.9, 'r13': 0.6}
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
