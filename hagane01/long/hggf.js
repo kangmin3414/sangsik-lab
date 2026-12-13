@@ -181,11 +181,11 @@ EM.hgfair = (t, lt, a) => { const s0 = emS0('hgfair'), L5 = emL1('h5'), L6 = emL
   if (out < 1) { const labels = ['1화', '2화', '3화', '4화', '5화', '6화', '7화', '8화', '···', '최종화']; let s = '';
     const off = 1640 - (t - s0) * 140;
     labels.forEach((lb, i) => { const x = off + i * 280 - 900; if (x < -200 || x > 2120) return; const vis = x > 60 && x < 1860, st = t >= tLay + Math.max(0, (x - 100) / 1800) * 0.9 ? gfIn(t, tLay + Math.max(0, (x - 100) / 1800) * 0.9, 3.6, 0.4) : 0; s += hgEpCard(x, stripY, lb, vis ? st : (t > tLay + 1 ? 1 : 0), t, lb === '최종화'); });
-    g += `<path d="M-200 ${f1(stripY - 104)} H2120 M-200 ${f1(stripY + 104)} H2120" stroke="#3B4C86" stroke-width="5" stroke-dasharray="26 18"/>` + s;
+    g += `<g data-qa="set"><path d="M-200 ${f1(stripY - 104)} H2120 M-200 ${f1(stripY + 104)} H2120" stroke="#3B4C86" stroke-width="5" stroke-dasharray="26 18"/>` + s + `</g>`;      // 흘러가는 화 카드 띠: 화면 끝을 지나가는 것이 정상
     g += gfChipAt(t, tAbs - 0.05, 960, stripY + 230, '세계관의 절대 법칙', { size: 40, icon: 'flag', bg: '#FFF3C4' }); }
   // 공짜 선물 상자(h6)
-  const gk = gfIn(t, tFree - 0.1) * (1 - emE(t, tEff - 0.3, tEff)), gx = 1300, gy = 560;
-  if (gk > 0.01 && t > L6.t0 - 0.4) g += `<g transform="translate(${gx} ${gy}) scale(${f1(gk * 100) / 100})"><rect x="-110" y="-60" width="220" height="150" rx="14" fill="#FF7EB6" ${HGK(7)}/><rect x="-126" y="-100" width="252" height="52" rx="12" fill="#FF9FCB" ${HGK(7)}/><rect x="-18" y="-100" width="36" height="190" fill="#FFD84A" ${HGK(5)}/><path d="M0 -100 Q-60 -170 -70 -120 Q-60 -96 0 -100 Q60 -170 70 -120 Q60 -96 0 -100" fill="#FFD84A" ${HGK(6)}/>${hgT(0, 150, '공짜', 46, '#fff', { st: '#141414', sw: 9 })}` +
+  const gk = gfIn(t, tFree - 0.1) * (1 - emE(t, L7.t1 + 0.2, L7.t1 + 0.5)), gx = 900, gy = 720;
+  if (gk > 0.01 && t > L6.t0 - 0.4) g += `<g transform="translate(${gx} ${gy}) scale(${f1(gk * 0.8 * 100) / 100})"><rect x="-110" y="-60" width="220" height="150" rx="14" fill="#FF7EB6" ${HGK(7)}/><rect x="-126" y="-100" width="252" height="52" rx="12" fill="#FF9FCB" ${HGK(7)}/><rect x="-18" y="-100" width="36" height="190" fill="#FFD84A" ${HGK(5)}/><path d="M0 -100 Q-60 -170 -70 -120 Q-60 -96 0 -100 Q60 -170 70 -120 Q60 -96 0 -100" fill="#FFD84A" ${HGK(6)}/>${hgT(0, 150, '공짜', 46, '#fff', { st: '#141414', sw: 9 })}` +
     (t >= tNone - 0.12 ? `<g transform="translate(0 0)">${gfStamp(t, tNone, '없음', { size: 58 })}</g>` : '') + `</g>`;
   // 노력 / 보상 막대
   const bk = gfIn(t, tEff - 0.15), BX = 1090;
@@ -240,7 +240,7 @@ function hgShards(t, tHit, cx, cy, s, gray, FY = 880) { if (t < tHit) return '';
 function hgWhiteBg(t) { return `<rect x="-400" y="-300" width="2720" height="1680" fill="url(#hgWhiteV)"/><path d="M-400 880 H2320" stroke="#141414" stroke-width="5"/><path d="M-400 920 H2320 M-400 990 H2320" stroke="#D8D8D2" stroke-width="3"/>`; }
 EM.hgend = (t, lt, a) => { const s0 = emS0('hgend'), L9 = emL1('h9'), L10 = emL1('h10'), LX = emL1('h10x');
   const t15 = hgA('h9', ['십오', '15', '년'], 0.2), tPerf = hgA('h9', ['완벽'], 0.5), tReal = hgA('h9', ['진짜'], 0.8);
-  const tDoor = hgA('h10', ['진리'], 0.12), tEd = hgA('h10', ['에드워드', '에드'], 0.32), tDone = hgA('h10', ['완성'], 0.62), tNot = hgA('h10', ['아니라', '아니'], 0.72), tGive = hgA('h10', ['포기'], 0.9);
+  const tDoor = hgA('h10', ['진리'], 0.12), tEd = hgA('h10', ['에드워드', '에드'], 0.32), tDone = hgA('h10', ['완성'], 0.62), tNot = hgA('h10', ['아니라', '아니'], 0.72), tGive = hgA('h10', ['포기', '폭이'], 0.9);
   const tW = LX.t0 + 0.0, tHit = tW + 0.62, white = t >= L10.t0 - 0.12;
   let g = '';
   if (!white) { // h9: 어두운 무대의 트로피 · 달력 · 뒤집힌 카드
@@ -269,7 +269,7 @@ EM.hgend = (t, lt, a) => { const s0 = emS0('hgend'), L9 = emL1('h9'), L10 = emL1
   const hR = t < tW ? [280, 330] : t < tHit ? [lerp(lerp(280, 150, wind), 400, dash), lerp(lerp(330, 300, wind), 250, dash)] : [lerp(400, 280, back), lerp(250, 330, back)];
   const pose = A2.pose({ hL: [lerp(120, 170, wind), lerp(330, 300, wind)], hR, dy: 20 * wind, reach: { R: 1.3 } });
   g += shadow(zx, ZY + 2, 70 * zs, 0.25) + hgZ({ t, seed: 4, x: zx, y: ZY, s: zs, gray: 1, turn: 0.55, rot: 8 * dash * (1 - back) - 4 * wind, look: t < tEd ? [0.9, -0.4] : [0.9, 0], ex: emEx(t < tEd ? 'z진지' : t < tW ? 'z결심' : t < tHit + 0.6 ? 'z버럭' : 'z무표정'), pose, handL: t >= tW ? 'fist' : null, handR: t >= tW ? 'fist' : null });
-  if (t > tEd - 0.1 && t < tW) g += gfChipAt(t, tEd, 230, 640, '주인공 에드워드 엘릭', { size: 32, bg: '#fff' });
+  if (t > tEd - 0.1 && t < tW) g += gfChipAt(t, tEd, 220, 770, '주인공 에드워드 엘릭', { size: 32, bg: '#fff' });
   g += gfStarBurst(t, tHit, SX, SY - 330, { n: 12, d: 0.55, cols: ['#FFE27A', '#fff', '#F7C948'] }) + gfRing(t, tHit, SX, SY - 330, 30, 340, '#141414', 8, 0.35);
   const sh = gfShake(t, tHit, 26, 0.45), zin = dzBump(t, tW, tW + 0.4, tHit + 0.1, tHit + 0.7), flash = dzBump(t, tHit - 0.02, tHit + 0.02, tHit + 0.05, tHit + 0.3) + 0.9 * dzBump(t, L10.t0 - 0.12, L10.t0 - 0.05, L10.t0, L10.t0 + 0.4);
   const crack = emE(t, tHit + 0.15, tHit + 0.5), broke = t > tHit + 0.55 ? 1 : 0;
@@ -284,7 +284,7 @@ function hgDerridaCard(x, y, k, t) { if (k <= 0.01) return ''; const port = `<g 
 function hgLoupe(x, y, s, t) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s}) rotate(-30)" ${HGK(8)}><circle r="110" fill="#E8F6FF" fill-opacity=".35"/><circle r="110" fill="none" stroke-width="16"/><path d="M-60 -50 Q-40 -80 -6 -86" stroke="#fff" stroke-width="10" fill="none" opacity=".8"/><rect x="-18" y="116" width="36" height="150" rx="14" fill="#6B4A2A"/></g>`; }
 EM.hgwhy = (t, lt, a) => { const s0 = emS0('hgwhy'), L11 = emL1('h11'), L12 = emL1('h12'), LX = emL1('h10x'), tHit = LX.t0 + 0.62;
   const tBro = hgA('h11', ['형제'], 0.25), tBreak = hgA('h11', ['깨부', '스스로'], 0.82);
-  const tDer = hgA('h12', ['데리다', '데리'], 0.16), tEye = hgA('h12', ['시선'], 0.24), tFair = hgA('h12', ['공정'], 0.58), tCold = hgA('h12', ['차갑'], 0.76), tTrap = hgA('h12', ['함정'], 0.86);
+  const tDer = hgA('h12', ['데리다', '데리', '대리'], 0.16), tEye = hgA('h12', ['시선'], 0.24), tFair = hgA('h12', ['공정'], 0.58), tCold = hgA('h12', ['차갑'], 0.76), tTrap = hgA('h12', ['함정'], 0.86);
   const SX = 1000, SY = 880, SS = 0.86;
   let g = hgWhiteBg(t) + hgDoor(1400, 880, 0.98, 1 - 0.85 * emE(t, L11.t1, L12.t0 + 0.5));
   // 조각 → (공정함) 다시 붙은 저울 → 서리 → 덫
