@@ -9,6 +9,10 @@ NOV = 'Instrumental only. No vocals, no choir, no humming, no spoken words, no v
 TRACKS = {
     'dream': 'A gentle, dreamy lullaby for a childhood fairy-tale memory: a delicate music box melody with soft felt piano underneath, slow and warm, nostalgic and slightly mysterious, lots of space. It should sit quietly under a narrator. ' + NOV,
     'drone': 'Cold, dark documentary underscore: a sustained low cello drone with slow bowed swells, a few sparse deep piano notes far apart, unsettling stillness, clinical and serious, very slow, no melody on top. ' + NOV,
+    'work': 'Steady, mechanical documentary underscore for a busy workplace: a clockwork ostinato of wooden percussion and marimba with pizzicato double bass, minor key, slightly oppressive, medium-slow tempo, repetitive like a machine, no lead melody. ' + NOV,
+    'cold': 'Cold, lonely underscore for an empty office at night: sparse felt piano notes over a thin sustained string pad, melancholic, very slow, lots of silence between notes, restrained. ' + NOV,
+    'gold': 'Uneasy and seductive underscore: glittering celesta and harp figures over dark low strings, a slow hollow waltz that feels greedy and empty, mysterious, a little eerie, quiet enough for a narrator. ' + NOV,
+    'piano': 'Plain, warm solo piano: single notes and simple chords with long sustain, quiet hope after sadness, understated and clean, slow, intimate room sound, nothing else playing. ' + NOV,
 }
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)

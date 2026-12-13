@@ -6,7 +6,8 @@ const snDefs = () => `<linearGradient id="snNight" x1="0" y1="0" x2="0" y2="1"><
   `<radialGradient id="snLamp"><stop offset="0" stop-color="#FFB05A" stop-opacity=".95"/><stop offset=".4" stop-color="#FF5A3C" stop-opacity=".45"/><stop offset="1" stop-color="#FF3A2A" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="snGoldG"><stop offset="0" stop-color="#FFF3B0" stop-opacity="1"/><stop offset=".35" stop-color="#FFC83C" stop-opacity=".6"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="snRedG"><stop offset="0" stop-color="#FF6A4A" stop-opacity=".9"/><stop offset=".5" stop-color="#E0382E" stop-opacity=".35"/><stop offset="1" stop-color="#E0382E" stop-opacity="0"/></radialGradient>` +
-  `<linearGradient id="snCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1020"/><stop offset="1" stop-color="#16263A"/></linearGradient>`;
+  `<linearGradient id="snCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1020"/><stop offset="1" stop-color="#16263A"/></linearGradient>` +
+  `<linearGradient id="snDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E8C96"/><stop offset=".5" stop-color="#8FD3C8"/><stop offset=".82" stop-color="#FFD9A0"/><stop offset="1" stop-color="#FFB27A"/></linearGradient>`;
 const snK = (w = 6) => `stroke="#141414" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const snKan = (x, y, ch, fs, fill, o = {}) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-family="${SNJ}" font-weight="900" font-size="${fs}" fill="${fill}"${o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 8}" stroke-linejoin="round" paint-order="stroke"` : ''}${o.op != null ? ` opacity="${f1(o.op)}"` : ''}>${ch}</text>`;
 const snMarx = emC({ vest: '#33343C', tee: false, beard: '#CFCBC2' });
