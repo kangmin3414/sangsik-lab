@@ -1,11 +1,11 @@
 {
  "h1": {
-  "take": "/home/claude/work/bk/takes/x_h1_0.wav",
+  "take": "/home/claude/work/bk/takes/x_h1_p5.wav",
   "cer": 0.183,
   "hyp": "만화 역사상 가장 가혹한 주인공을 꼽으라면 열의 아홉은 베르세르크의 가치를 말합니다.",
   "text": "만화 역사상 가장 가혹한 주인공을 꼽으라면, 열에 아홉은 『베르세르크』의 가츠를 말합니다.",
-  "ear": "만화 역사상 가장 가혹한 주인공을 꼽으라면 열의 아홉은 베르세르크의 가츠를 말합니다.",
-  "ear_ok": false
+  "ear": "(빗소리를 섞어도 받아쓰기가 가츠로 들은 테이크, h1pick.py)",
+  "ear_ok": true
  },
  "h2": {
   "take": "/home/claude/work/bk/takes/x_h2_0.wav",

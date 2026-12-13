@@ -63,7 +63,7 @@ const bkWorkChip = (k) => k <= 0.01 ? '' : `<g data-qa="hud" transform="translat
 // 줄: [글, 나타나는 시각, 붉은 글?]. 창은 줄 수만큼 자라고 새 줄은 번쩍 하며 들어온다
 function bkHud(t, rows, k = 1) { if (k <= 0.01) return ''; const on = rows.filter(r => t >= r[1] - 0.05); if (!on.length) return '';
   const W = 560, H0 = 70, RH = 56, hh = H0 + RH * on.length - RH * (1 - clamp((t - on[on.length - 1][1] + 0.05) / 0.25, 0, 1));
-  let g = `<g data-qa="hud" transform="translate(48 36) scale(${f1(k * 1000) / 1000})"><rect width="${W}" height="${f1(hh)}" rx="10" fill="#08080A" fill-opacity=".9" stroke="#6A1A22" stroke-width="3"/>` +
+  let g = `<g data-qa="hud" transform="translate(48 36) scale(${f1(k * 1000) / 1000})"><rect width="${W}" height="${f1(hh)}" rx="10" fill="#08080A" fill-opacity=".97" stroke="#6A1A22" stroke-width="3"/>` +
     `<g transform="translate(40 38)">${bkMark(0, 0, 0.62, t, 0.6)}</g>${bkT(84, 48, '영구 디버프', 30, '#FF6A72', { a: 'start', w: 800, ls: 4 })}<path d="M24 66 H${W - 24}" stroke="#6A1A22" stroke-width="2"/>`;
   on.forEach((r, i) => { const u = clamp((t - r[1]) / 0.35, 0, 1), y = H0 + RH * i + 38, fl = 1 - u;
     g += `<g opacity="${f1(clamp(u * 2, 0, 1))}" transform="translate(${f1(-20 * fl)} 0)"><path d="M34 ${y - 12} l10 10 l-10 10 l-10 -10 Z" fill="${r[2] ? BK_RED : '#9A9AA6'}"/>${bkT(60, y + 10, r[0], 32, r[2] ? '#FF8A90' : '#E8E8EE', { a: 'start', w: 700 })}</g>`;
@@ -89,7 +89,7 @@ EM.bkopen = (t, lt, a) => { const s0 = emS0('bkopen'), L1 = emL1('h1'), L2 = emL
   let g = bkNightBg(t, { moon: [1560, 190] });
   // 제로: 빗속을 걸어 들어와 선다
   const mw = moWalk(t, { x0: ZX - 260, x1: ZX, t0: s0, t1: s0 + 1.6, s: S }), walk = t < s0 + 1.6 ? 0 : 1, x = t < s0 + 1.6 ? mw.x : ZX;
-  g += shadow(x, ZY + 2, 82, 0.45) + bkZ({ t, seed: 3, x, y: ZY, s: S, glow: 0.3, look: t < L2.t0 ? [0.6, -0.1] : sad ? [0.3, 0.5] : [0.7, 0], ex: emEx(sad ? 'z울먹' : t < tGuts ? 'z진지' : 'z결심'), pose: walk < 1 ? mw.pose : A2.pose({}) });
+  g += shadow(x, ZY + 2, 82, 0.45) + bkZ({ t, seed: 3, x, y: ZY, s: S, glow: 0.3, look: t < L2.t0 ? [0.6, -0.1] : sad ? [0.3, 0.5] : [0.7, 0], ex: emEx(sad ? 'z울먹' : 'z진지'), pose: walk < 1 ? mw.pose : A2.pose({}) });
   if (t >= tGuts - 0.1) g += gfChipAt(t, tGuts, x, ZY - 620 * S, '주인공 · 가츠', { size: 36, bg: '#E8E6DE' });
   // h1: 투표 창
   const pk = gfIn(t, L1.t0 + 0.6) * gfOut(t, L2.t0 - 0.1);
@@ -181,29 +181,29 @@ EM.bkstand = (t, lt, a) => { const s0 = emS0('bkstand'), L9 = emL1('h9'), L10 = 
   // 손과 쇳덩이
   let a0, hand, held = t >= tLift0 + 0.3;
   const sw = emE(t, tSw0, tSw1), up = emE(t, tUp, tSlam - 0.1), sl = emE(t, tSlam - 0.1, tSlam);
-  if (t < tLift1) { const u = emE(t, tLift0 + 0.3, tLift1); a0 = lerp(180, 325, u); hand = [lerp(300, 330, u), lerp(330, 250, u)]; }
-  else if (t < tSw1 + 0.6) { a0 = lerp(325, 470, sw); hand = [lerp(330, 380, sw), lerp(250, 300, sw)]; }
-  else if (t < tUp) { a0 = lerp(470, 450, emE(t, tSw1 + 0.6, tSw1 + 1.2)); hand = [380, 300]; }
-  else { a0 = lerp(450, 360, up) + 180 * sl; hand = sl <= 0 ? [lerp(380, 320, up), lerp(300, 150, up)] : [lerp(320, 340, sl), lerp(150, 95, sl)]; }
+  if (t < tLift1) { const u = emE(t, tLift0 + 0.3, tLift1); a0 = lerp(180, 15, u); hand = [lerp(300, 340, u), lerp(330, 230, u)]; }      /* 한 손으로 번쩍 들어 세운다(몸 앞, 손잡이가 늘 손에 보이게) */
+  else if (t < tSw1 + 0.6) { a0 = lerp(15, 150, sw); hand = [lerp(340, 380, sw), lerp(230, 300, sw)]; }
+  else if (t < tUp) { a0 = lerp(150, 130, emE(t, tSw1 + 0.6, tSw1 + 1.2)); hand = [380, 300]; }
+  else { a0 = lerp(130, 0, up) + 180 * sl; hand = sl <= 0 ? [lerp(380, 320, up), lerp(300, 150, up)] : [lerp(320, 340, sl), lerp(150, 95, sl)]; }
   const reach = t >= tLift0 && t < tLift0 + 0.3 ? emE(t, tLift0, tLift0 + 0.3) : 1, grip0 = [SX, ZY - (98 + 380) * S];
   const pose = t < tLift0 ? A2.pose({}) : A2.pose({ hR: t < tLift0 + 0.3 ? [lerp(282, 300, reach), lerp(330, 330, reach)] : hand, reach: { R: 1.6 } });
   const hw = gfHand(ZX, ZY, S, t < tLift0 + 0.3 ? [300, 330] : hand);
   const gp = !held ? grip0 : hw;
   // 쇳덩이 뒤(어깨에 멜 때는 몸 뒤) / 앞
   const slab = bkSlab(gp[0], gp[1], held ? a0 : 180, S, {});
-  const slabBehind = held && t < tSw0;
+  const slabBehind = false;
   if (t >= tKey - 0.4) { const sk = gfIn(t, tKey - 0.4, 2.6, 0.6); if (!held) g += `<g opacity="${f1(clamp(sk, 0, 1))}" clip-path="url(#bkGround)">${slab}</g>`; else if (slabBehind) g += `<g clip-path="url(#bkGround)">${slab}</g>`; }
   const stand = emE(t, L9.t0 + 0.2, tNo + 0.3);
-  g += shadow(ZX, ZY + 2, 76, 0.45) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.8, cuts: emE(t, tBlood, tBlood + 0.4), look: [0.8, t < tNo ? 0.4 : 0], ex: emEx(t < tNo ? 'z울먹' : 'z결심'), pose: t < tNo ? A2.pose({ hL: [118, 360], hR: [282, 360] }) : pose, rot: lerp(10, 0, stand) });
+  g += shadow(ZX, ZY + 2, 76, 0.45) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.8, cuts: emE(t, tBlood, tBlood + 0.4), look: [0.8, t < tNo ? 0.4 : 0], ex: emEx(t < tNo ? 'z울먹' : t >= tShoulder - 0.2 && t < tSlam + 0.6 ? 'z버럭' : 'z진지'), pose: t < tNo ? A2.pose({ hL: [118, 360], hR: [282, 360] }) : pose, rot: lerp(10, 0, stand) });
   if (held && !slabBehind) g += `<g clip-path="url(#bkGround)">${slab}</g>`;
   // 휘두르기 자국(호)
-  if (t >= tSw0 + 0.05 && t < tSw1 + 0.35) { const u = emE(t, tSw0 + 0.05, tSw1), fo = 1 - emE(t, tSw1, tSw1 + 0.35), R = 560 * S, c = hw; let d = ''; for (let j = 0; j <= 20; j++) { const an = (lerp(325, 325 + 145 * u, j / 20) - 90) * Math.PI / 180; d += `${j ? 'L' : 'M'}${f1(c[0] + Math.cos(an) * R)} ${f1(c[1] + Math.sin(an) * R)} `; }
+  if (t >= tSw0 + 0.05 && t < tSw1 + 0.35) { const u = emE(t, tSw0 + 0.05, tSw1), fo = 1 - emE(t, tSw1, tSw1 + 0.35), R = 560 * S, c = hw; let d = ''; for (let j = 0; j <= 20; j++) { const an = (lerp(15, 15 + 135 * u, j / 20) - 90) * Math.PI / 180; d += `${j ? 'L' : 'M'}${f1(c[0] + Math.cos(an) * R)} ${f1(c[1] + Math.sin(an) * R)} `; }
     g += `<path d="${d}" stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round" opacity="${f1(0.7 * fo)}"/><path d="${d}" stroke="#C9CCD6" stroke-width="10" fill="none" stroke-linecap="round" opacity="${f1(fo)}"/>`; }
   if (t >= tSw1 - 0.1) g += gfStarBurst(t, tSw1 - 0.1, 1500, 460, { n: 10, d: 0.5, cols: ['#fff', '#C9CCD6'] });
   // 사람 키 자
   if (t >= tKey - 0.1 && t < tShoulder) { const rk = gfIn(t, tKey - 0.1) * gfOut(t, tShoulder - 0.2); const top = ZY - 560 * S;
     g += `<g opacity="${f1(clamp(rk, 0, 1))}"><path d="M${SX + 110} ${ZY} V${f1(top)} M${SX + 90} ${ZY} H${SX + 130} M${SX + 90} ${f1(top)} H${SX + 130}" stroke="#E8E8EE" stroke-width="5"/><path d="M${ZX - 120} ${f1(top)} H${SX + 110}" stroke="#E8E8EE" stroke-width="3" stroke-dasharray="10 10"/>${bkT(SX + 150, f1((ZY + top) / 2), '사람 키', 36, '#E8E8EE', { a: 'start', w: 800 })}</g>`; }
-  if (t >= tIron && t < tSw0) g += gfChipAt(t, tIron, SX + 20, ZY - 760 * S, '쇳덩이', { size: 36, bg: '#E8E6DE' });
+  if (t >= tIron && t < tLift0 + 0.3) g += gfChipAt(t, tIron, SX + 20, ZY - 760 * S, '쇳덩이', { size: 36, bg: '#E8E6DE' });
   // 내려찍기: 땅 갈라짐 · 먼지
   if (t >= tSlam) { const c = gfHand(ZX, ZY, S, [340, 95]), u = emE(t, tSlam, tSlam + 0.3); g += `<g stroke="#E8E8EE" stroke-width="6" fill="none" opacity="${f1(1 - 0.5 * emE(t, tSlam + 0.8, tSlam + 1.4))}">${[-1, 1].map(sg => `<path d="M${f1(c[0])} ${ZY} l${f1(sg * 120 * u)} ${f1(-10 * u)} l${f1(sg * 90 * u)} ${f1(24 * u)} l${f1(sg * 120 * u)} ${f1(-6 * u)}"/>`).join('')}</g>` + gfStarBurst(t, tSlam, c[0], ZY, { n: 12, d: 0.6, cols: ['#C9CCD6', '#8C8C98'] }) + emDust(t, 14, c[0] - 300, c[0] + 300, ZY - 120, ZY, '#8C8C98', 9); }
   // 포기 창
@@ -231,7 +231,7 @@ EM.bkask = (t, lt, a) => { const s0 = emS0('bkask'), L11 = emL1('h11'), L12 = em
   const ZX = 600, ZY = 880, S = 0.95, rainOp = 1 - 0.75 * emE(t, L11.t0, L11.t0 + 1.4);
   let g = bkNightBg(t, { moon: [1660, 170] });
   const hw = gfHand(ZX, ZY, S, [340, 95]), glow = emE(t, tRev - 0.1, tRev + 0.4);
-  g += shadow(ZX, ZY + 2, 76, 0.45) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.7 + 0.3 * glow, cuts: 1, look: t < L13.t0 ? [0.7, 0] : [0.8, -0.2], ex: emEx(t < tRev ? 'z결심' : 'z결심'), pose: A2.pose({ hR: [340, 95], reach: { R: 1.6 } }) });
+  g += shadow(ZX, ZY + 2, 76, 0.45) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.7 + 0.3 * glow, cuts: 1, look: t < L13.t0 ? [0.7, 0] : [0.8, -0.2], ex: emEx('z진지'), pose: A2.pose({ hR: [340, 95], reach: { R: 1.6 } }) });
   g += `<g clip-path="url(#bkGround)">${bkSlab(hw[0], hw[1], 180, S, { glow })}</g>`;
   if (t >= tHold) g += gfEmote(t, tHold, ...gfAbove(ZX, ZY, S, 100, -60), 'q', { hold: 1.2 });
   // h12: 정해진 판

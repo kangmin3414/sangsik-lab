@@ -62,7 +62,7 @@ def snap():                           # 덫이 닫히는 소리(철컥)
     a[:min(n, len(c1))] += c1[:n]; a[o:o + min(n - o, len(c2))] += c2[:n - o]; return a
 P = lambda t, f=700, g=0.04, x=960: fx(t, S.pop(f), g, x)
 def debuff(t, x=300):      # 디버프가 붙는 소리: 낮고 어긋난 종 두 개
-    fx(t, tone(147, 1.6, 0.9) + tone(156, 1.6, 0.9) * 0.7, 0.05, x); fx(t, GM._bp(np.random.default_rng(int(t * 10)).standard_normal(int(0.4 * SR)), 300, 1200) * np.linspace(1, 0, int(0.4 * SR)) * 0.4, 0.03, x)
+    fx(t, tone(294, 0.5, 0.18) + tone(311, 0.5, 0.18) * 0.7, 0.035, x);      # 말 위에 얹히므로 짧고 높게(웅웅대지 않게) fx(t, GM._bp(np.random.default_rng(int(t * 10)).standard_normal(int(0.4 * SR)), 300, 1200) * np.linspace(1, 0, int(0.4 * SR)) * 0.4, 0.03, x)
 def scrape(d=0.7, f0=900):      # 쇠 긁힘
     n = int(d * SR); w = GM._bp(np.random.default_rng(9).standard_normal(n), f0, f0 * 3) * np.hanning(n); tt = np.arange(n) / SR
     return w * (0.6 + 0.4 * np.sin(2 * np.pi * 37 * tt)) * 0.6
@@ -105,17 +105,17 @@ fx(T0('h5') - 0.3, rumbleL(1.2), 0.04, 960)
 for i, (x, d) in enumerate(((200, 0.0), (1700, 0.5), (300, 1.0), (1800, 1.4))): fx(tGhost - 0.2 + d, GM._bp(np.random.default_rng(20 + i).standard_normal(int(1.2 * SR)), 180, 700) * np.hanning(int(1.2 * SR)) * 0.5, 0.025, x)
 P(tNight + 0.4, 900, 0.02, 940); fx(tSleep, S.strike(0.25), 0.02, 940); debuff(tSleep)
 for i in range(8): fx(T0('h6') + 0.2 + i * (tLong + 0.1 - T0('h6')) / 8, S.blip(500 + 80 * i), 0.008, 1180)
-fx(tDie, S.whoosh(1.0, 2000, 600), 0.03, 1000); fx(tVort - 0.5, rumbleL(2.0), 0.06, 1330); fx(tSuck, S.whoosh(0.7, 1500, 200), 0.03, 1330); debuff(tSuck)
+fx(tDie, S.whoosh(1.0, 600, 2000), 0.03, 1000); fx(tVort - 0.5, rumbleL(2.0), 0.06, 1330); fx(tSuck, S.whoosh(0.7, 200, 1500), 0.03, 1330); debuff(tSuck)
 
 # ---------- h7~h8: 하늘의 손 · 보스 막대 · 성립 불가 ----------
-fx(T0('h7') - 0.25, boom(38, 1.8, 0.7), 0.09); fx(T0('h7') - 0.2, rumbleL(2.4), 0.07)
-fx(tGod - 0.35, GM._bp(np.random.default_rng(5).standard_normal(int(2.0 * SR)), 60, 260) * np.linspace(0, 1, int(2.0 * SR)), 0.06, 960)
+fx(T0('h7') - 0.75, boom(38, 1.4, 0.45), 0.09); fx(T0('h7') - 0.7, rumbleL(1.0), 0.06)      # 천둥은 말 앞 쉼에서 끝낸다
+_dh = max(0.4, tName - 0.15 - (tGod - 0.35)); fx(tGod - 0.35, GM._bp(np.random.default_rng(5).standard_normal(int(_dh * SR)), 60, 260) * np.sin(np.linspace(0, np.pi, int(_dh * SR))), 0.03, 960)      # 손이 내려오는 낮은 울림: '고드' 앞에서 끝낸다
 fx(T1('h7') + 0.03, drum(40, 1.6), 0.1); fx(T1('h7') + 0.03, clang(300, 1.8), 0.04)
 debuff(tZero); P(tGame - 0.25, 600, 0.03, 1300); fx(tGame + 0.1, GM.clack(180), 0.03, 1300); fx(tGame + 0.35, buzz(110, 0.22), 0.025, 1300)
 fx(tDesp, rumbleL(1.8), 0.05); fx(T1('h8') + 0.05, tone(98, 2.4, 1.4) + tone(147, 2.4, 1.2) * 0.5, 0.06)
 
 # ---------- h9~h10x: 포기 창 · 쇳덩이 · 휘두르기 · 내려찍기 ----------
-fx(T0('h9') + 0.15, tone(392, 1.0, 0.5) * 0.6, 0.02, 1240); fx(tNo, S.tick(1800), 0.03, 1240); fx(tNo + 0.08, tone(196, 1.2, 0.7), 0.03, 1240)
+fx(T0('h9') + 0.15, tone(392, 1.0, 0.5) * 0.6, 0.02, 1240); fx(tNo, S.tick(1800), 0.03, 1240); fx(T1('h9') + 0.05, tone(196, 1.2, 0.7), 0.03, 1240)
 fx(T0('h9') + 0.3, S.rustle(0.5), 0.03, 640)
 fx(tKey - 0.4, scrape(0.5, 700), 0.025, 900); fx(tKey + 0.1, S.tick(2200), 0.01, 1010); P(tIron, 760, 0.02, 920)
 fx(tLift0 + 0.3, scrape(0.8, 500), 0.04, 800); fx(tLift0 + 0.6, GM.clack(220), 0.03, 700)
