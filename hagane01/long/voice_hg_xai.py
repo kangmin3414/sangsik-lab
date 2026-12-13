@@ -9,7 +9,7 @@ from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); sys.path.insert(0, HERE); import xai
 from lines_hg import LINES, VOICES, STYLES, LINE_STYLE, SAMPLE, FULL
 os.chdir(HERE); T = '/home/claude/work/hg/takes'; os.makedirs(T, exist_ok=True)
-XV = {'N': ('orion', 1.05), 'L': ('helios', 0.92), 'Z': ('rex', 1.08)}
+XV = {'N': ('orion', 1.05), 'L': ('helios', 0.92), 'Z': ('castor', 1.05), 'A': ('atlas', 1.0)}      # 제로 castor, 동생 atlas(가장 높은 남자 목소리)
 def synth(text, v, path):
     for k in range(5):
         try: xai.tts(text, XV[v][0], path, speed=XV[v][1]); return
@@ -24,7 +24,7 @@ def cer(a, b):
     return d[len(b)] / max(1, len(b))
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2); ear2 = WhisperModel('medium', device='cpu', compute_type='int8', cpu_threads=2)
-NUM = {'15': '십오', '1': '일', '10': '십', '20': '이십'}
+NUM = {'15': '십오', '1': '일', '10': '십', '20': '이십', '35': '삼십오', '4': '사', '8': '팔', '11': '십일', '0.1': '영점일'}
 def ear_check(path, txt, sp):      # 다른 귀(임시): medium으로 받아 적어 읽을 문장과 한 글자라도 다르면 False
     w, sr = sf.read(path, dtype='float32'); w = w.mean(1) if w.ndim > 1 else w; seg, _ = ear2.transcribe(resample_poly(w, 2, 3).astype(np.float32), language='ko', beam_size=5, condition_on_previous_text=False)
     h = ''.join(x.text for x in seg).strip(); hh = H(re.sub(r'\d+', lambda m: NUM.get(m.group(0), m.group(0)), h))

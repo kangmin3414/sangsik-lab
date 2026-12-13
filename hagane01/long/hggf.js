@@ -66,10 +66,10 @@ const hgScaleIcon = (s = 1, col = '#F7C948', tilt = 0) => `<g transform="scale($
   `<path d="M-34 0 L-44 20 M-34 0 L-24 20 M34 0 L24 20 M34 0 L44 20" fill="none" stroke-width="2.5"/><path d="M-48 20 Q-34 32 -20 20 Z M20 20 Q34 32 48 20 Z" fill="${col}"/></g></g>`;
 
 /* ---------- 연성진(우리 도형): 원 두 겹 + 삼각형 + 꼭짓점의 작은 원 + 눈금. draw 0~1(그려지는 정도), glow 0~1 ---------- */
-function hgCircle(x, y, rx, ry, draw, glow, t, o = {}) { if (draw <= 0.001) return ''; const col = gfMix('#6F8BD8', '#9FF0FF', glow), w = 6 + 4 * glow, sp = o.spin == null ? t * 6 : o.spin;
+function hgCircle(x, y, rx, ry, draw, glow, t, o = {}) { if (draw <= 0.001) return ''; const col = o.col || gfMix('#6F8BD8', '#9FF0FF', glow), w = 6 + 4 * glow, sp = o.spin == null ? t * 6 : o.spin;
   const dash = `pathLength="1" stroke-dasharray="${f1(draw * 1000) / 1000} 1"`, P = (a, r) => [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r];
   let g = '';
-  if (glow > 0.01) g += `<ellipse cx="${x}" cy="${y}" rx="${rx * 1.25}" ry="${ry * 1.6}" fill="url(#hgGlowB)" opacity="${f1(0.8 * glow)}"/>`;
+  if (glow > 0.01) g += `<ellipse cx="${x}" cy="${y}" rx="${rx * 1.25}" ry="${ry * 1.6}" fill="url(#${o.glowId || 'hgGlowB'})" opacity="${f1(0.8 * glow)}"/>`;
   g += `<g fill="none" stroke="${col}" stroke-linecap="round" stroke-linejoin="round">`;
   g += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke-width="${w}" ${dash}/><ellipse cx="${x}" cy="${y}" rx="${rx * 0.9}" ry="${ry * 0.9}" stroke-width="${w * 0.6}" ${dash}/>`;
   const a0 = sp * Math.PI / 180, tri = [0, 1, 2].map(i => P(a0 - Math.PI / 2 + i * 2 * Math.PI / 3, 0.9));
@@ -78,7 +78,7 @@ function hgCircle(x, y, rx, ry, draw, glow, t, o = {}) { if (draw <= 0.001) retu
   tri.forEach(p => g += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(rx * 0.09)}" ry="${f1(ry * 0.09)}" stroke-width="${w * 0.6}" ${dash}/>`);
   for (let i = 0; i < 24; i++) { const a = a0 * 0.5 + i / 24 * 6.283, p0 = P(a, 0.92), p1 = P(a, i % 3 ? 0.97 : 1.0); if (i / 24 > draw) break; g += `<path d="M${f1(p0[0])} ${f1(p0[1])} L${f1(p1[0])} ${f1(p1[1])}" stroke-width="${w * 0.5}"/>`; }
   g += `</g>`;
-  if (glow > 0.3) for (let i = 0; i < 10; i++) { const a = t * 1.3 + i * 0.63, p = P(a, 0.95), up = ((t * 90 + i * 37) % 120); g += gfTwinkle(t, p[0], p[1] - up, 10 * glow, i, '#CFF8FF'); }
+  if (glow > 0.3) for (let i = 0; i < 10; i++) { const a = t * 1.3 + i * 0.63, p = P(a, 0.95), up = ((t * 90 + i * 37) % 120); g += gfTwinkle(t, p[0], p[1] - up, 10 * glow, i, o.spark || '#CFF8FF'); }
   return g; }
 
 /* ---------- 상자 · 결과물 · 두루마리 ---------- */
@@ -93,7 +93,9 @@ function hgScroll(x, y, k, t) { if (k <= 0.01) return ''; const w = 300 * k; let
 function hgTablet(x, y, s, o = {}) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s * 1000) / 1000}) rotate(${f1(o.rot || 0)})"><rect x="-440" y="-112" width="880" height="236" rx="26" fill="#0A1024" opacity=".35"/><rect x="-440" y="-124" width="880" height="236" rx="26" fill="#C9CEDA" ${HGK(8)}/>` +
   `<rect x="-412" y="-98" width="824" height="184" rx="16" fill="none" stroke="#8C93A6" stroke-width="5"/><g transform="translate(-330 -6)">${hgScaleIcon(1.6)}</g>` + hgT(80, -40, '절대 법칙', 40, '#4B5266', { w: 800, ls: 6 }) + hgT(80, 50, '등가교환 · 10 = 10', 76, '#1C2236') + `</g>`; }
 // 왼쪽 위 머리표. k = 나타난 정도, crack 0~1, broke 0~1(RULE BROKEN)
-function hgHud(t, k, o = {}) { if (k <= 0.01) return ''; const crack = o.crack || 0, broke = o.broke || 0, sh = o.tb != null ? gfShake(t, o.tb, 10, 0.35) : [0, 0];
+function hgHud(t, k, o = {}) { if (k <= 0.01) return '';
+  if (o.newLaw) { const nk = o.newLaw; return `<g data-qa="hud" transform="translate(48 36) scale(${f1(k * 1000) / 1000})"><rect width="470" height="112" rx="18" fill="#3A1E08" fill-opacity=".95" stroke="#FFB347" stroke-width="4"/><g transform="translate(66 62)">${hgScaleIcon(1.05, '#FFB347', -10)}</g>` +
+    hgT(128, 44, '새로운 법칙', 28, '#FFB347', { a: 'start', w: 800, ls: 3 }) + hgT(128, 92, '10 + 1 = 11', 40, '#FFF3DC', { a: 'start' }) + (nk < 1 ? `<rect width="470" height="112" rx="18" fill="#fff" opacity="${f1(1 - nk)}"/>` : '') + `</g>`; } const crack = o.crack || 0, broke = o.broke || 0, sh = o.tb != null ? gfShake(t, o.tb, 10, 0.35) : [0, 0];
   let g = `<g data-qa="hud" transform="translate(${f1(48 + sh[0])} ${f1(36 + sh[1])}) scale(${f1(k * 1000) / 1000})"><rect width="470" height="112" rx="18" fill="#0B1430" fill-opacity=".95" stroke="${broke > 0.5 ? '#FF5A4A' : '#F2C14E'}" stroke-width="4"/><g transform="translate(66 62)">${hgScaleIcon(1.05, broke > 0.5 ? '#8A8A8A' : '#F7C948')}</g>` +
     hgT(128, 44, '절대 법칙', 28, broke > 0.5 ? '#9AA0AE' : '#F2C14E', { a: 'start', w: 800, ls: 3 }) + hgT(128, 92, '등가교환 10 = 10', 40, broke > 0.5 ? '#8C93A6' : '#fff', { a: 'start' });
   if (crack > 0.01) { const segs = [[110, 0, 150, 40, 132, 70, 170, 112], [300, 0, 286, 34, 318, 60, 300, 112], [470, 40, 420, 56, 396, 92]]; segs.forEach(sg => { let d = `M${sg[0]} ${sg[1]}`; const n = (sg.length / 2 - 1) * crack; for (let i = 1; i <= Math.ceil(n); i++) d += ` L${sg[i * 2]} ${sg[i * 2 + 1]}`; g += `<path d="${d}" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/>`; }); }
@@ -135,19 +137,21 @@ EM.hgquote = (t, lt, a) => { const s0 = emS0('hgquote'), L1 = emL1('h1'), L2 = e
   const zs = 0.95, ZY = 900; let zx = lerp(260, 470, emE(t, s0 + 0.1, s0 + 1.5)), walking = t > s0 + 0.1 && t < s0 + 1.5;
   if (t >= tLift && t < tRel + 0.3) { zx = lerp(470, 672, emE(t, tLift, tReach)); walking = t > tLift + 0.05 && t < tReach; }
   if (t >= tRel + 0.3) { zx = lerp(672, 540, emE(t, tBack, tBack + 0.7)); walking = t > tBack && t < tBack + 0.7; }
-  const crateX0 = 590, crateK = gfIn(t, L2.t0 + 0.6);
-  const bend = dzBump(t, tPick, tPick + 0.22, tPick + 0.3, tLift), reach = dzBump(t, tReach, tReach + 0.32, tRel, tRel + 0.3);
+  const crateX0 = 612, crateK = gfIn(t, L2.t0 + 0.6);
+  const kPick = emE(t, tPick, tPick + 0.24), kLift = emE(t, tPick + 0.3, tLift), reach = dzBump(t, tReach, tReach + 0.32, tRel, tRel + 0.3), crouch = 60 * kPick * (1 - kLift);
   const wk = walking ? gfWalk(zx) : null;
+  const hgLp = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
   let hL = [118, 330], hR = [282, 330];
-  if (t >= tPick && t < tRel) { hL = [lerp(118, 150, bend), lerp(330, 430, bend)]; hR = [lerp(282, 300, bend), lerp(330, 430, bend)]; if (t >= tLift) { hL = [150, 300]; hR = [262, 300]; } if (t >= tReach) { hL = [lerp(150, 300, reach), lerp(300, 330, reach)]; hR = [lerp(262, 390, reach), lerp(300, 330, reach)]; } }
-  const pose = A2.pose({ hL, hR, dy: 70 * bend, reach: { L: 1.25, R: 1.25 } });
+  if (t >= tPick && t < tRel + 0.3) { hL = hgLp(hgLp([118, 330], [292, 440], kPick), [150, 300], kLift); hR = hgLp(hgLp([282, 330], [400, 440], kPick), [262, 300], kLift);
+    if (t >= tReach) { hL = hgLp([150, 300], [300, 330], reach); hR = hgLp([262, 300], [390, 330], reach); } }
+  const pose = A2.pose({ hL, hR, dy: crouch, reach: { L: 1.45, R: 1.45 } });
   let crate = '';
-  if (t >= L2.t0 + 0.6 && t < tPick + 0.2) crate = hgCrate(crateX0, ZY, 0.8 * crateK);
-  else if (t >= tPick + 0.2 && t < tRel) { const hw = gfHand(zx, ZY, zs, [(hL[0] + hR[0]) / 2, (hL[1] + hR[1]) / 2]); crate = hgCrate(hw[0], hw[1] + 52, 0.8); }
+  if (t >= L2.t0 + 0.6 && t < tPick + 0.24) crate = hgCrate(crateX0, ZY, 0.8 * crateK);
+  else if (t >= tPick + 0.24 && t < tRel) { const hw = gfHand(zx, ZY, zs, [(hL[0] + hR[0]) / 2, (hL[1] + hR[1]) / 2]); crate = hgCrate(hw[0], Math.min(ZY, hw[1] + 52 + crouch * zs), 0.8); }
   // 제로
-  const ex = t < tQ ? 'z기본' : t < L2.t0 ? 'z뿌듯' : t < tNo ? 'z진지' : t < tPick ? 'z당황' : t < tRes ? 'z결심' : t < tLaw - 0.2 ? 'z반짝' : t < tSlam ? 'z진지' : 'z충격';
+  const ex = t < tQ ? 'z기본' : t < L2.t0 ? 'z뿌듯' : t < tNo ? 'z무표정' : t < tPick ? 'z당황' : t < tRes ? 'z결심' : t < tLaw - 0.2 ? 'z반짝' : t < tSlam - 0.5 ? 'z무표정' : 'z충격';
   const look = t < s0 + 1.5 ? [0.6, -0.1] : t < tSlam - 0.6 ? [0.8, -0.3] : [0.3, -0.9], hopK = gfHop(t, tSlam + 0.02, 40, 0.35);
-  g += shadow(zx, ZY + 2, 70 * zs, 0.3) + hgZ({ t, seed: 3, x: zx, y: ZY + (wk ? wk.dy : 0) - (hopK.air || 0), s: zs, sy: wk ? wk.sy : 1, turn: 0.35, look, ex: emEx(ex), pose: wk && t < tLift ? wk.pose : pose, handL: t >= tPick + 0.15 && t < tRel ? 'grip' : null, handR: t >= tPick + 0.15 && t < tRel ? 'grip' : null });
+  g += shadow(zx, ZY + 2, 70 * zs, 0.3) + hgZ({ t, seed: 3, x: zx, y: ZY + (wk ? wk.dy : 0) - (hopK.air || 0), s: zs, sy: wk ? wk.sy : 1, turn: 0.35, look, ex: emEx(ex), pose: wk && t < tLift ? wk.pose : pose, handL: t >= tPick + 0.2 && t < tRel ? 'grip' : null, handR: t >= tPick + 0.2 && t < tRel ? 'grip' : null });
   g += crate;
   const [ax, ay] = gfAbove(zx, ZY, zs, 0, -70);
   g += gfEmote(t, tNo + 0.05, ax, ay, 'sweat', { hold: 0.9 }) + gfEmote(t, tRes + 0.15, ax, ay, 'spark', { hold: 0.9 }) + gfEmote(t, tSlam + 0.05, ax, ay, 'bang', { hold: 0.7 });
@@ -180,7 +184,7 @@ EM.hgfair = (t, lt, a) => { const s0 = emS0('hgfair'), L5 = emL1('h5'), L6 = emL
   const out = emE(t, L6.t0 - 0.35, L6.t0 + 0.1), stripY = lerp(470, -320, out);
   if (out < 1) { const labels = ['1화', '2화', '3화', '4화', '5화', '6화', '7화', '8화', '···', '최종화']; let s = '';
     const off = 1640 - (t - s0) * 140;
-    labels.forEach((lb, i) => { const x = off + i * 280 - 900; if (x < -200 || x > 2120) return; const vis = x > 60 && x < 1860, st = t >= tLay + Math.max(0, (x - 100) / 1800) * 0.9 ? gfIn(t, tLay + Math.max(0, (x - 100) / 1800) * 0.9, 3.6, 0.4) : 0; s += hgEpCard(x, stripY, lb, vis ? st : (t > tLay + 1 ? 1 : 0), t, lb === '최종화'); });
+    labels.forEach((lb, i) => { const x = off + i * 280 - 900; if (x < -200 || x > 2120) return; const ts = tLay + clamp((x - 100) / 1800, 0, 1) * 0.9, st = t >= ts ? gfIn(t, ts, 3.6, 0.4) : 0; s += hgEpCard(x, stripY, lb, st, t, lb === '최종화'); });
     g += `<g data-qa="set"><path d="M-200 ${f1(stripY - 104)} H2120 M-200 ${f1(stripY + 104)} H2120" stroke="#3B4C86" stroke-width="5" stroke-dasharray="26 18"/>` + s + `</g>`;      // 흘러가는 화 카드 띠: 화면 끝을 지나가는 것이 정상
     g += gfChipAt(t, tAbs - 0.05, 960, stripY + 230, '세계관의 절대 법칙', { size: 40, icon: 'flag', bg: '#FFF3C4' }); }
   // 공짜 선물 상자(h6)
@@ -294,7 +298,7 @@ EM.hgwhy = (t, lt, a) => { const s0 = emS0('hgwhy'), L11 = emL1('h11'), L12 = em
     g += `<g opacity="${f1(rebuild)}" transform="translate(0 ${f1(60 * (1 - rebuild))})">${hgScale(SX, SY, SS * (0.6 + 0.4 * rebuild), { tilt: hgWob(t, tTrap, 5, 3, 5), nums: frost > 0.5 ? null : ['10', '10'], frost, trap, snap, glow: 0.5 * (1 - frost) })}</g>`;
     g += gfChipAt(t, tFair - 0.05, SX - 160, 330, '공정함', { size: 44, icon: 'eq', bg: frost > 0.5 ? '#E6FAFF' : '#FFF3C4' });
     if (t >= tTrap) { const pl = hgPan(SX, SY, SS, 0, -1), pr = hgPan(SX, SY, SS, 0, 1); g += gfStarBurst(t, tTrap, pl[0], pl[1], { n: 6, d: 0.35, cols: ['#fff', '#BFEFFF'] }) + gfStarBurst(t, tTrap, pr[0], pr[1], { n: 6, d: 0.35, cols: ['#fff', '#BFEFFF'] }); }
-    if (t >= tTrap + 0.15) g += `<g transform="translate(${SX + 150} 330)">${gfStamp(t, tTrap + 0.25, '함정', { size: 70, col: '#2B6FE5', rot: 8 })}</g>`; }
+    if (t >= tTrap + 0.15) g += `<g transform="translate(${SX + 150} 330)">${gfStamp(t, tTrap + 0.25, '함정', { size: 58, col: '#2B6FE5', rot: 8 })}</g>`; }
   // 형제(흑백)
   const jump = gfHop(t, tTrap + 0.02, 70, 0.45), zk = jump.air || 0, zx = 560 - 60 * emE(t, tTrap, tTrap + 0.4), bx = 360 - 50 * emE(t, tTrap, tTrap + 0.4), ZY = 880;
   const look = t < tDer ? [0.7, 0.7] : t < tFair - 0.3 ? [0.9, -0.2] : [0.8, 0.2];
@@ -306,8 +310,12 @@ EM.hgwhy = (t, lt, a) => { const s0 = emS0('hgwhy'), L11 = emL1('h11'), L12 = em
   g += gfEmote(t, tBreak - 0.1, ax, ay, 'q', { hold: 1.1 }) + gfEmote(t, tBreak, bx2, by2, 'q', { hold: 1.0 }) + gfEmote(t, tTrap + 0.05, ax, ay - 30, 'bang', { hold: 0.7 });
   // 데리다 카드 + 돋보기
   g += hgDerridaCard(1560, 450, gfIn(t, tDer - 0.1), t);
-  const lk = gfIn(t, tEye - 0.1) * (1 - emE(t, tCold + 0.3, tCold + 0.6));
-  if (lk > 0.01) { const mv = emE(t, tEye, tFair - 0.2), lx = lerp(1220, SX + 40, mv), ly = lerp(660, 560, mv) + 10 * Math.sin(t * 3); g += `<g opacity="${f1(clamp(lk, 0, 1))}">${hgLoupe(lx, ly, 0.9 * lk, t)}</g>`; }
+  // 데리다의 '시선': 카드에서 저울로 이어지는 점선 + 겨냥 틀(화면 UI, 물건이 아님)
+  const lk = clamp(gfIn(t, tEye - 0.1), 0, 1) * (1 - emE(t, tCold + 0.3, tCold + 0.6));
+  if (lk > 0.01) { const reach = emE(t, tEye - 0.1, tEye + 0.5), x0 = 1440, y0 = 380, x1 = lerp(x0, SX + 20, reach), y1 = lerp(y0, 720, reach), pul = 1 + 0.05 * Math.sin(t * 8), bw = 230 * pul, bh = 150 * pul, cx = SX - 20, cy = 730;
+    g += `<g opacity="${f1(lk)}"><path d="M${x0} ${y0} L${f1(x1)} ${f1(y1)}" stroke="#2B6FE5" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round" stroke-dashoffset="${f1(-t * 60)}"/><circle cx="${x0}" cy="${y0}" r="12" fill="#2B6FE5"/>`;
+    if (reach > 0.95) g += [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `<path d="M${f1(cx + sx * bw)} ${f1(cy + sy * (bh - 40))} L${f1(cx + sx * bw)} ${f1(cy + sy * bh)} L${f1(cx + sx * (bw - 40))} ${f1(cy + sy * bh)}" fill="none" stroke="#2B6FE5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    g += `</g>`; }
   const sh = gfShake(t, tTrap, 18, 0.35), k = emE(t, L12.t0, L12.t1);
   return { g, over: hgHud(t, 1, { crack: 1, broke: 1 }), cam: [lerp(960, 980, k) + sh[0], 540 + sh[1], lerp(1, 1.04, k)] }; };
 

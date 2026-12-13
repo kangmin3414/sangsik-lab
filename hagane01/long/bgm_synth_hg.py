@@ -2,6 +2,7 @@
 law  : 라 단조 대신 D 단조, 90bpm. 현악 패드(i–VI–iv–V) + 팀파니 + 넷째 마디부터 행진 스네어 + 여덟째 마디부터 금관 부풂.
 white: 높은 현의 화성(Amaj9 ↔ F#m11)이 숨처럼 바뀌고, 가끔 유리 종소리. 박자 없음.
 tense: 낮은 콘트라베이스 맥박(D) + 드문 약음 피아노 + 작은 시계 소리.
+dry: 현실의 카페(마른 뜯는 소리 + 시계). piano: 데리다 · 선물. warm: 엔딩(뜯는 기타 + 패드). climax: 정답이다(장조 현악 + 금관 + 팀파니).
 결과: /home/claude/work/hg/bgm/<이름>.wav(44.1k 스테레오) + bgm_opus/<이름>.opus. 끝에 노래 목소리 검사(VAD 음성 구간 0)."""
 import os, sys, numpy as np, soundfile as sf, subprocess
 from scipy.signal import lfilter, butter
@@ -85,10 +86,59 @@ def tense(D=70.0):
     pad = lp(saw(hz(38), D, det=(-0.1, 0.1)), 300) * 0.14; put(buf, pad * np.minimum(1, np.arange(len(pad)) / SR / 4), 0.0)
     finish(buf, 'tense', 'room', 0.25, 0.45)
 
+def ks(f, d, damp=0.996, bright=0.5):      # 뜯는 현(Karplus-Strong, lfilter로)
+    n = int(d * SR); N = max(2, int(SR / f)); x = np.zeros(n); x[:N] = rng.standard_normal(N) * np.hanning(N)
+    a = np.zeros(N + 2); a[0] = 1; a[N] = -damp * bright; a[N + 1] = -damp * (1 - bright)
+    return lfilter([1.0], a, x)
+def pno(f, d, dec=1.2):
+    t = np.arange(int(d * SR)) / SR
+    return sum(np.sin(2 * np.pi * f * r * t) * a for r, a in ((1, 1), (2, 0.42), (3, 0.18), (4, 0.08))) * np.exp(-t / dec) * (1 - np.exp(-t / 0.004))
+
+def dry(D=75.0):      # 현실의 카페: 마른 뜯는 소리 + 작은 시계(건조한 회색)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 96; prog = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+    for i in range(int(D / beat)):
+        ch = prog[(i // 8) % 4]; m = ch[[0, 2, 1, 2, 0, 2, 1, 2][i % 8]] + (12 if i % 8 in (2, 6) else 0)
+        put(buf, ks(hz(m), 0.9, 0.994) * 0.32, i * beat, pan=(-0.3 if i % 2 else 0.3))
+        if i % 4 == 0: put(buf, ks(hz(ch[0] - 24), 1.4, 0.996) * 0.4, i * beat)
+        tt = np.arange(int(0.025 * SR)) / SR; put(buf, hp(rng.standard_normal(len(tt)), 4000) * np.exp(-tt / 0.003) * 0.04, i * beat + beat / 2, pan=-0.5)
+    finish(buf, 'dry', 'room', 0.18, 0.42)
+
+def piano(D=80.0):    # 데리다 · 선물: 느린 피아노(F장조), 여백
+    buf = np.zeros((2, int(D * SR))); bar = 4 * 60 / 66; prog = [[53, 57, 60, 65], [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64]]
+    for b in range(int(D / bar)):
+        ch = prog[b % 4]; t0 = b * bar
+        put(buf, lp(pno(hz(ch[0] - 12), bar + 1, 2.2), 1800) * 0.35, t0)
+        for j, m in enumerate(ch[1:]): put(buf, lp(pno(hz(m), bar, 1.6), 2600) * 0.16, t0 + j * 0.06, pan=(j - 1) * 0.3)
+        mel = [ch[3] + 12, ch[2] + 12, ch[3] + 12 + 2, ch[1] + 12]
+        for k, m in enumerate(mel):
+            if (b + k) % 3 == 2: continue
+            put(buf, lp(pno(hz(m), 1.6, 0.9), 3200) * 0.12, t0 + (k + 0.5) * bar / 4, pan=0.2)
+    finish(buf, 'piano', 'hall', 0.35, 0.42)
+
+def warm(D=80.0):     # 엔딩: 따뜻한 뜯는 기타 아르페지오 + 부드러운 패드(G장조)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 84; prog = [[43, 55, 59, 62, 67], [40, 52, 55, 59, 64], [36, 48, 55, 60, 64], [38, 50, 54, 57, 62]]
+    for i in range(int(D / beat)):
+        bar = i // 4; ch = prog[bar % 4]; pat = [0, 2, 3, 4, 3, 2]
+        for h in range(2): put(buf, ks(hz(ch[pat[(i * 2 + h) % 6]] + 12), 1.6, 0.997, 0.55) * 0.26, i * beat + h * beat / 2, pan=0.25 * (1 if h else -1))
+        if i % 4 == 0:
+            put(buf, ks(hz(ch[0] + 12), 2.4, 0.998) * 0.36, i * beat)
+            d = 4 * beat + 0.8; n = int(d * SR); put(buf, lp(saw(hz(ch[2] + 12), d, det=(-0.08, 0.08)), 900) * env(n, 1.0, 1.2) * 0.07, i * beat)
+    finish(buf, 'warm', 'hall', 0.3, 0.45)
+
+def climax(D=30.0):   # '정답이다': 1초 정적 뒤 터지는 장조 현악 + 금관 + 팀파니
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 80; bar = 4 * beat; prog = [(38, [62, 66, 69, 74]), (43, [62, 67, 71, 74]), (47, [62, 66, 71, 74]), (45, [61, 64, 69, 73])]
+    for b in range(int(D / bar)):
+        root, ch = prog[b % 4]; t0 = b * bar; d = bar + 0.8; n = int(d * SR); k = 1.0 if b < 4 else 0.8
+        put(buf, lp(saw(hz(root), d, vib=0.002), 700) * env(n, 0.05 if b == 0 else 0.3, 0.8) * 0.6 * k, t0)
+        for j, m in enumerate(ch): put(buf, lp(saw(hz(m), d, vib=0.004), 2600) * env(n, 0.05 if b == 0 else 0.4, 0.9) * 0.2 * k, t0, pan=(j - 1.5) * 0.35)
+        br = sum(saw(hz(m), d, det=(-0.05, 0.05)) for m in (root + 24, root + 31)) * 0.5; put(buf, lp(br, 1600) * env(n, 0.08, 0.8) * 0.28 * k, t0, pan=0.1)
+        tt = np.arange(int(1.4 * SR)) / SR; put(buf, (np.sin(2 * np.pi * hz(root) * tt) * np.exp(-tt / 0.5) + lp(rng.standard_normal(len(tt)), 300) * np.exp(-tt / 0.04) * 0.6) * 0.55, t0)
+    finish(buf, 'climax', 'hall', 0.3, 0.55)
+
 if __name__ == '__main__':
-    for name in (sys.argv[1:] or ['law', 'white', 'tense']): globals()[name]()
+    for name in (sys.argv[1:] or ['law', 'white', 'tense', 'dry', 'piano', 'warm', 'climax']): globals()[name]()
     from faster_whisper import WhisperModel; from scipy.signal import resample_poly
     m = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
-    for name in (sys.argv[1:] or ['law', 'white', 'tense']):
+    for name in (sys.argv[1:] or ['law', 'white', 'tense', 'dry', 'piano', 'warm', 'climax']):
         w, sr = sf.read(f'{B}/{name}.wav', dtype='float32'); w = resample_poly(w.mean(1), 160, 441).astype(np.float32)
         segs, _ = m.transcribe(w, language='ko', vad_filter=True); segs = list(segs); print(name, '노래 목소리 검사: 음성 구간', len(segs), [s.text for s in segs][:3])
