@@ -13,7 +13,7 @@ def cer(a, b):
         p, d[0] = d[0], d[0] + 1
         for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))
     return d[len(b)] / max(1, len(b))
-asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2); takes = json.load(open('takes.json')); bad = 0
+asr = WhisperModel(os.environ.get('HG_ASR', 'small'), device='cpu', compute_type='int8', cpu_threads=2); takes = json.load(open('takes.json')); bad = 0
 for l in TL['lines']:
     if not l.get('v'): continue
     seg = m[int((l['t0'] - 0.1) * sr):int((l['t1'] + 0.25) * sr)]; s16 = resample_poly(seg, 160, 441).astype(np.float32)

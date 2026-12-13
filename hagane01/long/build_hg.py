@@ -160,7 +160,7 @@ if FULL:
     fx(tPerfR, S.stamp(), 0.03, 1600); fx(T1('d3') + 0.05, S.ding(), 0.03, 1480)
     # d4~d6 실패
     tBadF = T1('d4') + 0.05; tLeg = At('d5', '다리', 0.25); tBody = At('d5', ['육체', '전부'], 0.6); tSoul = At('d6', '영혼', 0.15); tCost = At('d6', ['재료비', '재료'], 0.45); tNotS = At('d6', ['아니었', '아니'], 0.8)
-    fx(T0('d4'), shimmer(T1('d4') - T0('d4'), 1700), 0.03, 780)
+    fx(T0('d4'), shimmer(T1('d4') - T0('d4'), 1700), 0.03, 780); fx(At('d4', ['끔찍'], 0.55), buzz(150, 0.2), 0.018, 1480)
     fx(tBadF, boom(42, 1.4, 0.45), 0.14); fx(tBadF, glass(8, 0.9), 0.06); fx(tBadF, buzz(90, 0.5), 0.05); fx(tBadF + 0.1, GM.rumble(1.0), 0.07)
     fx(tLeg - 0.3, S.pop(520), 0.03, 700); fx(tLeg + 0.15, S.hurt(), 0.02, 700); fx(tBody - 0.3, S.pop(480), 0.03, 1220); fx(tBody + 0.2, S.hurt(), 0.02, 1220)
     fx(tSoul - 0.2, shimmer(1.2, 2200), 0.03, 780); fx(tCost - 0.1, S.whoosh(0.3, 500, 3000), 0.02, 1300); fx(tCost + 0.35, S.boing(400, 200, 0.2), 0.02, 900); fx(tNotS, S.stamp(), 0.03, 1040)

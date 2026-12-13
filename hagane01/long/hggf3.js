@@ -15,7 +15,7 @@ EM.hggift = (t, lt, a) => { const s0 = emS0('hggift'), L1 = emL1('g1'), L2 = emL
   g += `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(cs * 100) / 100}) translate(-1560 -450)">${hgDerridaCard(1560, 450, gfIn(t, Math.min(tDer, L1.t0 + 0.6) - 0.1), t)}</g>`;
   if (t < L4.t0) { // 등가교환 아이콘을 찌름 → 책 → 선물 → 날카로운 논리
     const ik = gfIn(t, L1.t0 + 0.3) * (1 - emE(t, L2.t0, L2.t0 + 0.3)), jab = emE(t, tPoke - 0.2, tPoke);
-    if (ik > 0.01) g += `<g transform="translate(1100 470) scale(${f1(ik * 100) / 100})">${hgScaleIcon(3, '#F7C948', hgWob(t, tPoke, 10, 3, 3))}${hgT(0, 150, '등가교환', 44, '#5A3A12')}</g><g transform="translate(${f1(lerp(1560, 1190, jab))} ${f1(lerp(220, 420, jab))}) rotate(${f1(Math.atan2(200, -370) * 180 / Math.PI)})"><path d="M0 0 L150 -10 L150 10 Z" fill="#C9CEDA" ${HGK(5)}/><rect x="150" y="-14" width="90" height="28" rx="8" fill="#2B6FE5" ${HGK(5)}/></g>` + gfStarBurst(t, tPoke, 1150, 430, { n: 8, d: 0.4 });
+    if (ik > 0.01) g += `<g transform="translate(1100 470) scale(${f1(ik * 100) / 100})">${hgScaleIcon(3, '#F7C948', hgWob(t, tPoke, 10, 3, 3))}${hgT(0, 150, '등가교환', 44, '#5A3A12')}</g>${t >= tPoke - 0.55 ? `<g transform="translate(${f1(t < tPoke - 0.2 ? lerp(2200, 1560, emE(t, tPoke - 0.55, tPoke - 0.2)) : lerp(1560, 1190, jab))} ${f1(t < tPoke - 0.2 ? lerp(-130, 220, emE(t, tPoke - 0.55, tPoke - 0.2)) : lerp(220, 420, jab))}) rotate(${f1(Math.atan2(200, -370) * 180 / Math.PI)})"><path d="M0 0 L150 -10 L150 10 Z" fill="#C9CEDA" ${HGK(5)}/><rect x="150" y="-14" width="90" height="28" rx="8" fill="#2B6FE5" ${HGK(5)}/></g>` : ''}` + gfStarBurst(t, tPoke, 1150, 430, { n: 8, d: 0.4 });
     const bk = gfIn(t, tBook - 0.1);
     if (bk > 0.01) g += `<g transform="translate(980 440) scale(${f1(bk * 100) / 100}) rotate(-4)"><rect x="-130" y="-170" width="260" height="340" rx="10" fill="#7A3A2A" ${HGK(7)}/><rect x="-108" y="-148" width="216" height="296" rx="6" fill="none" stroke="#F2C14E" stroke-width="4"/>${hgT(0, -40, '주어진', 46, '#FFE6A0', { serif: 1 })}${hgT(0, 20, '시간', 46, '#FFE6A0', { serif: 1 })}${hgT(0, 110, '1991', 30, '#F2C14E', { w: 700 })}</g>`;
     const gk = gfIn(t, tGiftW - 0.1);
@@ -94,13 +94,13 @@ EM.hgplus = (t, lt, a) => { const s0 = emS0('hgplus'), L6 = emL1('g6'), L7 = emL
 
 /* g10~g18: 진리의 문 — 현자의 돌을 거절, 자기 문을 통행료로, 저울 문지기의 물음과 정답 */
 function hgKeeper(x, y, s, t, o = {}) { // 저울 문지기(우리 인물): 금빛 저울 + 받침 꼭대기의 얼굴
-  const sur = o.surprise || 0, sm = o.smile || 0, talk = o.talk || 0, mouth = talk * (0.4 + 0.6 * Math.abs(Math.sin(t * 14)));
+  const sur = o.surprise || 0, sm = o.smile || 0, talk = o.talk || 0, mouth = Math.max(talk * (0.4 + 0.6 * Math.abs(Math.sin(t * 14))), 0.55 * sur);
   let g = hgScale(x, y, s, { tilt: o.tilt || 0, glow: o.glow || 0.3 });
   const fx = x, fy = y + (-330 - 96) * s, r = 84 * s;
   g += `<g transform="translate(${f1(fx)} ${f1(fy)}) scale(${s})"><circle r="84" fill="url(#hgGold)" ${HGK(7)}/><circle r="70" fill="#FFF0B8" opacity=".55"/>`;
   const ey = -14, er = 12 + 8 * sur;
   g += sm > 0.6 ? `<path d="M-46 ${ey + 4} Q-32 ${ey - 14} -18 ${ey + 4} M18 ${ey + 4} Q32 ${ey - 14} 46 ${ey + 4}" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/>` : `<ellipse cx="-32" cy="${ey}" rx="${f1(er * 0.8)}" ry="${f1(er)}" fill="#141414"/><ellipse cx="32" cy="${ey}" rx="${f1(er * 0.8)}" ry="${f1(er)}" fill="#141414"/><circle cx="-28" cy="${ey - 4}" r="4" fill="#fff"/><circle cx="36" cy="${ey - 4}" r="4" fill="#fff"/>`;
-  if (sur > 0.3) g += `<path d="M-54 -50 L-14 -44 M54 -50 L14 -44" stroke="#141414" stroke-width="7" stroke-linecap="round"/>`;
+  if (sur > 0.3) g += `<path d="M-54 -44 Q-34 -66 -12 -52 M54 -44 Q34 -66 12 -52" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round"/>`;   /* 놀람: 둥글게 치켜든 눈썹 */
   g += sm > 0.3 ? `<path d="M-40 26 Q0 ${f1(26 + 50 * sm)} 40 26 Z" fill="#7A1E1E" ${HGK(6)}/>` : `<ellipse cx="0" cy="34" rx="${f1(16 + 10 * mouth)}" ry="${f1(4 + 18 * mouth)}" fill="#7A1E1E" ${HGK(5)}/>`;
   return g + `</g>`; }
 function hgSand(t, t0, x, y, w, h) { if (t < t0) return ''; const u = t - t0; let g = ''; for (let i = 0; i < 90; i++) { const px = x - w / 2 + hash(i * 1.7) * w, py = y - h + hash(i * 2.9) * h, d = u - hash(i * 4.1) * 0.6; if (d < 0) continue; const yy = py + 260 * d * d + 40 * d, xx = px + (hash(i * 5.3) - 0.5) * 160 * d; if (yy > 880) continue; g += `<circle cx="${f1(xx)}" cy="${f1(yy)}" r="${f1(5 + 5 * hash(i))}" fill="#D8D2C2" opacity="${f1(clamp(1.4 - d, 0, 1))}"/>`; } return g; }
@@ -119,12 +119,12 @@ EM.hggate = (t, lt, a) => { const s0 = emS0('hggate'), L10 = emL1('g10'), L11 = 
     if (t < tStone) g += gfChipAt(t, tBody, BXp, 400, '되찾을 것: 동생의 몸', { size: 30, bg: '#fff' }); }
   // 현자의 돌 카드: 제로가 손바닥으로 밀어냄
   const ZX = 640, ZY = 880, push = emE(t, tNo - 0.2, tNo + 0.15);
-  if (t >= tStone - 0.2 && t < L12.t0 + 0.5) { const ck = gfIn(t, tStone - 0.2), away = emE(t, tNo, tNo + 0.6), x = lerp(900, 1100, away), y = lerp(430, 200, away);
-    g += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(-8 + 30 * away)}) scale(${f1(ck * (1 - 0.5 * away) * 100) / 100})" opacity="${f1(1 - away * 0.9)}"><rect x="-150" y="-120" width="300" height="240" rx="20" fill="#2A0608" stroke="#FF4A4A" stroke-width="5"/><g transform="translate(0 -26)">${hgRedStone(0.8, t)}</g>${hgT(0, 86, '완벽한 거래 수단', 30, '#FFD6DC')}</g>`;
-    if (t >= tNo) g += `<g transform="translate(${f1(x)} ${f1(y)})">${gfStamp(t, tNo + 0.05, '거부', { size: 54, rot: 10 })}</g>`; }
+  if (t >= tStone - 0.2 && t < L12.t0 + 0.5) { const ck = gfIn(t, tStone - 0.2), away = emE(t, tNo + 0.35, tNo + 1.0), x = lerp(900, 1500, away), y = lerp(430, -150, away);
+    g += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(-8 + 30 * away)}) scale(${f1(ck * (1 - 0.5 * away) * 100) / 100})" opacity="${f1(1 - away)}"><rect x="-150" y="-120" width="300" height="240" rx="20" fill="#2A0608" stroke="#FF4A4A" stroke-width="5"/><g transform="translate(0 -26)">${hgRedStone(0.8, t)}</g>${hgT(0, 86, '완벽한 거래 수단', 30, '#FFD6DC')}</g>`;
+    if (t >= tNo) g += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(30 * away)})" opacity="${f1(1 - away)}">${gfStamp(t, tNo + 0.05, '거부', { size: 54, rot: 10 })}</g>`; }
   // 저울 문지기
   const kk = gfIn(t, L13.t0 - 0.2), KX = 1000, rise = emE(t, L13.t0 - 0.2, L13.t0 + 0.5);
-  if (kk > 0.01 && t < tAns + 1.4) { const talk = (t >= L14.t0 && t <= L14.t1) || (t >= L18.t0 && t <= L18.t1) ? 1 : 0, sur = t >= tSur && t < L15.t0 ? 1 : 0, sm = t >= tSmile ? 1 : t >= L16.t1 ? 0.4 : 0;
+  if (kk > 0.01 && t < tAns + 1.4) { const talk = (t >= L14.t0 && t <= L14.t1) || (t >= L18.t0 && t <= L18.t1) ? 1 : 0, sur = t >= Math.min(tSur - 0.3, L13.t0 + 0.6) && t < L15.t0 ? 1 : 0, sm = t >= tSmile ? 1 : t >= L16.t1 ? 0.4 : 0;
     g += `<g opacity="${hgOp((1 - emE(t, tAns + 0.9, tAns + 1.4)))}">${hgKeeper(KX, lerp(1300, 880, rise), 0.78, t, { talk, surprise: sur, smile: sm, glow: 0.3 + 0.5 * sm, tilt: t >= tAns ? -10 * emE(t, tAns, tAns + 0.5) : 3 * Math.sin(t * 1.5) })}</g>`;
     if (t >= tSur && t < L15.t0) g += gfEmote(t, tSur, KX + 90, 880 - 0.78 * 520, 'bang', { hold: 0.9 }); }
   // 제로: 흑백 → 정답에서 색이 돌아옴
@@ -215,17 +215,19 @@ EM.hgplatform = (t, lt, a) => { const s0 = emS0('hgplatform'), L5 = emL1('e5'), 
   // 친구가 상자(10)를 건넴 → 제로 → (+1) → 11 → 동생
   const u1 = emE(t, tGet - 0.4, tGet + 0.1), u2 = emE(t, tBack - 0.1, tBack + 0.45), merged = t >= tEl;
   const fH = gfHand(FX, ZY, 0.86, [390, 300]), zL = gfHand(ZX, ZY, 0.92, [20, 300]), zR = gfHand(ZX, ZY, 0.92, [390, 300]), bH = gfHand(BX, ZY, 0.74, [20, 300]);
+  const bHand = [lerp(20, 120, emE(t, tBack + 0.8, tBack + 1.4)), lerp(300, 400, emE(t, tBack + 0.8, tBack + 1.4))];
   const zHands = t < tGet + 0.1 ? [lerp(118, 20, u1), lerp(330, 300, u1)] : null;
   g += shadow(FX, ZY + 2, 62, 0.3) + hgFriend({ t, seed: 9, x: FX, y: ZY, s: 0.86, turn: 0.4, look: [0.8, 0], ex: emEx('z빵긋'), pose: A2.pose({ hR: t >= L5.t0 - 0.5 && t < tGet + 0.2 ? [390, 300] : [282, 330], reach: { R: 1.5 } }) });
   const zpose = t < tGet + 0.1 ? A2.pose({ hL: zHands, reach: { L: 1.5 } }) : t < tBack + 0.5 ? A2.pose({ hL: t >= tMine - 0.3 && t < tEl ? [200, 300] : [160, 300], hR: [lerp(260, 390, u2), 300], reach: { R: 1.5 } }) : A2.pose({});
   g += shadow(ZX, ZY + 2, 66, 0.3) + hgZ({ t, seed: 3, x: ZX, y: ZY, s: 0.92, turn: t < tGet + 0.2 ? -0.4 : 0.4, look: t < tGet + 0.2 ? [-0.8, 0] : [0.8, 0], ex: emEx(t < tCalc ? 'z빵긋' : t < tMine ? 'z기본' : 'z빵긋'), pose: zpose });
-  g += shadow(BX, ZY + 2, 52, 0.3) + hgBro({ t, seed: 7, x: BX, y: ZY, s: 0.74, turn: -0.4, look: [-0.8, 0], ex: emEx(t < tBack + 0.4 ? 'z기본' : 'z반짝'), pose: A2.pose({ hL: t >= tBack - 0.3 && t < tBack + 0.8 ? [20, 300] : [118, 330], reach: { L: 1.5 } }) });
-  if (t >= L5.t0 - 0.5 && t < L6.t0 + 0.6) { let bx, by;
+  g += shadow(BX, ZY + 2, 52, 0.3) + hgBro({ t, seed: 7, x: BX, y: ZY, s: 0.74, turn: -0.4, look: [-0.8, 0], ex: emEx(t < tBack + 0.4 ? 'z기본' : 'z반짝'), pose: A2.pose({ hL: t >= tBack - 0.3 ? bHand : [118, 330], reach: { L: 1.5 } }) });
+  if (t >= L5.t0 - 0.5) { let bx, by;
     if (t < tGet + 0.1) { bx = lerp(fH[0], zL[0], u1); by = lerp(fH[1], zL[1], u1) - 50 * Math.sin(Math.PI * u1); }
     else if (t < tBack - 0.1) { const mid = gfHand(ZX, ZY, 0.92, [210, 300]); bx = mid[0]; by = mid[1]; }
-    else { const mid = gfHand(ZX, ZY, 0.92, [210, 300]); bx = lerp(mid[0], bH[0], u2); by = lerp(mid[1], bH[1], u2) - 60 * Math.sin(Math.PI * u2); }
-    const fadeB = t > tBack + 0.45 ? 1 - emE(t, L6.t0, L6.t0 + 0.5) : 1;
-    g += `<g opacity="${hgOp(fadeB)}">` + (merged ? `<circle cx="${f1(bx)}" cy="${f1(by - 40)}" r="120" fill="url(#hgGlowG)"/>` : '') + `<g transform="translate(${f1(bx)} ${f1(by + 50)})">${merged ? hgCrate(0, 0, 0.8).replace('#8FD9F2', '#FFD84A').replace('>10<', '>11<').replace('>재료<', '>선물<') : hgCrate(0, 0, 0.8).replace('>재료<', '>선물<')}</g></g>`;
+    else if (t < tBack + 0.45) { const mid = gfHand(ZX, ZY, 0.92, [210, 300]); bx = lerp(mid[0], bH[0], u2); by = lerp(mid[1], bH[1], u2) - 60 * Math.sin(Math.PI * u2); }
+    else { const hb = gfHand(BX, ZY, 0.74, bHand); bx = hb[0]; by = hb[1]; }
+    const fadeB = 1;      /* 동생이 받은 11 상자는 끝까지 손에 든다(사라지지 않게) */
+    g += `<g opacity="${hgOp(fadeB)}">` + (merged && t < tBack + 0.8 ? `<circle cx="${f1(bx)}" cy="${f1(by - 40)}" r="120" fill="url(#hgGlowG)"/>` : '') + `<g transform="translate(${f1(bx)} ${f1(by + 50)})">${merged ? hgCrate(0, 0, 0.8).replace('#8FD9F2', '#FFD84A').replace('>10<', '>11<').replace('>재료<', '>선물<') : hgCrate(0, 0, 0.8).replace('>재료<', '>선물<')}</g></g>`;
     if (t >= tMine - 0.4 && t < tEl) { const ue = emE(t, tMine - 0.4, tEl - 0.05), ch = [ZX, ZY - 0.92 * 300], mid = gfHand(ZX, ZY, 0.92, [210, 300]); g += hgEmber(lerp(ch[0], mid[0], ue), lerp(ch[1], mid[1] - 40, ue), 1); } }
   // 계산기를 두드리지 않음: 작은 계산기가 떴다가 사라짐
   if (t >= tCalc - 0.1 && t < tQuiet + 0.4) { const k = gfIn(t, tCalc - 0.1) * (1 - emE(t, tQuiet - 0.1, tQuiet + 0.3)); g += `<g opacity="${hgOp(k)}">${hgCalcHead(ZX + 160, 380, 0.6 * k, t)}</g>` + (t > tQuiet - 0.1 ? gfPuff(t, tQuiet, ZX + 160, 380, 0.8, '#fff') : ''); }
@@ -233,8 +235,8 @@ EM.hgplatform = (t, lt, a) => { const s0 = emS0('hgplatform'), L5 = emL1('e5'), 
   // e6: 형제가 노을을 바라봄 + 새 법칙 팝업
   let ui = '';
   if (t >= L6.t0 - 0.2) { const w1 = gfIn(t, tCold), w2 = gfIn(t, tOnly);
-    ui += hgWin(1440, 330, 460, 110, w1, '', hgT(0, 14, '등가교환 모드: OFF', 40, '#FFE6A0'), { bg: '#3A1E08', st: '#FFB347' });
-    ui += hgWin(1440, 470, 460, 110, w2, '', hgT(0, 14, '새로운 법칙: 10 + 1 = 11', 38, '#fff'), { bg: '#3A1E08', st: '#FFB347' });
+    ui += hgWin(1600, 330, 460, 110, w1, '', hgT(0, 14, '등가교환 모드: OFF', 40, '#FFE6A0'), { bg: '#3A1E08', st: '#FFB347' });
+    ui += hgWin(1600, 470, 460, 110, w2, '', hgT(0, 14, '새로운 법칙: 10 + 1 = 11', 38, '#fff'), { bg: '#3A1E08', st: '#FFB347' });
     if (t >= tHeart - 0.1) ui += gfChipAt(t, tHeart, 960, 210, '손해 볼 줄 아는 마음', { size: 44, icon: 'heart', bg: '#fff' }); }
   const nl = emE(t, L6.t0 + 0.2, L6.t0 + 0.8), k6 = emE(t, L6.t0 - 0.3, L6.t1 + 0.5);
   return { g, over: ui + (nl < 1 ? hgHud(t, 1 - nl, { crack: 1, broke: 1 }) : '') + (nl > 0 ? hgHud(t, nl, { newLaw: nl }) : ''), cam: [lerp(780, 980, k6), lerp(560, 520, k6), lerp(1.12, 1.02, k6)] }; };

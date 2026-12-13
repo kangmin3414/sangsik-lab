@@ -80,11 +80,13 @@ EM.hgfail = (t, lt, a) => { const s0 = emS0('hgfail'), L4 = emL1('d4'), L5 = emL
   const charge = emE(t, L4.t0, tBad);
   g += hgCircle(CX, CY, 310, 70, 1, red > 0.5 ? 0.9 : 0.3 + 0.7 * charge, t, red > 0.5 ? { col: '#FF4A4A', glowId: 'hgGlowR', spark: '#FFB0B0' } : { col: '#E8ECFF' });
   // 재료 일치율 창 → 오류 창
-  if (t < tBad) g += hgWin(1480, 470, 560, 300, 1, '인체 연성 레시피', hgT(0, 40, '재료 일치율 100%', 52, '#F7C948') + hgT(0, 100, '연성 시작…', 32, '#C9D3F2', { w: 800 }));
+  const tWarn = hgA('d4', ['끔찍'], 0.55);
+  if (t < tBad) g += t < tWarn ? hgWin(1480, 470, 560, 300, 1, '인체 연성 레시피', hgT(0, 40, '재료 일치율 100%', 52, '#F7C948') + hgT(0, 100, '연성 시작…', 32, '#C9D3F2', { w: 800 }))
+    : hgWin(1480, 470, 560, 300, 1, '인체 연성 레시피', hgT(0, 40, '⚠ 반응 불안정', 52, '#FF6A6A', { op: Math.sin(t * 28) > 0 ? 1 : 0.55 }) + hgT(0, 100, '계산 밖의 무언가…', 32, '#FFB0B0', { w: 800 }), { bg: '#2A0608', st: '#FF4A4A' });
   else { const ek = gfIn(t, tBad, 3.2, 0.4) * (1 - emE(t, tLeg - 0.5, tLeg - 0.2)), sh = gfShake(t, tBad, 14, 0.5);
     g += `<g transform="translate(${f1(sh[0])} ${f1(sh[1])})">` + hgWin(1480, 470, 600, 320, ek, 'FATAL ERROR', `<g transform="translate(0 -10)"><circle cx="0" cy="-20" r="44" fill="#FF4A4A"/>${hgT(0, -2, '!', 64, '#fff')}</g>` + hgT(0, 100, '영혼은 계산 불가', 50, '#FF8A8A'), { bg: '#2A0608', st: '#FF4A4A', tc: '#fff' }) + `</g>`; }
   // 형제: 실패의 순간 뒤로 튕김
-  const kb = emE(t, tBad, tBad + 0.3), ZY = 890, ZX = 360 - 60 * kb, BX = 190 - 50 * kb, dim = 0.55 * dzBump(t, tLeg - 0.35, tLeg - 0.1, L5.t1 + 0.2, L5.t1 + 0.6);
+  const kb = emE(t, tBad, tBad + 0.3), ZY = 890, ZX = 420 - 60 * kb, BX = 255 - 50 * kb, dim = 0.55 * dzBump(t, tLeg - 0.35, tLeg - 0.1, L5.t1 + 0.2, L5.t1 + 0.6);
   g += shadow(BX, ZY + 2, 52, 0.3) + hgBro({ t, seed: 7, x: BX, y: ZY, s: 0.7, turn: 0.4, rot: -8 * kb, look: [0.8, 0.1], ex: emEx(t < tBad ? 'z결심' : 'z충격'), pose: t > tBad ? '허우적' : A2.pose({}) });
   g += shadow(ZX, ZY + 2, 66, 0.3) + hgZ({ t, seed: 3, x: ZX, y: ZY, s: 0.9, turn: 0.4, rot: -6 * kb, look: [0.8, 0.1], ex: emEx(t < tBad ? 'z결심' : 'z충격'), pose: t > tBad ? '허우적' : A2.pose({ hL: [120, 320], hR: [292, 300] }) });
   // 빛이 붉게 바뀐 순간의 노이즈 띠
@@ -100,7 +102,7 @@ EM.hgfail = (t, lt, a) => { const s0 = emS0('hgfail'), L4 = emL1('d4'), L5 = emL
     if (t >= tCost - 0.15) g += `<g transform="translate(${f1(tx)} ${f1(ty)}) rotate(${f1(-12 + bounce)})"><path d="M-110 -44 H90 L130 0 L90 44 H-110 Z" fill="#FFF1C4" ${HGK(6)}/><circle cx="96" cy="0" r="10" fill="none" stroke="#141414" stroke-width="5"/>${hgT(-14, 14, '재료비 ₩???', 36, '#5A3A12')}</g>`;
     if (t >= tNot - 0.12) g += `<g transform="translate(${CX + 260} ${f1(y - 150)})">${gfStamp(t, tNot, '계산 불가', { size: 50, rot: -8 })}</g>`; }
   const sh = gfShake(t, tBad, 22, 0.5), zin = emE(t, L6.t0, L6.t0 + 0.8);
-  return { g, over: cards + gl + (red > 0.01 ? `<rect width="1920" height="1080" fill="#FF2A2A" opacity="${f1(0.18 * dzBump(t, tBad - 0.05, tBad, tBad + 0.15, tBad + 0.6))}"/>` : '') + hgHud(t, 1, { tb: tBad }), cam: [lerp(960, CX, zin) + sh[0], lerp(540, 620, zin) + sh[1], lerp(1, 1.15, zin)] }; };
+  return { g, over: cards + gl + (red > 0.01 ? `<rect width="1920" height="1080" fill="#FF2A2A" opacity="${f1(0.18 * dzBump(t, tBad - 0.05, tBad, tBad + 0.15, tBad + 0.6))}"/>` : '') + hgHud(t, 1, { tb: tBad }), cam: [lerp(960, CX - 110, zin) + sh[0], lerp(540, 610, zin) + sh[1], lerp(1, 1.08, zin)] }; };
 
 /* d7~d8: 작가의 첫 번째 펀치(용수철 장갑 상자) → 물건이면 완벽, 관계면 괴물 */
 function hgMonsterFace(x, y, k, t) { if (k <= 0.01) return ''; const blink = (Math.sin(t * 2.3) > 0.97) ? 0.2 : 1;
