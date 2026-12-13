@@ -82,10 +82,11 @@ tCamus = At('h13', ['카뮈', '까뮈', '카뮤'], 0.25); tSword = At('h13', '�
 sTit = S0('bktitle')
 
 # ---------- 배경음 ----------
-M.bed(B + 'rain.wav', 0.0, sTit + 1.5, g=0.34, fin=1.5, fout=1.2, off=0.0)
+M.bed(B + 'rain.wav', 0.0, sTit + 1.5, g=0.34, fin=1.5, fout=1.2, off=0.0)      # 비(훅). 전체판은 아래에서 장마다 다시 깐다
 M.bed(B + 'noir.wav', 0.3, sTit + 0.1, g=0.5, fin=2.0, fout=0.1, off=0.0)
 M.bed_gain(T0('h11') - 0.2, T0('h13'), 0.6, 1.0)      # 비가 잦아드는 질문
-M.bed(B + 'noir.wav', sTit + 0.05, DUR, g=0.36, fin=0.05, fout=1.6, off=60.0)
+FULL = 'c1' in L
+M.bed(B + 'noir.wav', sTit + 0.05, S0('bkch1') + 0.1 if FULL else DUR, g=0.36, fin=0.05, fout=0.6 if FULL else 1.6, off=60.0)
 
 # ---------- h1~h2: 비 오는 밤 · 투표 · 인생 카드 ----------
 fx(sOpen + 0.1, rumbleL(2.2), 0.05, 1400)
@@ -133,6 +134,122 @@ fx(T1('h13') + 0.05, tone(165, 2.6, 1.6) + tone(247, 2.6, 1.4) * 0.6 + tone(330,
 
 # ---------- h14: 제목 카드 ----------
 fx(sTit + 0.1, drum(46, 1.6), 0.12); fx(sTit + 0.12, clang(520, 1.6), 0.04); fx(sTit + 0.3, GM._bp(np.random.default_rng(8).standard_normal(int(0.8 * SR)), 1200, 5000) * np.linspace(1, 0, int(0.8 * SR)) * 0.3, 0.02)
+
+
+# ================= 2~5막(전체판) =================
+if FULL:
+    def card(t0): fx(t0 + 0.1, drum(50, 1.4), 0.1); fx(t0 + 0.15, clang(420, 1.4), 0.035)
+    def ticks(t0, t1, step=0.5, g=0.006, x=960):
+        tt = t0
+        while tt < t1: fx(tt, S.tick(1400), g, x); tt += step
+    def splash(t, x=960): fx(t, GM._bp(np.random.default_rng(int(t * 7)).standard_normal(int(0.5 * SR)), 800, 6000) * np.exp(-np.arange(int(0.5 * SR)) / SR / 0.12), 0.05, x)
+    def crackle(t0, t1, x=1000):
+        rr = np.random.default_rng(3); tt = t0
+        while tt < t1: fx(tt, GM._bp(rr.standard_normal(int(0.02 * SR)), 1500, 6000) * np.hanning(int(0.02 * SR)), 0.012 + 0.01 * rr.random(), x); tt += 0.05 + 0.25 * rr.random()
+    sC1, sCause, sEcl, sCrowd, sC2, sSkull, sSisy, sAbs, sRev, sC3, sBeast, sCamp, sAmor, sFish, sDawn, sMorn, sAsk2 = [S0(x) for x in ('bkch1', 'bkcause', 'bkeclipse', 'bkcrowd', 'bkch2', 'bkskull', 'bksisy', 'bkabsurd', 'bkrevolt', 'bkch3', 'bkbeast', 'bkcamp', 'bkamor', 'bkfish', 'bkdawn', 'bkmorning', 'bkask2')]
+    # ---------- 배경음 ----------
+    M.bed(B + 'rain.wav', sC1, sCrowd, g=0.2, fin=1.0, fout=1.0, off=20.0)
+    M.bed(B + 'noir.wav', sCause - 0.1, sCrowd + 0.3, g=0.42, fin=1.2, fout=0.8, off=30.0)
+    M.bed(B + 'tense.wav', sCrowd, sC2 + 0.1, g=0.38, fin=1.0, fout=0.4, off=0.0)
+    M.bed(B + 'rain.wav', sSkull, sC3, g=0.18, fin=1.0, fout=1.0, off=40.0)
+    M.bed(B + 'tense.wav', sSkull - 0.1, T0('a14x') + 0.05, g=0.38, fin=1.0, fout=0.05, off=30.0)
+    M.bed(B + 'noir.wav', T1('a14x') - 0.1, sC3 + 0.1, g=0.5, fin=0.6, fout=0.4, off=0.0)
+    M.bed(B + 'noir.wav', sBeast - 0.1, sCamp, g=0.46, fin=1.0, fout=0.1, off=70.0)
+    M.bed(B + 'warm.wav', sCamp + 0.05, sDawn + 0.2, g=0.4, fin=1.6, fout=1.0, off=0.0)
+    M.bed(B + 'white.wav', sFish, sDawn, g=0.22, fin=1.5, fout=1.0, off=0.0)
+    M.bed(B + 'piano.wav', sDawn - 0.1, sMorn + 0.3, g=0.34, fin=1.0, fout=0.8, off=0.0)
+    M.bed(B + 'warm.wav', sMorn, DUR, g=0.4, fin=1.6, fout=3.0, off=60.0)
+    # ---------- 장 카드 ----------
+    card(sC1); card(sC2); card(sC3)
+    # ---------- d1~d3: 인과율 ----------
+    ticks(sCause + 0.2, T1('d3'), 0.5, 0.008, 960)
+    tRule = At('d1', '절대', 0.7); tLaw = At('d2', ['인과율', '인과'], 0.4); tKing = At('d3', '왕이', 0.35); tSac = At('d3', ['제물이', '제물'], 0.48); tHand = At('d3', ['신의', '손에'], 0.66); tScen = At('d3', '시나리오', 0.8)
+    fx(tRule - 0.2, tone(523, 0.6, 0.3) * 0.6, 0.015, 1440); fx(T1('d2') + 0.05, boom(46, 1.2, 0.45), 0.08)
+    for i in range(5): fx(T0('d1') + 0.5 + i * 0.12, S.land(), 0.012, 640 + i * 210)
+    P(tKing, 820, 0.02, 860); P(tSac, 620, 0.02, 1280); fx(tHand - 0.5, S.whoosh(0.6, 200, 1200), 0.03, 1080); fx(tHand + 1.35, S.land(), 0.03, 1180)
+    fx(tScen - 0.1, S.rustle(0.7), 0.025, 1500)
+    # ---------- d4~d7: 일식 · 갈라지는 길 · 관리자 권한 ----------
+    tEcl = At('d4', '일식', 0.3); tSplit = At('d4', ['갈립니다', '갈립'], 0.88); tKneel = At('d5', ['무릎을', '무릎'], 0.85); tSys = At('d5', '시스템', 0.6)
+    tSac6 = At('d6', ['제물로', '제물'], 0.3); tGive = At('d6', ['포기한', '포기'], 0.55); tRuler = At('d6', '지배자', 0.7); tRoute = At('d7', ['루트를', '루트'], 0.85); tComp = At('d7', ['타협해서', '타협'], 0.45)
+    fx(tEcl - 0.3, rumbleL(2.0), 0.06); fx(T1('d4') + 0.05, GM._bp(np.random.default_rng(12).standard_normal(int(1.0 * SR)), 80, 500) * np.hanning(int(1.0 * SR)), 0.05, 960)
+    fx(tSys - 0.3, GM.clack(150), 0.02, 1700); fx(tKneel + 0.05, S.land(), 0.03, 1360)
+    for i in range(5): fx(tSac6 + i * 0.1, S.whoosh(0.5, 300, 2500), 0.012, 1200 + i * 100)
+    fx(tGive, GM._bp(np.random.default_rng(13).standard_normal(int(1.2 * SR)), 60, 300) * np.linspace(0, 1, int(1.2 * SR)), 0.04, 1360); fx(T1('d6') + 0.05, tone(392, 1.2, 0.6) + tone(587, 1.2, 0.5) * 0.5, 0.03, 560)
+    fx(tRuler, shimmer(1.2, 2200), 0.02, 1360); P(tComp, 600, 0.02, 1360)
+    for i in range(6): fx(tRoute - 0.6 + i * 0.16, S.blip(700 + 120 * i), 0.008, 1400 + i * 60)
+    fx(T1('d7') + 0.05, S.ding(), 0.03, 1760)
+    # ---------- r1~r4: 현실의 벽 ----------
+    for i in range(10): fx(sCrowd + 0.3 + i * 0.6, S.step(), 0.015, 300 + (i % 7) * 200)
+    tWall = At('r1', ['벽을', '벽'], 0.55); fx(T1('r1') + 0.03, boom(52, 0.9, 0.35), 0.06, 960)
+    for k in (['태어난', '환경'], ['자본의', '격차'], ['구조적', '불공정']): fx(At('r2', k, 0.5) + 0.1, S.land(), 0.03, 960)
+    tTwo = At('r3', '두', 0.7); P(tTwo - 0.2, 640, 0.025, 960)
+    tSit = At('r4', ['주저앉아', '주저'], 0.3); tPart = At('r4', ['부품으로', '부품'], 0.85); fx(tSit + 0.15, S.land(), 0.025, 620); ticks(tPart - 0.6, tPart + 0.6, 0.12, 0.01, 1300)
+    # ---------- a1~a4: 찢기 · 해골 기사의 호칭 ----------
+    tRip = At('a1', ['찢어버립니다', '찢어'], 0.85); tKnight = At('a2', '해골', 0.35); tPoor = At('a4', ['초라하고', '초라'], 0.4)
+    fx(tRip - 0.25, S.whoosh(0.4, 300, 2500), 0.05, 800); fx(tRip - 0.02, GM._bp(np.random.default_rng(14).standard_normal(int(0.45 * SR)), 1500, 7000) * np.linspace(1, 0, int(0.45 * SR)), 0.03, 1180)
+    P(tKnight, 560, 0.02, 1560); fx(T0('a3') - 0.15, tone(110, 2.4, 1.4) + tone(165, 2.4, 1.2) * 0.5, 0.05, 1280); fx(tPoor, S.blip(500), 0.01, 640)
+    # ---------- a5~a8: 카뮈 · 시지프스 ----------
+    tCamus = At('a5', ['카뮈는', '카뮈', '카뮤'], 0.25); tBook = At('a5', ['시지프스', '신화'], 0.4); tStr = At('a5', ['발버둥을', '발버둥'], 0.6); tPeak = At('a5', ['정점으로', '정점'], 0.82)
+    fx(tCamus - 0.2, S.flip(), 0.03, 470); fx(tBook - 0.2, S.land(), 0.025, 900); fx(tStr, S.sparkle(5, 0.6), 0.015, 1460); fx(T1('a5') + 0.05, S.ding(), 0.03, 1460)
+    tPush = At('a6', '밀어', 0.8); tPun = At('a6', ['형벌을', '형벌'], 0.4); tTop = At('a7', ['정상까지', '정상'], 0.2); tFall = At('a8', ['굴러떨어집니다', '굴러'], 0.3)
+    fx(tPush - 0.6, GM._bp(np.random.default_rng(15).standard_normal(int((tTop + 0.3 - tPush + 0.6) * SR)), 120, 600) * 0.6, 0.02, 1000); fx(tPun + 0.05, S.stamp(), 0.02, 560)
+    fx(T1('a7') + 0.05, tone(659, 0.8, 0.4), 0.02, 1600)
+    fx(tFall - 0.15, rumbleL(1.3), 0.05, 900)
+    for i in range(4): fx(tFall + 0.1 + i * 0.27, boom(70, 0.3, 0.1), 0.03, 1400 - i * 260)
+    # ---------- a9~a11: 부조리 ----------
+    tSil = At('a10', ['침묵하고', '침묵'], 0.6); tPun10 = At('a10', ['형벌만', '형벌'], 0.8); tHell = At('a11', '지옥', 0.8)
+    fx(T1('a9') + 0.05, boom(44, 1.2, 0.5), 0.06); P(At('a10', ['의미와', '의미'], 0.15), 760, 0.02, 1000); P(At('a10', ['구원을', '구원'], 0.25), 820, 0.02, 1240)
+    fx(tPun10, crack(21, 0.3), 0.03, 1100); fx(T1('a10') + 0.03, boom(40, 1.4, 0.5), 0.09, 1100); debuff(tHell - 0.1)
+    # ---------- a12~a15: 반항 · 1초 정적 · 일어선다 ----------
+    tFlee = At('a12', ['도피도', '도피'], 0.6); tHope = At('a12', ['희망도', '희망'], 0.72); tRev = At('a12', ['반항이라고', '반항'], 0.85)
+    fx(tFlee + 0.05, S.stamp(), 0.02, 480); fx(tHope + 0.05, S.stamp(), 0.02, 960); fx(tRev, tone(523, 1.4, 0.8) + tone(784, 1.4, 0.6) * 0.5, 0.025, 1440)
+    tShoulder = At('a13', ['어깨를', '어깨'], 0.85)
+    for i in range(6): fx(T0('a13') + 0.4 + i * 0.4, S.step(), 0.02, 1300 - i * 150)
+    fx(tShoulder - 0.15, S.land(), 0.03, 400)
+    M.bed_gain(T0('a14x'), T1('a14x') - 0.1, 0.0, 0.15)      # 1초 정적
+    fx(T0('a14x') + 0.45, scrape(1.0, 400), 0.07, 760); fx(T1('a14x') - 0.05, boom(40, 1.4, 0.5), 0.1, 760); fx(T1('a14x'), clang(240, 1.8), 0.05, 760)
+    tNot = At('a14', ['아닙니다', '아닙'], 0.9); P(T0('a14') - 0.2, 600, 0.03, 1360); fx(tNot + 0.05, S.stamp(), 0.02, 1360)
+    tSlave = At('a15', ['노예가', '노예'], 0.72); tHuman = At('a15', ['인간임을', '인간'], 0.82)
+    fx(tSlave + 0.2, S.strike(0.25), 0.02, 1180); fx(tHuman, shimmer(1.2, 2000), 0.02, 1460); fx(T1('a15') + 0.05, tone(147, 2.8, 1.6) + tone(220, 2.8, 1.4) * 0.6 + tone(294, 2.8, 1.2) * 0.4, 0.07)
+    # ---------- f1~f4: 변곡점 · 검은 검사 · 어둠의 짐승 ----------
+    tTurn = At('f1', '변곡점', 0.85); tRage = At('f2', ['분노와', '분노'], 0.6); tHate = At('f2', ['증오만으로', '증오'], 0.75); tBeast = At('f4', ['짐승이', '어둠의'], 0.25); tEat = At('f4', ['먹혀버립니다', '먹혀'], 0.9)
+    for i in range(10): fx(T0('f1') + 0.4 + i * 0.25, S.blip(400 + 60 * i), 0.006, 1320)
+    fx(tTurn, S.ding(), 0.015, 1320)
+    fx(tRage, buzz(90, 0.5), 0.012, 1320); fx(tHate, buzz(80, 0.5), 0.012, 1320)
+    fx(tBeast - 0.6, GM._bp(np.random.default_rng(16).standard_normal(int(2.0 * SR)), 50, 220) * np.linspace(0, 1, int(2.0 * SR)), 0.07, 800); fx(T1('f4') + 0.03, boom(36, 1.6, 0.6), 0.12, 800); fx(T1('f4') + 0.05, GM.slap(), 0.04, 800)
+    # ---------- f5~f8: 모닥불 ----------
+    crackle(sCamp, sAmor + 0.2, 1000)
+    tRevg = At('f5', ['복수심이', '복수심'], 0.6); tGrip = At('f6', '쥐기', 0.78); tFriends = At('f6', ['동료들을', '동료'], 0.55); tMark = At('f7', ['낙인을', '낙인'], 0.65); tWalk = At('f8', ['걸어가죠', '걸어'], 0.85)
+    fx(tRevg + 0.35, S.stamp(), 0.02, 640)
+    for i in range(3): P(tFriends - 0.3 + i * 0.12, 700 + i * 80, 0.015, 1460 + i * 100)
+    fx(tGrip - 0.1, scrape(0.5, 600), 0.03, 820); fx(tMark - 0.2, GM._bp(np.random.default_rng(17).standard_normal(int(0.7 * SR)), 1200, 5000) * np.linspace(0, 1, int(0.7 * SR)) ** 2 * 0.4, 0.02, 640)
+    for i in range(6): fx(tWalk - 0.4 + i * 0.4, S.step(), 0.02, 700 + i * 160)
+    # ---------- f9~f10: 운명애 · 벽을 뚫는다 ----------
+    tAmor = At('f9', ['운명애', '아모르'], 0.7); tPain = At('f10', ['고통마저', '고통'], 0.55); tBreak = At('f10', '뚫고', 0.85)
+    fx(At('f9', ['니체는', '니체'], 0.25) - 0.2, S.flip(), 0.03, 560); fx(tAmor - 0.3, tone(523, 2.0, 1.2) + tone(659, 2.0, 1.0) * 0.6 + tone(784, 2.0, 0.9) * 0.4, 0.035, 1320)
+    for i in range(12): fx(tPain - 0.3 + i * 0.03, S.land(), 0.006, 1060)
+    fx(tBreak, glass(23, 0.8), 0.03, 1060); fx(T1('f10') + 0.03, boom(48, 1.0, 0.4), 0.07, 1060)
+    # ---------- f11~f14: 강 · 물고기 · 파문 · 균열 ----------
+    _n = int((sDawn - sFish) * SR); fx(sFish, GM._bp(np.random.default_rng(18).standard_normal(_n), 80, 450) * (0.8 + 0.2 * np.sin(np.arange(_n) / SR * 1.3)) * 0.5, 0.02, 960)      # 강물(말소리 띠 아래로만)
+    tLeap = At('f12', ['뛰어오르는', '뛰어'], 0.55); tRip2 = At('f12', ['파문을', '파문'], 0.85); tCrack = At('f14', ['균열을', '균열'], 0.6)
+    for t0 in (tLeap - 0.2, T0('f13') + 1.0, T0('f13') + 2.6): splash(t0, 700); splash(t0 + 1.3, 1220); fx(t0 + 0.65, shimmer(0.8, 2600), 0.012, 960)
+    fx(tLeap, buzz(160, 0.18), 0.012, 1420); fx(tRip2, S.ding(), 0.012, 1420); fx(tCrack, crack(25, 0.5), 0.04, 1420); fx(T1('f14') + 0.05, tone(196, 2.4, 1.4) + tone(294, 2.4, 1.2) * 0.5, 0.05)
+    # ---------- e1~e5: 새벽의 방 ----------
+    ticks(sDawn + 0.2, T1('e5'), 1.0, 0.012, 1000)
+    tBad = At('e2', '불운', 0.3); tRock = At('e2', '바위', 0.75)
+    for tt in (tBad - 0.4, tRock - 0.5, tRock - 0.1): fx(tt, rumbleL(1.0), 0.03, 1500)
+    fx(T0('e3') - 0.1, buzz(220, 0.3), 0.012, 1260); fx(At('e3', '아무도', 0.85) + 0.05, S.stamp(), 0.02, 1260)
+    fx(At('e4', ['30년', '삼십', '30'], 0.2) - 0.3, S.land(), 0.025, 1260); fx(At('e4', ['거짓된', '거짓'], 0.8) + 0.35, S.stamp(), 0.02, 1260)
+    for k, x in ((['세상은', '세상'], 1000), (['밤은', '밤'], 1290), (['상처는', '상처'], 1580)): P(At('e5', k, 0.5) - 0.1, 700, 0.015, x)
+    # ---------- e6~e7: 거울 · 가방 · 문 · 손 ----------
+    tMk = At('e6', ['낙인에서', '낙인'], 0.25); tBag = At('e6', ['쇳덩이를', '쇳덩', '쇄덩'], 0.62); tOut = At('e6', '걸어', 0.88)
+    fx(tMk - 0.1, shimmer(0.8, 1600), 0.015, 360); fx(tBag, S.rustle(0.4), 0.025, 900); fx(tOut - 0.1, GM.creak(0.6, 220), 0.03, 1720)
+    for i in range(3): fx(tOut + 0.3 + i * 0.35, tone(2600 + 300 * i, 0.12, 0.05) * 0.5, 0.006, 1600)
+    tHold = At('e7', ['버티는', '버티'], 0.35); tWin = At('e7', ['승리라는', '승리'], 0.6)
+    for i in range(4): fx(T0('e7') - 0.6 + i * 0.35, S.step(), 0.02, 400 + i * 130)
+    fx(tHold - 0.2, S.flip(), 0.025, 330); fx(tWin + 0.4, S.item(), 0.03, 1170)
+    # ---------- e8~e10: 질문 · 끝 카드 ----------
+    P(T0('e8') - 0.1, 600, 0.02); P(T0('e9') + 0.1, 660, 0.02); fx(T0('e10') + 0.1, tone(196, 3.6, 2.0) + tone(294, 3.6, 1.8) * 0.5 + tone(392, 3.6, 1.6) * 0.3, 0.06)
 
 pk = M.render(O + 'mix.wav', sfx_gain=0.6, duck=0.55, margin=12.0, max_cut=8.0, stems=O + 'stems.npz')
 print('mix', round(DUR, 1), 'peak', round(pk, 3)); print('말 여유(시작 초, 여유 dB, 더 낮춘 dB):', [m for m in M.margin_log if m[2] > 0.05])

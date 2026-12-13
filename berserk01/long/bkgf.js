@@ -15,7 +15,10 @@ const bkDefs = () => `<linearGradient id="bkInk" x1="0" y1="0" x2="0" y2="1"><st
 <pattern id="bkHatch3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0 V9" stroke="#000" stroke-opacity=".35" stroke-width="2"/></pattern>
 <clipPath id="bkInsetClip"><circle r="230"/></clipPath>
 <clipPath id="bkGround"><rect x="-600" y="-600" width="3200" height="1484"/></clipPath>
-<clipPath id="bkCardClip"><rect x="-160" y="-180" width="320" height="250" rx="12"/></clipPath>`;
+<clipPath id="bkCardClip"><rect x="-160" y="-180" width="320" height="250" rx="12"/></clipPath>
+<radialGradient id="bkFireG"><stop offset="0" stop-color="#FF9A3A" stop-opacity=".55"/><stop offset="1" stop-color="#FF9A3A" stop-opacity="0"/></radialGradient>
+<linearGradient id="bkDawnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3050"/><stop offset=".55" stop-color="#8A6A7A"/><stop offset="1" stop-color="#F2A96A"/></linearGradient>
+<clipPath id="bkMirror"><rect x="260" y="350" width="200" height="360" rx="12"/></clipPath>`;
 const bkT = (x, y, s, fs, fill, o = {}) => hgT(x, y, s, fs, fill, o);
 const bkA = (id, keys, fb) => hgA(id, keys, fb);
 const BKK = (w = 6, c = '#141414') => HGK(w, c);
