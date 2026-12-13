@@ -111,12 +111,11 @@ fx(tGone, S.whoosh(0.9, 900, 5000), 0.022, 700); fx(tGone + 0.2, tone(880, 1.4, 
 fx(tStone, thud(64, 0.5), 0.09, 700)                          # 묘비: 툭. 초침도 음악도 여기서 끝
 
 # ---------- h9~h12: 연표 ----------
-fx(sCount + 0.25, S.whoosh(0.3, 400, 2500), 0.03, 960); P(tDev, 700, 0.025, 960)
+fx(sCount + 0.4, S.morning(), 0.03, 1500); P(tDev, 700, 0.025, 960)      # 새벽: 해가 뜬다
 for x in (tChange, tChange + 1.0, tDemon + 0.75, tAlways + 0.1, tPost + 0.5): fx(x, S.whoosh(0.28, 700, 4000), 0.012 if x >= tAlways else 0.016, 960)      # '사후' 위에는 소리를 얹지 않는다(믹스 받아쓰기가 '4호'로 들음)
-fx(tCap - 0.2, S.blip(1100), 0.014, 640)
-fx(tDemon, S.letters(8, 0.05, 600), 0.01, 640)
-fx(tNot, S.strike(0.22), 0.02, 700); fx(tNot + 0.1, S.stamp(), 0.03, 950); fx(tNot + 0.12, buzz(120, 0.14), 0.012, 950)
-fx(tHero, S.letters(9, 0.07, 500), 0.01, 640)
+fx(tCap - 0.2, S.blip(1100), 0.014, 320); fx(tCap - 0.1, S.pop(760), 0.022, 920)
+fx(tNot, S.strike(0.22), 0.02, 320); fx(tNot + 0.1, S.stamp(), 0.03, 700); fx(tNot + 0.12, buzz(120, 0.14), 0.012, 700)
+fx(tHero, S.letters(9, 0.07, 500), 0.01, 320)
 fx(T1('h11') + 0.08, bell(147, 3.0, 1.3), 0.09, 960); fx(T1('h11') + 0.08, bell(220, 2.6, 1.0), 0.04, 960)      # 연표만 남는다: 낮은 종
 fx(tCal - 0.3, S.whoosh(0.4, 300, 1800), 0.02, 960)
 fx(tTen2, S.sparkle(3, 0.25), 0.014, 1500)

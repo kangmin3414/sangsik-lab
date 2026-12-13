@@ -5,7 +5,11 @@
    헬퍼는 강철 편(hgT · hgA · hgSubtitle)과 앞 편들(em* · dz*)을 같이 쓴다. 고정 UI: 왼쪽 위 = 작품 꼬리표 → 연표. 칩 · 카드는 위쪽 200px의 왼쪽 600px와 아래 18%를 피한다. */
 const FN_GOLD = '#F2D58A', FN_INK = '#141414';
 const fnDefs = () => `<linearGradient id="fnDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC8F5"/><stop offset=".7" stop-color="#D6F2FF"/><stop offset="1" stop-color="#F2FBFF"/></linearGradient>
-<linearGradient id="fnNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060B24"/><stop offset=".6" stop-color="#14204A"/><stop offset="1" stop-color="#27356B"/></linearGradient>
+<linearGradient id="fnNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101C58"/><stop offset=".6" stop-color="#2A4096"/><stop offset="1" stop-color="#4D6BC7"/></linearGradient>
+<linearGradient id="fnDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C7FD6"/><stop offset=".55" stop-color="#F4B3C0"/><stop offset="1" stop-color="#FFE6B8"/></linearGradient>
+<linearGradient id="fnMorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE1FF"/><stop offset="1" stop-color="#F6FBFF"/></linearGradient>
+<linearGradient id="fnPaperBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE8FB"/><stop offset="1" stop-color="#FFF6E0"/></linearGradient>
+<clipPath id="fnSlide"><rect x="0" y="-700" width="3300" height="2600"/></clipPath>
 <linearGradient id="fnDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F6E"/><stop offset=".6" stop-color="#C98A7A"/><stop offset="1" stop-color="#F2C9A0"/></linearGradient>
 <linearGradient id="fnCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06080E"/><stop offset="1" stop-color="#0E1826"/></linearGradient>
 <linearGradient id="fnTen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#FFE08A"/></linearGradient>
@@ -40,8 +44,8 @@ function fnGrave(x, y, k, t) { if (k <= 0.01) return ''; const fl = (fx, fy, c, 
 const fnGlass = (s = 1, col = FN_GOLD, t = 0) => `<g transform="scale(${s})"><path d="M-15 -22 H15 M-15 22 H15" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M-12 -20 Q-12 -5 0 0 Q12 -5 12 -20 Z M-12 20 Q-12 5 0 0 Q12 5 12 20 Z" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/><path d="M-8 18 Q0 7 8 18 Z" fill="${col}"/><path d="M0 2 V${f1(6 + 4 * ((t * 2) % 1))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/></g>`;
 const fnWorkChip = k => k <= 0.01 ? '' : `<g data-qa="hud" transform="translate(48 36) scale(${f1(k * 100) / 100})"><rect width="${f1(gfTextW('『장송의 프리렌』', 44) + 60)}" height="112" rx="16" fill="#101A3E" fill-opacity=".94" stroke="${FN_GOLD}" stroke-width="4"/>${fnT(30, 40, '오늘의 작품', 28, FN_GOLD, { a: 'start', w: 800 })}${fnT(30, 90, '『장송의 프리렌』', 44, '#fff', { a: 'start', serif: 1, w: 700 })}</g>`;
 // o: text(큰 글자), post(사후로 바뀐 뒤: 차가운 흰 테), strike(0~1 줄 긋기), tb(흔들리는 시각), flash(0~1 번쩍)
-function fnEra(t, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return ''; const post = o.post, col = post ? '#E8E6DE' : FN_GOLD, W = Math.max(440, gfTextW(o.text, 46) + 150), sh = o.tb != null ? gfShake(t, o.tb, 8, 0.3) : [0, 0];
-  let g = `<g data-qa="hud" transform="translate(${f1(48 + sh[0])} ${f1(36 + sh[1])}) scale(${f1(k * 1000) / 1000})"><rect width="${f1(W)}" height="112" rx="16" fill="${post ? '#07080C' : '#101A3E'}" fill-opacity=".96" stroke="${col}" stroke-width="${post ? 3 : 4}"/><g transform="translate(58 58)">${fnGlass(1.5, col, post ? 0 : t)}</g>` +
+function fnEra(t, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return ''; const post = o.post, col = post ? '#E8E6DE' : FN_GOLD, W = o.w || Math.max(440, gfTextW(o.text, 46) + 150), sh = o.tb != null ? gfShake(t, o.tb, 8, 0.3) : [0, 0];
+  let g = `<g data-qa="hud" transform="translate(${f1(48 + sh[0])} ${f1(36 + sh[1])}) scale(${f1(k * 1000) / 1000})"><rect width="${f1(W)}" height="112" rx="16" fill="${post ? '#07080C' : '#101A3E'}" fill-opacity=".96" stroke="${col}" stroke-width="${o.hot ? 7 : post ? 3 : 4}"/><g transform="translate(58 58)">${fnGlass(1.5, col, post ? 0 : t)}</g>` +
     fnT(112, 40, '연표', 26, post ? '#B8B8C4' : FN_GOLD, { a: 'start', w: 800, ls: 6 }) + fnT(112, 90, o.text, 44, '#fff', { a: 'start', serif: 1, w: 700 });
   if (o.strike > 0.01) g += `<path data-qa="cover" d="M106 76 H${f1(106 + (W - 136) * o.strike)}" stroke="#FF5A4A" stroke-width="6" stroke-linecap="round"/>`;
   if (o.flash > 0.01) g += `<rect width="${f1(W)}" height="112" rx="16" fill="#fff" opacity="${f1(o.flash)}"/>`;
@@ -54,8 +58,8 @@ function fnDayBg(t, o = {}) { const off = o.off || 0, sun = o.sun || [1600, 190]
   g += `<rect x="-600" y="880" width="3120" height="900" fill="#7CCB6A"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>`;
   for (let i = 0; i < 9; i++) { const x = (((i * 331 - off) % 2979) + 2979) % 2979 - 500; g += gfGrass(x, 882, 1.1, '#5FC46E'); }
   return g; }
-function fnNightBg(t, o = {}) { let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnNight)"/>` + dzStars(t, 70, 23, -100, 640);
-  g += gfHill(720, 80, 1400, '#1C2A5C', 200) + gfHill(800, 56, 900, '#17224C', 520) + `<rect x="-600" y="880" width="3120" height="900" fill="#111A3C"/><path d="M-600 880 H2520" stroke="#3B4F96" stroke-width="6"/>`;
+function fnNightBg(t, o = {}) { let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnNight)"/>` + dzStars(t, 90, 23, -100, 640) + gfMoon(330, 330, 34, t);
+  g += gfHill(720, 80, 1400, '#2F45A0', 200) + `<g data-qa="set">${fnHouse(1500, 742, 0.42, '#1B2A66', '#24357E', 1) + fnHouse(1610, 760, 0.5, '#1B2A66', '#24357E', 1) + fnHouse(1730, 752, 0.4, '#1B2A66', '#24357E', 1)}</g>` + gfHill(800, 56, 900, '#263A8A', 520) + `<rect x="-600" y="880" width="3120" height="900" fill="#1F2F74"/><path d="M-600 880 H2520" stroke="#6C86E0" stroke-width="6"/>`;
   return g; }
 // 유성우: 화면 위쪽에서 비스듬히 떨어지는 빛줄기(자연 현상이라 단순한 선으로). k = 세기
 function fnMeteors(t, k = 1, n = 9) { if (k <= 0.01) return ''; let g = `<g opacity="${f1(k)}">`;
@@ -141,7 +145,7 @@ EM.fnstar = (t, lt, a) => { const s0 = emS0('fnstar'), L5 = emL1('h5'), L5b = em
     const hop = hero && done ? gfHop(t, tAfter + 0.45, 26, 0.36) : {};
     g += gfActor(fn, { t, seed, x, y: 880, s, night: 0, turn: lookElf ? (x < 920 ? 0.5 : -0.5) : 0, look: lookElf ? [x < 920 ? 0.8 : -0.8, -0.1] : elf && say ? [-0.5, -0.2] : [0.15, -0.85],
       ex: emEx(elf ? (say ? 'z기본' : 'z멍') : hero && done ? 'z빵긋' : done ? 'z히죽' : lookElf ? 'z기본' : 'z반짝'), pose: elf && say ? A2.pose({ hR: [330, 250] }) : A2.pose({}) }, hop); });
-  g += `<rect x="-600" y="-600" width="3120" height="2280" fill="#0A1030" opacity=".16"/>`;
+  g += `<rect x="-600" y="-600" width="3120" height="2280" fill="#0A1030" opacity=".06"/>`;
   if (t < tAfter + 0.2) g += `<g opacity="${f1(gfOut(t, tAfter - 0.1, 0.25))}">${gfChipAt(t, t50, 1540, 200, '50년에 한 번', { size: 40, icon: 'star', bg: '#FFF3C4' })}</g>`;
   g += fnSpotBubble(1090, 290, gfIn(t, tPlace - 0.1) * gfOut(t, tAfter + 0.1, 0.2), t);
   g += fnPromise(t, tAfter + 0.05);
@@ -165,9 +169,9 @@ EM.fnskip = (t, lt, a) => { const s0 = emS0('fnskip'), L6 = emL1('h6'), L7 = emL
   let g = fnTimeSky(t, P, nightK);
   if (nightK > 0.01) g += `<g opacity="${f1(nightK)}">${dzStars(t, 70, 23, -100, 640)}</g>` + fnMeteors(t, night8 * (1 - 0.6 * emE(t, tStone, tStone + 1)), 10);
   const hillC = (c1, c2) => gfMix(c1, c2, nightK);
-  g += gfHill(700, 86, 1300, hillC('#C9EDB4', '#1C2A5C'), 100) + gfHill(790, 60, 900, hillC('#A6DF90', '#17224C'), 420) + `<rect x="-600" y="880" width="3120" height="900" fill="${hillC('#7CCB6A', '#111A3C')}"/><path d="M-600 880 H2520" stroke="${hillC('#141414', '#3B4F96')}" stroke-width="6"/>`;
+  g += gfHill(700, 86, 1300, hillC('#C9EDB4', '#2F45A0'), 100) + [[250, 772, 0.5, r0 - 9], [380, 784, 0.44, tA], [130, 790, 0.4, tB]].map(([hx, hy, hs, ht]) => t >= ht ? `<g transform="translate(${hx} ${hy}) scale(${f1(gfIn(t, ht, 3.4, 0.5))}) translate(${-hx} ${-hy})">${fnHouse(hx, hy, hs, hillC('#E8875A', '#1B2A66'), hillC('#FFF8EC', '#24357E'), nightK > 0.5 ? 1 : 0)}</g>` : '').join('') + gfHill(790, 60, 900, hillC('#A6DF90', '#263A8A'), 420) + `<rect x="-600" y="880" width="3120" height="900" fill="${hillC('#7CCB6A', '#1F2F74')}"/><path d="M-600 880 H2520" stroke="${hillC('#141414', '#6C86E0')}" stroke-width="6"/>`;
   // 자라는 나무(세월): 50년 동안 어린 나무가 큰 나무가 된다
-  g += gfTree(1740, 880, lerp(0.35, 1.1, age), t, hillC('#5FC46E', '#22386E'));
+  g += gfTree(1740, 880, lerp(0.35, 1.1, age), t, hillC('#5FC46E', '#2F4A9A'));
   // 묘비(용사가 서 있던 자리)
   g += fnGrave(HX, Y, 1.25 * gfIn(t, tStone, 2.6, 0.5), t) + (t >= tStone ? gfPuff(t, tStone, HX, Y - 20, 1.2, '#DDE6F2') : '');
   // 용사: 젊은 모습 → 굽은 노인(세피아가 겹친다) → 빛이 되어 사라짐
@@ -183,7 +187,7 @@ EM.fnskip = (t, lt, a) => { const s0 = emS0('fnskip'), L6 = emL1('h6'), L7 = emL
   const elook = t >= tStone ? [-0.8, 0.35] : t >= L8.t0 && gone < 0.3 ? [-0.1, -0.85] : gone >= 0.3 ? [-0.8, 0.1] : t >= L7.t0 ? [-0.7, 0] : [-0.4, 0];
   g += gfActor(fnElf, { t, seed: 3, x: EX, y: Y, s: S, turn: t >= tStone || (t >= L7.t0 && t < L8.t0) || gone >= 0.3 ? -0.4 : -0.1, look: elook, ex: emEx(t >= tStone ? 'z멍' : t >= L8.t0 ? 'z기본' : 'z멍'), pose: A2.pose({}) });      // 떠나는 순간에도 얼굴은 덤덤하다(무너지는 것은 4막 장례식에서)
   if (t >= tOld && t < L8.t0) g += gfEmote(t, tOld + 0.15, ...gfAbove(EX, Y, S, 190, 110), 'bang', { hold: 1.1 });
-  if (nightK > 0.01) g += `<rect x="-600" y="-600" width="3120" height="2280" fill="#0A1030" opacity="${f1((rolling ? 0.34 : 0.26) * nightK)}"/>`;
+  if (nightK > 0.01) g += `<rect x="-600" y="-600" width="3120" height="2280" fill="#0A1030" opacity="${f1((rolling ? 0.2 : 0.1) * nightK)}"/>`;
   // 딱지
   if (t >= tSame && t < L8.t0) g += gfRing(t, tSame, EX, Y - 420 * S, 60, 200, '#7BDA7F', 10, 0.5) + gfChipAt(t, tSame, EX + 30, Y - 610 * S, '그날 그대로', { size: 36, bg: '#EAF8E6' });
   if (t >= tBent && t < L8.t0) g += gfChipAt(t, tBent, HX - 40, Y - 590 * S, '용사 · 힘멜', { size: 36, bg: '#F6E9D2' }) + gfChipAt(t, tOld, HX - 250, Y - 330 * S, '+50년', { size: 40, bg: '#fff' });
@@ -192,58 +196,66 @@ EM.fnskip = (t, lt, a) => { const s0 = emS0('fnskip'), L6 = emL1('h6'), L7 = emL
   return { g, over: fnEra(t, { text: `마왕 토벌 후 ${yr}년`, flash: t >= r1 ? 0.6 * (1 - clamp((t - r1) / 0.4, 0, 1)) : 0 }), cam: [lerp(lerp(960, 940, k), 900, zin), lerp(540, 560, zin), lerp(lerp(1.0, 1.03, k), 1.12, zin)] }; };
 
 /* ---------- h9~h12: 연표 — '마왕 토벌 후'가 아니라 '용사 힘멜 사후' ---------- */
-// 화면 속 화면(우리 그림): 장면이 바뀌어도 구석의 연표는 같은 기준으로 흐른다
-function fnScreen(t, k, idx, wp, cap, o = {}) { if (k <= 0.01) return ''; const scenes = [
-    `<rect x="-500" y="-300" width="1000" height="600" fill="#14204A"/>${[[-360, -180], [-120, -220], [140, -150], [330, -210], [-240, -90], [250, -60]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${f1(4 + 2.5 * Math.sin(t * 2.2 + i * 1.9))}" fill="#fff"/>`).join('')}<path d="M${f1(520 - ((t * 260) % 1500))} ${f1(-290 + ((t * 150) % 870))} l52 -30" stroke="#DDF2FF" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M-500 130 Q-180 40 100 120 Q300 60 500 130 V300 H-500 Z" fill="#111A3C" stroke="#3B4F96" stroke-width="5"/><path d="M-60 126 V40 Q-60 -8 -14 -8 Q32 -8 32 40 V126 Z" fill="#B9C2CE" stroke="#141414" stroke-width="5"/><circle cx="-80" cy="118" r="9" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="52" cy="120" r="9" fill="#FFE08A" stroke="#141414" stroke-width="3"/>`,
-    `<rect x="-500" y="-300" width="1000" height="600" fill="#BFE6FF"/><path d="M-500 120 Q-200 -40 60 100 Q260 10 500 120 V300 H-500 Z" fill="#8ADB6A" stroke="#141414" stroke-width="5"/><circle cx="300" cy="-150" r="44" fill="#FFD84A" stroke="#141414" stroke-width="5"/>`,
-    `<rect x="-500" y="-300" width="1000" height="600" fill="#F6D9B8"/><path d="M-500 140 H500 V300 H-500 Z" fill="#D9B38A" stroke="#141414" stroke-width="5"/>${[-300, -80, 180].map((x, i) => `<path d="M${x} 140 V${-20 - i * 30} L${x + 70} ${-80 - i * 30} L${x + 140} ${-20 - i * 30} V140 Z" fill="#fff" stroke="#141414" stroke-width="5"/><path d="M${x - 10} ${-20 - i * 30} L${x + 70} ${-90 - i * 30} L${x + 150} ${-20 - i * 30} Z" fill="#E08A5A" stroke="#141414" stroke-width="5"/>`).join('')}`,
-    `<rect x="-500" y="-300" width="1000" height="600" fill="#DCE8F2"/><path d="M-500 160 L-260 -120 L-120 40 L60 -200 L300 80 L420 -40 L500 60 V300 H-500 Z" fill="#fff" stroke="#141414" stroke-width="5"/><path d="M-500 200 H500 V300 H-500 Z" fill="#F4F8FB" stroke="#141414" stroke-width="5"/>`];
-  const i = idx % 4, wipe = easeInOut(clamp(wp, 0, 1));
-  let g = `<g data-qa="set" transform="translate(980 490) scale(${f1(k * 0.94 * 1000) / 1000})"><rect x="-494" y="-288" width="988" height="576" rx="28" fill="#1B2030" ${fnK(8, '#E8E6DE')}/><g clip-path="url(#fnScreenClip)">${scenes[i]}` + (wipe > 0 ? `<g transform="translate(${f1(1000 * (1 - wipe))} 0)">${scenes[(i + 1) % 4]}<path d="M-500 -300 V300" stroke="#141414" stroke-width="6"/></g>` : '') + `</g>`;
-  if (cap) { const cw = Math.max(250, gfTextW(cap.text, 40) + 50);
-    g += `<g transform="translate(-440 -234)"><rect width="${f1(cw)}" height="66" rx="8" fill="#0A0B10" fill-opacity="1" stroke="${cap.hot ? '#FFD84A' : '#E8E6DE'}" stroke-width="${cap.hot ? 5 : 2}"${cap.ghost ? ' stroke-dasharray="12 9"' : ''}/>${cap.ghost ? fnT(cw / 2, 47, '○○ ○○ ○ ○○년', 36, '#5A6478', { serif: 1, w: 700 }) : fnT(24, 45, cap.text, 38, '#fff', { a: 'start', serif: 1, w: 700 })}` +
-      (cap.strike > 0.01 ? `<path data-qa="cover" d="M18 34 H${f1(18 + (cw - 36) * cap.strike)}" stroke="#FF5A4A" stroke-width="6" stroke-linecap="round"/>` : '') + `</g>`; }
-  return g + `</g>`; }
-// 천 년 자: 0의 자리가 한 사람이 떠난 날로 옮겨 온다
-function fnRuler(t, k, o) { if (k <= 0.01) return ''; const X0 = 260, X1 = 1660, Y = 610, W = X1 - X0, gx = X0 + W * 0.94, jx = gx - W * 0.06, mv = o.move, zx = lerp(X0, gx, mv), dim = o.dim;
-  let g = `<g data-qa="set" opacity="${f1(k)}"><path d="M${X0} ${Y} H${f1(gx)}" stroke="#E8E6DE" stroke-width="5" stroke-linecap="round" opacity="${f1(1 - 0.65 * dim)}"/><path d="M${f1(gx)} ${Y} H${X1}" stroke="#E8E6DE" stroke-width="5" stroke-linecap="round"/>`;
-  for (let i = 0; i <= 20; i++) { const x = X0 + W * i / 20; g += `<path d="M${f1(x)} ${Y - (i % 5 ? 12 : 24)} V${Y}" stroke="#E8E6DE" stroke-width="${i % 5 ? 2 : 4}" opacity="${f1(x < gx - 4 ? 1 - 0.65 * dim : 1)}"/>`; }
-  g += fnT((X0 + gx) / 2 - 80, Y + 84, '엘프가 살아온 천 년', 46, '#B8B8C4', { serif: 1, w: 700, op: 1 - 0.5 * dim });
-  // 함께 걸은 10년(자의 100분의 1)
-  if (o.ten > 0.01) g += `<g opacity="${f1(o.ten)}"><circle cx="${f1(jx + 7)}" cy="${Y - 6}" r="${f1(34 + 6 * Math.sin(t * 4))}" fill="url(#fnGlowG)"/><rect x="${f1(jx)}" y="${Y - 26}" width="14" height="26" fill="url(#fnTen)" stroke="#141414" stroke-width="2"/><path d="M${f1(jx + 7)} ${Y - 34} V${Y - 96}" stroke="#FFE08A" stroke-width="3" stroke-dasharray="6 6"/>${fnT(jx - 40, Y - 116, '함께 걸은 10년', 44, '#FFE08A', { serif: 1, w: 700 })}</g>`;
-  // 묘비 표시
-  if (o.grave > 0.01) g += `<g transform="translate(${f1(gx)} ${Y}) scale(${f1(o.grave)})"><path d="M-17 0 V-32 Q-17 -52 0 -52 Q17 -52 17 -32 V0 Z" fill="#B9C2CE" stroke="#141414" stroke-width="4"/></g>`;
-  // 0 깃발
-  g += `<g transform="translate(${f1(zx)} ${Y}) rotate(${f1(mv > 0 && mv < 1 ? -8 : hgWob(t, o.tLand, 7, 3, 5))})"><path d="M0 34 V190" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="-74" y="190" width="148" height="66" rx="12" fill="#fff" ${fnK(5)}/>${fnT(0, 236, '0년', 42, '#141414')}</g>`;
-  if (mv >= 1) g += gfRing(t, o.tLand, gx, Y, 20, 150, '#fff', 8, 0.45) + `<g opacity="${f1(clamp((t - o.tLand) / 0.3, 0, 1))}">${fnT(gx - 96, Y + 232, '한 사람이 떠난 날 =', 40, '#fff', { a: 'end', serif: 1, w: 700 })}</g>`;
+// 전체 화면 세트 넷(우리 그림): 0 새벽의 묘비 언덕, 1 한낮의 들판, 2 마을, 3 눈 덮인 산. 장면이 옆으로 밀리며 바뀌어도 왼쪽 위 연표는 같은 기준으로 흐른다
+function fnHouse(x, y, s, roof = '#E8875A', wall = '#FFF8EC', lit = 0) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-80" y="-130" width="160" height="130" fill="${wall}" ${fnK(7)}/><path d="M-104 -124 L0 -216 L104 -124 Z" fill="${roof}" ${fnK(7)}/><rect x="-22" y="-70" width="44" height="70" rx="6" fill="#B97F4A" ${fnK(5)}/><rect x="-62" y="-104" width="32" height="32" rx="4" fill="${lit ? '#FFE08A' : '#BFE6FF'}" ${fnK(4)}/><rect x="32" y="-104" width="32" height="32" rx="4" fill="${lit ? '#FFE08A' : '#BFE6FF'}" ${fnK(4)}/></g>`; }
+function fnPlace(i, t, o = {}) {
+  if (i === 0) { const up = o.sun == null ? 1 : o.sun, sy = lerp(900, 620, up);      // 새벽: 묘비가 있는 언덕
+    return `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnDawn)"/><circle cx="1500" cy="${f1(sy)}" r="170" fill="url(#fnGlowG)"/><circle cx="1500" cy="${f1(sy)}" r="62" fill="#FFE08A" ${fnK(7)}/>` + gfClouds(t, 150, 3, 7, 8, 0.9) + gfHill(700, 86, 1300, '#B4B8EE', 100) + gfHill(790, 60, 900, '#9BA6E6', 420) +
+      `<rect x="-600" y="880" width="3120" height="900" fill="#86C9A0"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>` + gfTree(1740, 880, 1.1, t, '#6CBF86') + fnGrave(700, 880, 1.25, t); }
+  if (i === 1) return fnDayBg(t, { off: o.off || 0, sun: [1560, 210], mid: gfTree(400, 800, 0.5, t) + gfPine(1320, 806, 0.5, t) }) + gfTree(1700, 880, 0.9, t) + [[240, 0], [520, 1], [1380, 2], [1540, 0]].map(([x, k]) => `<g transform="translate(${x} 884)"><path d="M0 0 V-26" stroke="#3E8E52" stroke-width="5"/><circle cy="-32" r="11" fill="${['#fff', '#FFB7C9', '#FFE08A'][k]}" stroke="#141414" stroke-width="4"/></g>`).join('');
+  if (i === 2) return `<rect x="-600" y="-600" width="3120" height="2280" fill="#FFE9C7"/>` + gfSun(1700, 230, 54, t) + gfClouds(t, 120, 3, 11, 8, 0.9) + gfHill(760, 50, 1100, '#F6D7A8', 200) + [0, 1, 2].map(k => `<circle cx="${f1(1480 + 50 + Math.sin(t * 0.8 + k) * 10)}" cy="${f1(880 - 330 - k * 46 - ((t * 30) % 46))}" r="${16 + k * 5}" fill="#fff" opacity="${f1(0.85 - k * 0.22)}"/>`).join('') +
+    fnHouse(330, 880, 1.25, '#E8875A') + fnHouse(1480, 880, 1.45, '#6FB7D9') + fnHouse(1800, 880, 1.05, '#F2B84B') + `<rect x="-600" y="880" width="3120" height="900" fill="#E3C08E"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>`;
+  return `<rect x="-600" y="-600" width="3120" height="2280" fill="#DCEBFA"/><path d="M-600 880 L-120 380 L160 620 L520 250 L900 640 L1220 420 L1560 700 L1860 470 L2520 880 Z" fill="#fff" ${fnK(7)}/><path d="M520 250 L640 380 L560 400 L470 520 L420 356 Z M1220 420 L1320 520 L1250 560 L1180 500 Z M-120 380 L-20 470 L-90 520 Z" fill="#C5D9EE"/>` + gfPine(300, 880, 0.9, t) + gfPine(1700, 880, 1.0, t) +
+    `<rect x="-600" y="880" width="3120" height="900" fill="#F4F8FB"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>` + Array.from({ length: 26 }, (_, k) => `<circle cx="${f1(hash(k * 3.1) * 1920 + Math.sin(t + k) * 20)}" cy="${f1((t * (70 + 50 * hash(k)) + hash(k * 7.3) * 880) % 880)}" r="${f1(4 + 4 * hash(k * 1.7))}" fill="#fff" stroke="#9DB7D6" stroke-width="2"/>`).join(''); }
+// 종이 두루마리 위의 천 년 자: 0의 자리가 한 사람이 떠난 날로 옮겨 온다
+function fnRuler(t, k, o) { if (k <= 0.01) return ''; const X0 = 260, X1 = 1660, Y = 560, W = X1 - X0, gx = X0 + W * 0.94, jx = gx - W * 0.06, mv = o.move, zx = lerp(X0, gx, mv), dim = o.dim, C = '#1E2A4A';
+  let g = `<g data-qa="set" opacity="${f1(k)}"><path d="M${X0} ${Y} H${f1(gx)}" stroke="${C}" stroke-width="6" stroke-linecap="round" opacity="${f1(1 - 0.7 * dim)}"/><path d="M${f1(gx)} ${Y} H${X1}" stroke="${C}" stroke-width="6" stroke-linecap="round"/>`;
+  for (let i = 0; i <= 20; i++) { const x = X0 + W * i / 20; g += `<path d="M${f1(x)} ${Y - (i % 5 ? 14 : 28)} V${Y}" stroke="${C}" stroke-width="${i % 5 ? 3 : 5}" opacity="${f1(x < gx - 4 ? 1 - 0.7 * dim : 1)}"/>`; }
+  g += fnT((X0 + gx) / 2 - 80, Y + 86, '엘프가 살아온 천 년', 46, '#5B6478', { serif: 1, w: 700, op: 1 - 0.5 * dim });
+  if (o.ten > 0.01) g += `<g opacity="${f1(o.ten)}"><circle cx="${f1(jx + 7)}" cy="${Y - 6}" r="${f1(44 + 6 * Math.sin(t * 4))}" fill="url(#fnGlowG)"/><rect x="${f1(jx)}" y="${Y - 30}" width="14" height="30" fill="url(#fnTen)" stroke="#141414" stroke-width="3"/><path d="M${f1(jx + 7)} ${Y - 40} V${Y - 96}" stroke="#C98A1B" stroke-width="4" stroke-dasharray="6 6"/>${fnT(jx - 40, Y - 116, '함께 걸은 10년', 46, '#B7791F', { serif: 1, w: 900 })}</g>`;
+  if (o.grave > 0.01) g += `<g transform="translate(${f1(gx)} ${Y}) scale(${f1(o.grave)})"><path d="M-19 0 V-36 Q-19 -58 0 -58 Q19 -58 19 -36 V0 Z" fill="#B9C2CE" stroke="#141414" stroke-width="5"/></g>`;
+  g += `<g transform="translate(${f1(zx)} ${Y}) rotate(${f1(mv > 0 && mv < 1 ? -8 : hgWob(t, o.tLand, 7, 3, 5))})"><path d="M0 26 V124" stroke="#141414" stroke-width="7" stroke-linecap="round"/><rect x="-78" y="118" width="156" height="62" rx="12" fill="#E0524A" ${fnK(6)}/>${fnT(0, 164, '0년', 44, '#fff')}</g>`;
+  if (mv >= 1) g += gfRing(t, o.tLand, gx, Y, 20, 150, '#E0524A', 8, 0.45) + `<g opacity="${f1(clamp((t - o.tLand) / 0.3, 0, 1))}">${fnT(gx - 100, Y + 164, '한 사람이 떠난 날 =', 42, C, { a: 'end', serif: 1, w: 700 })}</g>`;
   return g + `</g>`; }
 EM.fncount = (t, lt, a) => { const s0 = emS0('fncount'), L9 = emL1('h9'), L10 = emL1('h10'), L11 = emL1('h11'), LX = emL1('h11x'), L12 = emL1('h12');
   const tDev = fnA('h9', ['장치'], 0.55), tNext = fnA('h9', ['다음'], 0.8);
   const tChange = fnA('h10', ['바뀔', '장면'], 0.05), tCap = fnA('h10', ['연표'], 0.5), tDemon = fnA('h10', ['마왕'], 0.62), tNot = fnA('h10', ['아니'], 0.9);
   const tAlways = fnA('h11', ['언제'], 0.02), tHero = fnA('h11', ['용사'], 0.3), tPost = fnA('h11', ['사후'], 0.6);
   const tCal = fnA('h12', ['달력'], 0.25), tTen = fnA('h12', ['십', '10'], 0.42), tDeath = fnA('h12', ['죽음'], 0.68), tRe = fnA('h12', ['다시'], 0.84);
-  let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnCold)"/>`;
-  // 화면 속 화면
-  const scr = gfIn(t, s0 + 0.25, 2.8, 0.7) * (1 - emE(t, L11.t1 - 0.15, L11.t1 + 0.2)), sw = [tChange, tChange + 1.0, tDemon + 0.75, tAlways + 0.1, tPost + 0.5];      // '사후'라는 말 위에서는 바꾸지 않는다(소리가 겹침)
+  const tCard = LX.t0 - 0.05, tPaper = L12.t0 - 0.2, POST = { text: '용사 힘멜 사후 28년', post: 1, w: 540 };
+  // (3) h12: 밝은 하늘 아래 펼친 두루마리 달력
+  if (t >= tPaper) { const u = clamp((t - tPaper) / 0.4, 0, 1), mv = emE(t, tDeath - 0.35, tDeath + 0.25);
+    let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnPaperBg)"/>` + gfClouds(t, 60, 3, 5, 6, 0.7);
+    g += `<g data-qa="set" transform="translate(960 250) scale(${f1(gfIn(t, tPaper, 3, 0.6))})"><path d="M-560 -62 H560 M-560 44 H560" stroke="#1E2A4A" stroke-opacity=".35" stroke-width="3"/>${fnT(0, 22, '용사 힘멜 사후 28년', 92, '#1E2A4A', { serif: 1, w: 900, ls: 4 })}</g>`;
+    g += `<g transform="translate(0 ${f1(40 * (1 - easeInOut(u)))})" opacity="${f1(u)}"><rect x="150" y="360" width="1620" height="412" rx="20" fill="#FFF8E7" ${fnK(8)}/><path d="M190 400 H1730 M190 732 H1730" stroke="#E8D9B4" stroke-width="4"/><rect x="118" y="342" width="64" height="448" rx="32" fill="#E0A86B" ${fnK(8)}/><rect x="1738" y="342" width="64" height="448" rx="32" fill="#E0A86B" ${fnK(8)}/></g>`;
+    g += fnRuler(t, emE(t, tCal - 0.3, tCal + 0.3), { move: mv, tLand: tDeath + 0.25, dim: emE(t, tRe - 0.1, tRe + 0.5), ten: gfIn(t, tTen), grave: gfIn(t, tDeath - 0.45) });
+    g += gfTwinkle(t, 240, 300, 16, 1, '#F2C14E') + gfTwinkle(t, 1680, 310, 20, 2.3, '#F2C14E');
+    return { g, over: fnEra(t, POST), cam: [960, 540, lerp(1.0, 1.02, emE(t, tPaper, L12.t1))] }; }
+  // (2) h11x: 글자만 남는 짧은 컷(명조 글자 한 줄, 낮은 종 한 번)
+  if (t >= tCard) { const u = clamp((t - tCard) / 0.3, 0, 1), fs = 118;
+    let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnNight)"/>` + dzStars(t, 60, 9, 40, 1000) + `<g data-qa="set" opacity="${f1(u)}"><path d="M${f1(960 - 600 * u)} 428 H${f1(960 + 600 * u)} M${f1(960 - 600 * u)} 598 H${f1(960 + 600 * u)}" stroke="#E8E6DE" stroke-opacity=".5" stroke-width="3"/>${fnT(960, 552, '용사 힘멜 사후 28년', fs, '#FFFFFF', { serif: 1, w: 900, ls: 6 })}</g>`;
+    return { g, over: fnEra(t, POST), cam: [960, 540, 1 + 0.012 * (t - tCard)] }; }
+  // (1) h9~h11: 화면 전체의 장면이 바뀐다
+  const sw = [tChange, tChange + 1.0, tDemon + 0.75, tAlways + 0.1, tPost + 0.5];      // '사후'라는 말 위에서는 바꾸지 않는다(소리가 겹침)
   let idx = 0, wp = 0; sw.forEach(x => { if (t >= x + 0.32) idx++; else if (t >= x) wp = (t - x) / 0.32; });
-  const typed = (s, t0, d = 0.5) => s.slice(0, Math.max(0, Math.round(s.length * clamp((t - t0) / d, 0, 1))));
-  let cap = null;
-  if (t >= tNext && t < tHero) cap = { text: t < tDemon ? '' : typed('마왕 토벌 후 ○○년', tDemon, 0.45), ghost: t < tDemon, hot: t >= tCap - 0.2 && t < tDemon + 0.6, strike: emE(t, tNot, tNot + 0.25) };
-  if (t >= tHero) cap = { text: typed('용사 힘멜 사후 28년', tHero, Math.max(0.5, tPost + 0.3 - tHero)), hot: 0, strike: 0 };
-  if (cap && !cap.text) cap.text = '마왕 토벌 후 ○○년';
-  g += fnScreen(t, scr, idx, wp, cap);
-  if (t >= tDev && t < L10.t0 + 0.3) g += `<g opacity="${f1(gfOut(t, L10.t0, 0.3))}">${gfChipAt(t, tDev, 960, 118, '이 작품의 장치', { size: 38, bg: '#E8E6DE' })}</g>`;
-  if (t >= tCap - 0.2 && t < tDemon + 0.6) { const ax = 980 + (-440 + 120) * 0.94, ay = 490 + (-234 + 33) * 0.94; g += gfRing(t, tCap - 0.2, ax, ay, 40, 190, '#FFD84A', 8, 0.5) + `<g opacity="${f1(gfOut(t, tDemon + 0.3, 0.3))}">${gfChipAt(t, tCap - 0.1, ax + 420, ay - 78, '화면 구석의 연표', { size: 34, bg: '#FFF3C4' })}</g>`; }
-  if (t >= tNot && t < tHero) g += `<g data-qa="cover" transform="translate(${f1(980 + (-440 + 520) * 0.94)} ${f1(490 + (-234 + 36) * 0.94)})">${gfStamp(t, tNot + 0.1, '아님', { size: 48, rot: -8 })}</g>`;
-  // 가운데 큰 글자(연표만 남는다)
-  const big = emE(t, L11.t1 + 0.2, L11.t1 + 0.75), up = emE(t, tCal - 0.5, tCal + 0.1);
-  if (big > 0.01) { const y = lerp(540, 330, up), fs = lerp(112, 84, up);
-    g += `<g data-qa="set" opacity="${f1(big)}"><path d="M${f1(960 - 520 * big)} ${f1(y - fs * 0.95)} H${f1(960 + 520 * big)} M${f1(960 - 520 * big)} ${f1(y + fs * 0.42)} H${f1(960 + 520 * big)}" stroke="#E8E6DE" stroke-opacity=".4" stroke-width="2"/>${fnT(960, y, '용사 힘멜 사후 28년', f1(fs), '#FFFFFF', { serif: 1, w: 700, ls: 4 })}</g>`; }
-  // 천 년 자
-  const rk = emE(t, tCal - 0.3, tCal + 0.3), mv = emE(t, tDeath - 0.35, tDeath + 0.25);
-  g += fnRuler(t, rk, { move: mv, tLand: tDeath + 0.25, dim: emE(t, tRe - 0.1, tRe + 0.5), ten: gfIn(t, tTen), grave: gfIn(t, tDeath - 0.45) });
-  const post = t >= tPost, k = emE(t, s0, L12.t1);
-  return { g, over: fnEra(t, post ? { text: '용사 힘멜 사후 28년', post: 1, flash: 0.8 * (1 - clamp((t - tPost) / 0.5, 0, 1)) } : { text: '마왕 토벌 후 50년', strike: emE(t, tNot, tNot + 0.25), tb: tNot }), cam: [960, lerp(540, 548, emE(t, s0, L10.t0)), lerp(1.0, 1.035, emE(t, s0, L11.t1)) * lerp(1, 0.985, emE(t, L11.t1, L11.t1 + 0.6))] }; };
+  const P = n => n === 0 ? 0 : 1 + ((n - 1) % 3), w = easeInOut(clamp(wp, 0, 1)), sun = emE(t, s0, L9.t1 + 0.4);
+  let g = fnPlace(P(idx), t, { sun, off: t * 200 });
+  if (w > 0) g += `<g transform="translate(${f1(1960 * (1 - w))} 0)" clip-path="url(#fnSlide)">${fnPlace(P(idx + 1), t, { sun: 1, off: t * 200 })}<path d="M0 -600 V1700" stroke="#141414" stroke-width="10"/></g>`;
+  const walking = t >= tChange - 0.2, ex0 = lerp(1130, 900, emE(t, tChange - 0.2, tChange + 1.4)), wk = gfWalk(t * 250, 0.75);
+  g += gfActor(fnElf, { t, seed: 3, x: ex0, y: 880, s: 0.9, turn: walking ? 0.5 : t >= tNext ? 0.4 : -0.4, look: walking ? [0.7, 0] : t >= tNext ? [0.8, -0.1] : [-0.8, 0.3], ex: emEx(walking ? 'z기본' : 'z멍'), pose: walking ? wk.pose : A2.pose({}) }, walking ? { dy: wk.dy, sy: wk.sy } : {});
+  // 왼쪽 위 연표를 짚는다
+  const typed = (str, t0, d = 0.5) => str.slice(0, Math.max(1, Math.round(str.length * clamp((t - t0) / d, 0, 1))));
+  let hud, ui = '';
+  if (t < tChange) hud = fnEra(t, { text: '마왕 토벌 후 50년', w: 540 });
+  else if (t < tHero) hud = fnEra(t, { text: '마왕 토벌 후 ○○년', w: 540, strike: emE(t, tNot, tNot + 0.25), tb: t >= tNot ? tNot : null, flash: 0.7 * (1 - clamp((t - tChange) / 0.4, 0, 1)), hot: t >= tCap - 0.2 });
+  else hud = fnEra(t, { text: typed('용사 힘멜 사후 28년', tHero, Math.max(0.5, tPost + 0.3 - tHero)), post: 1, w: 540, flash: 0.8 * (1 - clamp((t - tHero) / 0.5, 0, 1)), hot: 1 });
+  if (t >= tDev && t < tChange) ui += `<g opacity="${f1(gfOut(t, tChange - 0.3, 0.25))}">${gfChipAt(t, tDev, 960, 250, '이 작품의 장치는?', { size: 42, bg: '#FFF3C4' })}</g>`;
+  if (t >= tCap - 0.2 && t < tHero + 0.2) ui += gfRing(t, tCap - 0.2, 318, 92, 80, 330, '#FFD84A', 10, 0.55) + `<g data-qa="set" opacity="${f1(gfOut(t, tHero - 0.1, 0.25))}"><g transform="translate(${f1(640 + 10 * Math.sin(t * 6))} 92) scale(${f1(gfIn(t, tCap - 0.1))})"><path d="M70 0 H0 m30 -24 l-30 24 l30 24" fill="none" ${fnK(9)}/></g>${gfChipAt(t, tCap - 0.1, 920, 92, '화면에 뜨는 연표', { size: 40, bg: '#FFF3C4' })}</g>`;
+  if (t >= tNot && t < tHero) ui += `<g data-qa="cover" transform="translate(700 214)">${gfStamp(t, tNot + 0.1, '아님', { size: 56, rot: -8 })}</g>`;
+  if (t >= tHero) ui += gfRing(t, tHero, 318, 92, 80, 330, '#FFFFFF', 10, 0.55) + gfStarBurst(t, tHero + 0.05, 318, 92, { n: 8, d: 0.45 });
+  if (t >= tPost + 0.25) ui += gfChipAt(t, tPost + 0.25, 900, 92, '장면이 바뀌어도, 언제나', { size: 38, bg: '#E8E6DE' });
+  const k = emE(t, s0, L11.t1);
+  return { g, over: ui + hud, cam: [lerp(960, 975, k), lerp(540, 534, k), lerp(1.0, 1.03, k)] }; };
 
 /* ---------- h13~h14: 왜 가장 짧았던 10년을 · 하이데거 ---------- */
 // 하이데거(짧은 가르마 머리 + 콧수염 + 짙은 정장의 흑백 스틱맨 카드, 고인)
@@ -254,11 +266,12 @@ function fnHeidCard(x, y, k, t) { if (k <= 0.01) return ''; const port = `<g tra
 EM.fnask = (t, lt, a) => { const s0 = emS0('fnask'), L13 = emL1('h13'), L14 = emL1('h14');
   const tLong = fnA('h13', ['긴'], 0.1), tWhy = fnA('h13', ['왜'], 0.45), tShort = fnA('h13', ['짧았', '짧'], 0.58), tForget = fnA('h13', ['잊지', '잊'], 0.8);
   const tHeid = fnA('h14', ['하이데', '마르틴', '마틴'], 0.1), tHeal = fnA('h14', ['힐링', '판타지'], 0.32), tTime = fnA('h14', ['시간'], 0.6), tDeath = fnA('h14', ['죽음'], 0.68), tCold = fnA('h14', ['서늘', '선을'], 0.82);
-  let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnCold)"/><rect x="-600" y="880" width="3120" height="900" fill="#0A111C"/><path d="M-600 880 H2520" stroke="#2E3E55" stroke-width="5"/>`;
+  let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnMorn)"/>` + gfClouds(t, 520, 3, 9, 6, 0.8) + gfHill(730, 80, 1300, '#CBDCF7', 200) + gfHill(806, 56, 900, '#B7D0EE', 520) + `<rect x="-600" y="880" width="3120" height="900" fill="#A8DDB5"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>` +
+    [[120, 0], [560, 1], [700, 2], [1130, 0], [1260, 1], [1820, 2]].map(([x, k]) => `<g transform="translate(${x} 884)"><path d="M0 0 V-26" stroke="#3E8E52" stroke-width="5"/><circle cy="-32" r="11" fill="${['#fff', '#BFD9FF', '#FFE08A'][k]}" stroke="#141414" stroke-width="4"/></g>`).join('');
   // 위: 천 년(긴 회색 줄) / 가운데: 10년(짧고 밝은 막대)
   const lk = gfIn(t, tLong - 0.15), sk = gfIn(t, tShort - 0.15), slide = emE(t, L14.t0 - 0.2, L14.t0 + 0.6), BX = lerp(960, 760, slide);
-  g += `<g data-qa="set" opacity="${f1(clamp(lk, 0, 1))}"><path d="M${f1(BX - 640 * lk)} 250 H${f1(BX + 640 * lk)}" stroke="#8E99A8" stroke-width="12" stroke-linecap="round"/>${fnT(BX, 216, '천 년', 44, '#B8B8C4', { serif: 1, w: 700 })}</g>`;
-  if (sk > 0.01) g += `<g data-qa="set" transform="translate(${f1(BX)} 430) scale(${f1(sk * 1000) / 1000})"><circle r="${f1(200 + 12 * Math.sin(t * 3))}" fill="url(#fnGlowG)" opacity=".7"/><rect x="-130" y="-34" width="260" height="68" rx="18" fill="url(#fnTen)" ${fnK(7)}/>${fnT(0, 18, '10년', 48, '#1E2A4A')}</g>` + gfTwinkle(t, BX - 190, 380, 18, 1, '#FFE08A') + gfTwinkle(t, BX + 200, 470, 14, 2.6, '#fff');
+  g += `<g data-qa="set" opacity="${f1(clamp(lk, 0, 1))}"><path d="M${f1(BX - 640 * lk)} 250 H${f1(BX + 640 * lk)}" stroke="#6F7F99" stroke-width="12" stroke-linecap="round"/>${fnT(BX, 214, '천 년', 48, '#44506B', { serif: 1, w: 900 })}</g>`;
+  if (sk > 0.01) g += `<g data-qa="set" transform="translate(${f1(BX)} 430) scale(${f1(sk * 1000) / 1000})"><circle r="${f1(200 + 12 * Math.sin(t * 3))}" fill="url(#fnGlowG)" opacity=".7"/><rect x="-130" y="-34" width="260" height="68" rx="18" fill="url(#fnTen)" ${fnK(7)}/>${fnT(0, 18, '10년', 48, '#1E2A4A')}</g>` + gfTwinkle(t, BX - 190, 380, 20, 1, '#F2B84B') + gfTwinkle(t, BX + 200, 470, 16, 2.6, '#F2B84B');
   // 엘프(제로): 짧은 쪽을 올려다본다
   const ZX = lerp(420, 300, slide), ZS = 0.86;
   g += gfActor(fnElf, { t, seed: 3, x: ZX, y: 880, s: ZS, turn: 0.4, look: t >= tHeid ? [0.9, -0.3] : [0.7, -0.7], ex: emEx(t >= tHeid ? 'z기본' : t >= tForget ? 'z울먹' : 'z멍'), pose: A2.pose({}) });
@@ -268,17 +281,17 @@ EM.fnask = (t, lt, a) => { const s0 = emS0('fnask'), L13 = emL1('h13'), L14 = em
   if (t >= tHeal && t < tTime + 0.2) g += `<g opacity="${f1(gfOut(t, tTime - 0.1, 0.25))}">${gfChipAt(t, tHeal, BX, 610, '힐링 판타지', { size: 42, icon: 'heart', bg: '#FFF1E0' })}</g>`;
   g += gfChipAt(t, tTime, BX - 150, 620, '시간', { size: 48, icon: 'clock', bg: '#E6F4FF' }) + gfChipAt(t, tDeath, BX + 150, 620, '죽음', { size: 48, icon: 'moon', bg: '#E8E6F5' });
   const cold = emE(t, tCold - 0.1, tCold + 0.8);
-  if (cold > 0.01) for (let i = 0; i < 14; i++) { const x = 200 + hash(i * 2.9) * 1500, y = ((t * (40 + 40 * hash(i)) + hash(i * 4.1) * 900) % 900); g += `<g transform="translate(${f1(x + Math.sin(t + i) * 20)} ${f1(y)})" opacity="${f1(cold * 0.8)}">${gfStar4(7 + 6 * hash(i * 1.3), '#DDF2FF', 0)}</g>`; }
+  if (cold > 0.01) for (let i = 0; i < 14; i++) { const x = 200 + hash(i * 2.9) * 1500, y = ((t * (40 + 40 * hash(i)) + hash(i * 4.1) * 900) % 900); g += `<g transform="translate(${f1(x + Math.sin(t + i) * 20)} ${f1(y)})" opacity="${f1(cold * 0.9)}">${gfStar4(9 + 7 * hash(i * 1.3), '#FFFFFF', 3)}</g>`; }
   const k = emE(t, s0, L14.t1);
-  return { g, over: (cold > 0.01 ? `<rect width="1920" height="1080" fill="#7FB4FF" opacity="${f1(0.1 * cold)}"/>` : '') + fnEra(t, { text: '용사 힘멜 사후 28년', post: 1 }), cam: [lerp(960, 975, k), lerp(540, 530, k), lerp(1.0, 1.04, k)] }; };
+  return { g, over: (cold > 0.01 ? `<rect width="1920" height="1080" fill="#5C8FE6" opacity="${f1(0.2 * cold)}"/>` : '') + fnEra(t, { text: '용사 힘멜 사후 28년', post: 1 }), cam: [lerp(960, 975, k), lerp(540, 530, k), lerp(1.0, 1.04, k)] }; };
 
 /* ---------- h15: 제목 카드(채널 이름 없음) ---------- */
 EM.fntitle = (t, lt, a) => { const s0 = emS0('fntitle'), u = t - s0;
-  let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnCold)"/><rect x="70" y="70" width="1780" height="940" fill="none" stroke="#5A6478" stroke-width="3"/>` + dzStars(t, 40, 5, 90, 990);
+  let g = `<rect x="-600" y="-600" width="3120" height="2280" fill="url(#fnPaperBg)"/>` + gfClouds(t, 760, 3, 4, 6, 0.7) + `<rect x="70" y="70" width="1780" height="940" rx="26" fill="#FFFBF0" fill-opacity=".72" stroke="#D9B45A" stroke-width="5"/>`;
   const ik = gfIn(t, s0 + 0.1), l1 = gfIn(t, s0 + 0.4), l2 = gfIn(t, s0 + 0.8), l3 = gfIn(t, s0 + 1.35);
-  g += `<g transform="translate(960 250) scale(${f1(ik * 2.6 * 100) / 100})">${fnGlass(1, '#FFE08A', t)}</g>`;
-  g += `<g opacity="${f1(clamp(l1, 0, 1))}" transform="translate(0 ${f1(20 * (1 - l1))})">${fnT(960, 480, '1,000년을 사는 엘프가', 64, '#C9D3E2', { serif: 1, w: 700 })}</g>`;
-  g += `<g transform="translate(960 625) scale(${f1(l2 * 100) / 100})">${fnT(0, 0, "고작 '10년의 여행'을 잊지 못하는 이유", 88, '#FFFFFF', { serif: 1, w: 900 })}</g>`;
-  g += `<path d="M${f1(960 - 520 * clamp(l3, 0, 1))} 690 H${f1(960 + 520 * clamp(l3, 0, 1))}" stroke="#FFE08A" stroke-width="4"/>`;
-  g += `<g opacity="${f1(clamp(l3, 0, 1))}">${fnT(960, 780, '『장송의 프리렌』 × 마르틴 하이데거', 40, '#9AA6BA', { serif: 1, w: 700 })}</g>`;
+  g += `<g transform="translate(960 250) scale(${f1(ik * 2.6 * 100) / 100})">${fnGlass(1, '#C98A1B', t)}</g>` + gfTwinkle(t, 820, 210, 18, 1, '#F2B84B') + gfTwinkle(t, 1110, 290, 14, 2.4, '#F2B84B');
+  g += `<g opacity="${f1(clamp(l1, 0, 1))}" transform="translate(0 ${f1(20 * (1 - l1))})">${fnT(960, 480, '1,000년을 사는 엘프가', 64, '#5B6478', { serif: 1, w: 700 })}</g>`;
+  g += `<g transform="translate(960 625) scale(${f1(l2 * 100) / 100})">${fnT(0, 0, "고작 '10년의 여행'을 잊지 못하는 이유", 88, '#1E2A4A', { serif: 1, w: 900 })}</g>`;
+  g += `<path d="M${f1(960 - 520 * clamp(l3, 0, 1))} 690 H${f1(960 + 520 * clamp(l3, 0, 1))}" stroke="#E0A040" stroke-width="5"/>`;
+  g += `<g opacity="${f1(clamp(l3, 0, 1))}">${fnT(960, 780, '『장송의 프리렌』 × 마르틴 하이데거', 40, '#7A8499', { serif: 1, w: 700 })}</g>`;
   return { g, cam: [960, 540, 1 + 0.02 * u] }; };
