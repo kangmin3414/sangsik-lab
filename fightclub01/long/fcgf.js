@@ -2,14 +2,19 @@
    영화 인물의 모습 · 상징 소품 · 장면 구도는 그리지 않는다. 우리 캐릭터: 회사원 제로(셔츠 · 넥타이 · 다크서클),
    그림자(칼 융의 개념 그대로 '까만 제로': 보랏빛 테두리, 빛나는 눈, 웃는 입). 실존 브랜드의 상품명 · 로고 없음(지어낸 이름). */
 const fcDefs = () => `<linearGradient id="fcNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D0F22"/><stop offset="1" stop-color="#2A2244"/></linearGradient>` +
-  `<linearGradient id="fcOffice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE6CC"/><stop offset="1" stop-color="#A7B79C"/></linearGradient>` +
-  `<linearGradient id="fcBath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2436"/><stop offset="1" stop-color="#2C3A50"/></linearGradient>` +
-  `<linearGradient id="fcAsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3640"/><stop offset=".7" stop-color="#6A6066"/><stop offset="1" stop-color="#4A4448"/></linearGradient>` +
+  `<linearGradient id="fcOffice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF4E2"/><stop offset="1" stop-color="#CCD9BE"/></linearGradient>` +
+  `<linearGradient id="fcBath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F98B8"/><stop offset="1" stop-color="#8DB2CC"/></linearGradient>` +
+  `<linearGradient id="fcAsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B27E"/><stop offset=".55" stop-color="#E88A86"/><stop offset="1" stop-color="#9A7A98"/></linearGradient>` +
   `<radialGradient id="fcBulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="fcFire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".3" stop-color="#FFB03A"/><stop offset=".65" stop-color="#E5482D" stop-opacity=".85"/><stop offset="1" stop-color="#5A1A10" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="fcGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9C7CFF" stop-opacity=".6"/><stop offset="1" stop-color="#9C7CFF" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="fcVig" cx=".5" cy=".5" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>` +
   `<filter id="fcShF" x="-40%" y="-30%" width="180%" height="160%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .12  0 0 0 1 0" result="b"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feGaussianBlur in="d" stdDeviation="7" result="gb"/><feFlood flood-color="#A68CFF" flood-opacity=".95"/><feComposite in2="gb" operator="in" result="gl"/><feMerge><feMergeNode in="gl"/><feMergeNode in="b"/></feMerge></filter>`;
+// 밝은 집 세트(따뜻한 저녁): 벽 · 걸레받이 · 마루 + 스탠드 · 액자 · 화분
+const fcHome = (t, o = {}) => gfRoom({ wall: '#F3DDBC', wall2: '#E8CDA4', floor: '#C8966A', base: '#FFF1D8', fy: 880, dots: false }) +
+  (o.win ? gfWindow(o.win[0], o.win[1], o.win[2], o.win[3], t, { sky: 'gfDusk' }) : '') + (o.poster ? `<rect x="${o.poster[0] - 110}" y="${o.poster[1] - 140}" width="220" height="280" rx="8" fill="#FFF6E6" ${snK(7)}/><rect x="${o.poster[0] - 86}" y="${o.poster[1] - 116}" width="172" height="232" fill="#8FB8C8"/><circle cx="${o.poster[0] - 20}" cy="${o.poster[1] - 30}" r="44" fill="#F2C14A"/><path d="M${o.poster[0] - 86} ${o.poster[1] + 116} L${o.poster[0] - 20} ${o.poster[1] + 20} L${o.poster[0] + 30} ${o.poster[1] + 70} L${o.poster[0] + 86} ${o.poster[1] + 10} V${o.poster[1] + 116} Z" fill="#5FA07A"/>` : '') +
+  (o.lamp ? fcLampOn(o.lamp, 880, t) : '') + (o.plant ? gfPlant(o.plant, 880, 0.8, t) : '');
+const fcLampOn = (x, y, t) => `<circle cx="${x}" cy="${y - 330}" r="240" fill="url(#fcBulb)" opacity="${f1(0.55 + 0.05 * Math.sin(t * 3))}"/>` + fcLamp(x, y, 1);
 const fcBg = fill => `<rect x="-400" y="-300" width="2720" height="1680" fill="${fill}"/>`;
 // 회사원 제로: 흰 셔츠 + 넥타이 + 다크서클(머리에 붙는 것은 headFx로)
 const FC_BAGS = `<path d="M148 211 Q165 225 182 211" stroke="#8C7FB0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/><path d="M218 211 Q235 225 252 211" stroke="#8C7FB0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>`;
@@ -53,9 +58,9 @@ const fcLamp = (x, y, s = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) scal
 /* h1: 흔한 기억 — 지하실에서 주먹질하는 영화 */
 EM.fcmemo = (t, lt, a) => { const s0 = emS0('fcmemo'), L1 = emL1('h1');
   const tAj = dzAt('h1', ['아저씨'], 0.36), tBase = dzAt('h1', ['지하실'], 0.5), tPunch = dzAt('h1', ['주먹질', '주먹', '주목'], 0.62), tMem = dzAt('h1', ['기억'], 0.86);
-  let g = fcBg('url(#fcNight)') + dzStars(t, 50, 4, -100, 560);
+  let g = fcHome(t, { lamp: 110, plant: 1830, poster: [640, 360] });
   const kt = gfIn(t, L1.t0 - 0.05);
-  if (kt > 0.01) g += `<g transform="translate(960 140) scale(${f1(0.8 + 0.2 * Math.min(1, kt))})" opacity="${f1(clamp(kt, 0, 1))}">${dzT(0, 0, '『파이트 클럽』', 88, '#F4ECD8', { serif: 1, w: 900, st: '#0D0F22', sw: 14 })}${dzT(0, 58, '1999년 · 영화', 34, '#FFB070', { w: 800 })}</g>`;
+  if (kt > 0.01) g += `<g transform="translate(960 140) scale(${f1(0.8 + 0.2 * Math.min(1, kt))})" opacity="${f1(clamp(kt, 0, 1))}">${dzT(0, 0, '『파이트 클럽』', 88, '#2A1E14', { serif: 1, w: 900, st: '#FFF6E6', sw: 14 })}${dzT(0, 58, '1999년 · 영화', 34, '#C8501B', { w: 800, st: '#FFF6E6', sw: 8 })}</g>`;
   // 생각 풍선 속 지하실
   const kb = gfIn(t, s0 + 0.5, 2.6, 0.55), bx = 1180, by = 560, wob = 1 + 0.01 * Math.sin(t * 3) + 0.035 * dzBump(t, tMem, tMem + 0.15, tMem + 0.3, tMem + 0.7);
   if (kb > 0.01) { const S = clamp(kb, 0, 1.05) * wob, pk = dzBump(t, tPunch - 0.05, tPunch + 0.08, tPunch + 0.3, tPunch + 0.55), hit = dzBump(t, tPunch + 0.06, tPunch + 0.14, tPunch + 0.3, tPunch + 0.8), bob = Math.sin(t * 6) * 4;
@@ -67,16 +72,18 @@ EM.fcmemo = (t, lt, a) => { const s0 = emS0('fcmemo'), L1 = emL1('h1');
     if (kf > 0.01) inn += `<g opacity="${f1(clamp(kf, 0, 1))}">${shadow(-120, 206, 70, 0.4)}${shadow(120, 206, 70, 0.4)}${fcFighter(-110, 140 + bob, 1.5, 1, pk, '#8A8F98')}${fcFighter(120, 140 - bob, 1.5, -1, 0, '#6E7A86', hit)}</g>`;
     if (t > tPunch + 0.05 && t < tPunch + 0.6) { const u = (t - tPunch - 0.05) / 0.55; inn += `<g transform="translate(70 -10) scale(${f1(0.6 + 0.8 * u)})" opacity="${f1(1 - u)}"><path d="${Array.from({ length: 16 }, (_, i) => { const an = i * Math.PI / 8, rr = i % 2 ? 26 : 60; return `${i ? 'L' : 'M'}${f1(Math.cos(an) * rr)} ${f1(Math.sin(an) * rr)}`; }).join(' ')} Z" fill="#FFE14A" ${snK(5)}/></g>`; }
     inn += `</g><rect x="-430" y="-250" width="860" height="500" rx="90" fill="none" stroke="#F4ECD8" stroke-width="14"/>` + roChip(-280, -176, '지하실', kbs, { fs: 38, bg: '#F4ECD8' }) + roChip(240, -176, '스트레스받은 아저씨들', kf, { fs: 34, bg: '#F4ECD8' });
-    g += [[470, 640, 14], [540, 594, 22], [628, 548, 30]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${f1(r * clamp(kb * 1.6 - i * 0.2, 0, 1))}" fill="#F4ECD8"/>`).join('') + `<g transform="translate(${bx} ${by}) scale(${f1(S)})">${inn}</g>`; }
+    g += [[450, 590, 14], [530, 556, 22], [620, 520, 30]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${f1(r * clamp(kb * 1.6 - i * 0.2, 0, 1))}" fill="#F4ECD8"/>`).join('') + `<g transform="translate(${bx} ${by}) scale(${f1(S)})">${inn}</g>`; }
   g += roChip(bx, by + 300, '흔한 기억', gfIn(t, tMem), { fs: 40, bg: '#FFE14A' });
-  const zx = 320, zy = 955, zs = 0.8; g += shadow(zx, zy + 2, 80 * zs, 0.35) + emZ({ t, seed: 3, x: zx, y: zy, s: zs, turn: 0.4, look: [0.8, -0.4], ex: emEx(t < tPunch ? 'z멍' : 'z히죽'), pose: A2.pose({}) });
+  const zx = 330, zy = 905, zs = 0.8; g += fcSofa(zx, 880, 1.25, '#7FA0B8') + emZ({ t, seed: 3, x: zx, y: zy, s: zs, turn: 0.4, look: [0.8, -0.4], ex: emEx(t < tPunch ? 'z멍' : 'z히죽'), pose: A2.pose({ dy: 72, hL: [170, 400], hR: [232, 400], fL: [150, 534, 0], fR: [250, 534, 0] }) });
+  g += `<g transform="translate(${zx} ${f1(zy + (400 + 72 - 560) * zs + 8)})"><path d="M-46 -6 Q0 46 46 -6 Z" fill="#E5484D" ${snK(5)}/><path d="M-32 2 H32" stroke="#fff" stroke-width="6"/>${[-26, -8, 10, 28, -16, 4, 20].map((dx, i) => `<circle cx="${dx}" cy="${-10 - (i > 3 ? 16 : 0) - 3 * Math.abs(Math.sin(t * 3 + i))}" r="11" fill="#FFF6D8" stroke="#C8A060" stroke-width="3"/>`).join('')}</g>`;      // 팝콘 그릇
   const sh = gfShake(t, tPunch + 0.08, 8, 0.2);
   return { g, cam: [lerp(960, 990, emE(t, s0, L1.t1)) + sh[0], 540 + sh[1], lerp(1, 1.05, emE(t, s0, L1.t1))] }; };
 
 /* h2: 월급날 카드값이 빠져나가는 알림 → 영화를 다시 튼다 → 뼈가 시리게 꽂히는 대사 */
 EM.fcpay = (t, lt, a) => { const s0 = emS0('fcpay'), L2 = emL1('h2');
   const tAd = dzAt('h2', ['어른'], 0.1), tPay = dzAt('h2', ['월급'], 0.2), tCard = dzAt('h2', ['카드값', '카드'], 0.28), tOut = dzAt('h2', ['빠져'], 0.36), tScr = dzAt('h2', ['화면'], 0.44), tRe = dzAt('h2', ['다시'], 0.56), tBone = dzAt('h2', ['뼈가', '뼈'], 0.68), tHit = dzAt('h2', ['꽂히', '꽂'], 0.84), tLine = dzAt('h2', ['대사', '데서'], 0.92);
-  let g = fcBg('url(#fcNight)') + `<rect x="-400" y="900" width="2720" height="500" fill="#14121E"/><path d="M-400 900 H2320" stroke="#2E2A44" stroke-width="6"/>`;
+  let g = fcHome(t, { win: [70, 170, 300, 250], plant: 1840, lamp: 860 }) + `<g transform="translate(660 300)"><rect x="-90" y="-100" width="180" height="190" rx="10" fill="#fff" ${snK(6)}/><rect x="-90" y="-100" width="180" height="44" rx="8" fill="#E5484D"/>${dzT(0, -66, '12월', 26, '#fff')}${dzT(0, 40, '25', 76, '#2A2A2A')}<circle cx="0" cy="14" r="58" fill="none" stroke="#E5484D" stroke-width="6" opacity="${f1(gfIn(t, dzAt('h2', ['월급'], 0.2)))}"/>${dzT(0, 78, '월급날', 22, '#E5484D', { w: 800 })}</g>`;
+  const dimR = emE(t, dzAt('h2', ['다시'], 0.56) - 0.2, dzAt('h2', ['다시'], 0.56) + 0.3); if (dimR > 0.01) g += `<rect x="-400" y="-300" width="2720" height="1680" fill="#1A1430" opacity="${f1(0.42 * dimR)}"/>`;      // 불을 낮추고 영화를 튼다
   // 알림 창: 월급 + 카드값이 줄줄이 빠져나간다(뒤에 나올 카탈로그 값과 같은 숫자)
   const rows = [['월급', '+3,100,000', '#3DD68C', tPay], ['카드 대금', '-1,290,000', '#FF6A5A', tCard], ['할부', '-480,000', '#FF6A5A', tCard + 0.22], ['할부', '-350,000', '#FF6A5A', tOut], ['할부', '-210,000', '#FF6A5A', tOut + 0.2], ['할부', '-640,000', '#FF6A5A', tOut + 0.4]];
   const kw = gfIn(t, tPay - 0.3) * (1 - emE(t, tRe - 0.3, tRe + 0.05)), W = 720, H = 560;
@@ -104,7 +111,7 @@ EM.fcpay = (t, lt, a) => { const s0 = emS0('fcpay'), L2 = emL1('h2');
 /* h3: 대사 — 싫어하는 일 → 번 돈 → 필요 없는 물건 → 잘 보이려고 → 다시 처음으로(쳇바퀴) */
 EM.fcquote = (t, lt, a) => { const s0 = emS0('fcquote'), L3 = emL1('h3');
   const T = [dzAt('h3', ['싫어하는', '싫어'], 0.12), dzAt('h3', ['돈으로', '번'], 0.3), dzAt('h3', ['필요도', '필요'], 0.46), dzAt('h3', ['마음에', '마음'], 0.66)], tBuy = dzAt('h3', ['사며'], 0.56), tPpl = dzAt('h3', ['사람들'], 0.78), tShow = dzAt('h3', ['보이려', '잘'], 0.9), tLoop = L3.t1 - 0.2;
-  let g = fcBg('#17141C') + `<rect x="-400" y="-300" width="2720" height="1680" fill="url(#fcVig)"/>` + fcScratch(t, 3, 0.18);
+  let g = fcBg('#F3E6CA') + `<rect x="-400" y="-300" width="2720" height="380" fill="#2A2420"/><rect x="-400" y="1010" width="2720" height="400" fill="#2A2420"/>` + Array.from({ length: 30 }, (_, i) => `<rect x="${-180 + i * 78 - ((t * 60) % 78)}" y="24" width="40" height="28" rx="6" fill="#F3E6CA"/><rect x="${-180 + i * 78 - ((t * 60) % 78)}" y="1032" width="40" height="28" rx="6" fill="#F3E6CA"/>`).join('') + `<circle cx="960" cy="520" r="900" fill="#FFF8E6" opacity=".5"/>`;
   g += `<g opacity="${f1(gfIn(t, s0 + 0.2) * 0.9)}">${dzT(210, 330, '“', 240, '#C8201B', { serif: 1 })}${dzT(1720, 800, '”', 240, '#C8201B', { serif: 1 })}</g>`;
   const X = [330, 760, 1190, 1620], Y = 440, lab = ['싫어하는 일', '번 돈', '필요 없는 물건', '잘 보이려고'], col = ['#B8C4D0', '#F2D27A', '#E8B4C8', '#C9B8F0'];
   const icon = i => i === 0 ? `<rect x="-70" y="-10" width="140" height="70" rx="6" fill="#E9EEF4" ${snK(5)}/><rect x="-60" y="-30" width="120" height="24" rx="4" fill="#fff" ${snK(4)}/><rect x="-50" y="-50" width="100" height="24" rx="4" fill="#fff" ${snK(4)}/><g transform="translate(40 -92)"><path d="M-46 10 Q-50 -22 -16 -22 Q-8 -44 18 -36 Q46 -38 44 -8 Q60 4 46 18 H-40 Q-56 18 -46 10 Z" fill="#7A8494" ${snK(4)}/>${[-24, 0, 24].map(dx => `<path d="M${dx} 30 l-6 16" stroke="#6FA8DC" stroke-width="6" stroke-linecap="round"/>`).join('')}</g>`
@@ -113,12 +120,12 @@ EM.fcquote = (t, lt, a) => { const s0 = emS0('fcquote'), L3 = emL1('h3');
     : [-60, 0, 60].map((dx, j) => `<circle cx="${dx}" cy="${10 + (j === 1 ? -12 : 0)}" r="30" fill="#D6D2DC" ${snK(5)}/><path d="M${dx - 12} ${8 + (j === 1 ? -12 : 0)} h8 M${dx + 4} ${8 + (j === 1 ? -12 : 0)} h8" stroke="#141414" stroke-width="5" stroke-linecap="round"/>`).join('') + `<g transform="translate(0 -70)"><path d="M0 18 C-50 -14 -26 -52 0 -28 C26 -52 50 -14 0 18 Z" fill="#FF6A8A" ${snK(4)}/></g>`;
   X.forEach((x, i) => { const k = gfIn(t, T[i]); if (k <= 0.01) return; const on = t < (T[i + 1] || 1e9) ? 1 : 0.88, hi = i === 3 && t > tShow ? 1 : 0;
     g += `<g transform="translate(${x} ${Y}) scale(${f1(k)})" opacity="${f1(on)}"><rect x="-165" y="-140" width="330" height="280" rx="22" fill="${col[i]}" ${snK(7)}/><g transform="translate(0 -20)">${icon(i)}</g>${dzT(0, 112, lab[i], 38, '#1E1A24')}</g>`;
-    if (i < 3) { const ka = prog(t, T[i + 1] - 0.15, T[i + 1] + 0.1); if (ka > 0.01) g += `<path d="M${x + 175} ${Y} H${f1(x + 175 + 80 * ka)}" stroke="#F4ECD8" stroke-width="12" stroke-linecap="round"/>` + (ka > 0.9 ? `<path d="M${x + 250} ${Y - 18} l26 18 l-26 18 Z" fill="#F4ECD8"/>` : ''); }
+    if (i < 3) { const ka = prog(t, T[i + 1] - 0.15, T[i + 1] + 0.1); if (ka > 0.01) g += `<path d="M${x + 175} ${Y} H${f1(x + 175 + 80 * ka)}" stroke="#5A4632" stroke-width="12" stroke-linecap="round"/>` + (ka > 0.9 ? `<path d="M${x + 250} ${Y - 18} l26 18 l-26 18 Z" fill="#5A4632"/>` : ''); }
     if (hi) g += gfTwinkle(t, x + 120, Y - 120, 18, 2, '#FFE14A'); });
   // 쳇바퀴: 마지막 카드에서 처음 카드로 돌아오는 화살표 + 그 위를 도는 작은 제로
   const kl = prog(t, tShow + 0.1, tShow + 0.9);
   if (kl > 0.01) { const pts = []; for (let i = 0; i <= 40 * kl; i++) { const u = i / 40; pts.push([lerp(1620, 330, u), 610 + 150 * Math.sin(u * Math.PI)]); }
-    g += `<path d="M${pts.map(p => p.map(f1).join(' ')).join(' L')}" fill="none" stroke="#FFE14A" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 22"/>` + (kl > 0.97 ? `<path d="M330 604 l-20 -36 l40 0 Z" fill="#FFE14A" transform="rotate(180 330 590)"/>` : '') + roChip(975, 830, '다시 처음으로', gfIn(t, tShow + 0.6), { fs: 34, bg: '#FFE14A' }); }
+    g += `<path d="M${pts.map(p => p.map(f1).join(' ')).join(' L')}" fill="none" stroke="#E5484D" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 22"/>` + (kl > 0.97 ? `<path d="M330 604 l-20 -36 l40 0 Z" fill="#E5484D" transform="rotate(180 330 590)"/>` : '') + roChip(975, 830, '다시 처음으로', gfIn(t, tShow + 0.6), { fs: 34, bg: '#FFE14A' }); }
   const ru = ((t - s0) * 0.16) % 1, rx = ru < 0.5 ? lerp(330, 1620, ru * 2) : lerp(1620, 330, (ru - 0.5) * 2), ry = ru < 0.5 ? Y - 172 : 610 + 150 * Math.sin((ru - 0.5) * 2 * Math.PI) - 10;
   if (t > T[3] + 0.2) g += `<g transform="translate(${f1(rx)} ${f1(ry)}) scale(${ru < 0.5 ? 1 : -1} 1)">${snMini(0, 0, 0.7, { col: '#F4F4F8', arm: 0.3 + 0.3 * Math.sin(t * 14), leg: Math.sin(t * 14) })}</g>`;
   return { g, cam: [960, 540, lerp(1, 1.03, emE(t, s0, L3.t1))] }; };
@@ -127,7 +134,8 @@ EM.fcquote = (t, lt, a) => { const s0 = emS0('fcquote'), L3 = emL1('h3');
 EM.fcnone = (t, lt, a) => { const s0 = emS0('fcnone'), L4 = emL1('h4'), L5 = emL1('h5');
   const tName = dzAt('h4', ['이름'], 0.6), tNo = dzAt('h4', ['나오지', '않습'], 0.85), tCo = dzAt('h5', ['자동차', '대기업'], 0.22), tCalc = dzAt('h5', ['보상금', '계산'], 0.45), tPlain = dzAt('h5', ['평범'], 0.62), tWc = dzAt('h5', ['화이트', '칼라'], 0.75);
   const back = emE(t, tPlain - 0.3, tPlain + 0.6), fl = 0.9 + 0.1 * (stR(Math.floor(t * 12), 5) > 0.93 ? 0 : 1);
-  let g = fcBg('url(#fcOffice)') + Array.from({ length: 4 }, (_, i) => `<rect x="${-100 + i * 560}" y="40" width="380" height="26" rx="13" fill="#F6FFF0" opacity="${f1(fl)}" stroke="#7E8C76" stroke-width="4"/>`).join('') + `<rect x="-400" y="830" width="2720" height="600" fill="#8E9C86"/><path d="M-400 830 H2320" stroke="#6E7C68" stroke-width="6"/>`;
+  let g = fcBg('url(#fcOffice)') + Array.from({ length: 4 }, (_, i) => `<rect x="${-100 + i * 560}" y="40" width="380" height="26" rx="13" fill="#F6FFF0" opacity="${f1(fl)}" stroke="#7E8C76" stroke-width="4"/>`).join('') + `<rect x="-400" y="830" width="2720" height="600" fill="#A8B89E"/><path d="M-400 830 H2320" stroke="#7E8C76" stroke-width="6"/>` + `<rect x="1080" y="110" width="300" height="230" rx="8" fill="#CFE6F2" ${snK(6)}/>` + Array.from({ length: 8 }, (_, i) => `<path d="M1084 ${136 + i * 26} H1376" stroke="#9FB4C0" stroke-width="8"/>`).join('') + gfClock(330, 200, 56, 9, 12) + gfPlant(90, 830, 0.7, t) + `<rect x="1730" y="560" width="170" height="270" rx="8" fill="#9AA8B4" ${snK(6)}/>` + [0, 1, 2].map(i => `<rect x="1750" y="${580 + i * 84}" width="130" height="66" rx="6" fill="#B8C4CE" ${snK(4)}/><rect x="1800" y="${606 + i * 84}" width="30" height="10" rx="4" fill="#5A6470"/>`).join('');
+  for (let c = 0; c < 6; c++) { const x = 120 + c * 300, y = 640; if (Math.abs(x - 760) < 200) continue; g += `<g opacity="${f1(1 - back * 0.3)}">${snMini(x, y - 50, 0.95, { col: '#F4F4F8', arm: 0.15 + 0.1 * Math.max(0, Math.sin(t * 9 + c)) })}<rect x="${x - 86}" y="${y - 38}" width="172" height="66" rx="6" fill="#B9A586" ${snK(5)}/></g>`; }      // 처음부터 일하는 동료들
   // 뒤로 빠지면 보이는 똑같은 책상들
   if (back > 0.01) for (let r = 0; r < 2; r++) for (let c = 0; c < 7; c++) { const x = -60 + c * 330 + r * 160, y = 640 + r * 120, s = 0.9 + r * 0.15;
     g += `<g opacity="${f1(back)}">${snMini(x, y - 54 * s, s, { col: '#F4F4F8', arm: 0.15 })}<rect x="${x - 90 * s}" y="${y - 40 * s}" width="${180 * s}" height="${70 * s}" rx="6" fill="#B9A586" ${snK(5)}/></g>`; }
@@ -153,8 +161,8 @@ EM.fcnone = (t, lt, a) => { const s0 = emS0('fcnone'), L4 = emL1('h4'), L5 = emL
 EM.fccat = (t, lt, a) => { const s0 = emS0('fccat'), L6 = emL1('h6'), L7 = emL1('h7');
   const tIns = dzAt('h6', ['불면증', '불면'], 0.1), tToi = dzAt('h6', ['변기'], 0.3), tCat = dzAt('h6', ['카탈로그', '이케아'], 0.45), tDish = dzAt('h6', ['식기'], 0.58), tSofa = dzAt('h6', ['소파'], 0.65), tOrd = dzAt('h6', ['주문'], 0.75), tVoid = dzAt('h6', ['공허', '공호'], 0.88);
   const tSet = dzAt('h7', ['식기', '세트'], 0.25), tMe = dzAt('h7', ['나를'], 0.5), tExp = dzAt('h7', ['표현'], 0.7);
-  let g = fcBg('url(#fcBath)') + Array.from({ length: 16 }, (_, i) => `<path d="M${-200 + i * 150} -100 V820" stroke="#3A4A62" stroke-width="3"/>`).join('') + Array.from({ length: 7 }, (_, i) => `<path d="M-400 ${i * 130} H2320" stroke="#3A4A62" stroke-width="3"/>`).join('') + `<rect x="-400" y="820" width="2720" height="600" fill="#1E2838"/><path d="M-400 820 H2320" stroke="#4A5A72" stroke-width="6"/>`;
-  g += `<rect x="150" y="150" width="240" height="200" rx="12" fill="#0C1426" stroke="#4A5A72" stroke-width="8"/><circle cx="300" cy="220" r="34" fill="#FFF3C4"/><circle cx="318" cy="208" r="30" fill="#0C1426"/>` + roChip(270, 410, '새벽 3:12', gfIn(t, tIns), { fs: 38, bg: '#BFEFFF' });
+  let g = fcBg('url(#fcBath)') + Array.from({ length: 16 }, (_, i) => `<path d="M${-200 + i * 150} -100 V820" stroke="#A8C8DC" stroke-width="4"/>`).join('') + Array.from({ length: 7 }, (_, i) => `<path d="M-400 ${i * 130} H2320" stroke="#A8C8DC" stroke-width="4"/>`).join('') + `<rect x="-400" y="820" width="2720" height="600" fill="#E6EEF2"/><path d="M-400 820 H2320" stroke="#7E9AB0" stroke-width="6"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M${-200 + i * 200} 820 L${-400 + i * 240} 1100" stroke="#C8D6DE" stroke-width="4"/>`).join('') + `<circle cx="700" cy="120" r="330" fill="url(#fcBulb)" opacity=".75"/><rect x="640" y="40" width="120" height="40" rx="14" fill="#FFF3C4" ${snK(5)}/>` + `<path d="M920 380 H1060" stroke="#9AA6B4" stroke-width="10" stroke-linecap="round"/><rect x="930" y="380" width="60" height="170" rx="10" fill="#F2B8C6" ${snK(5)}/>`;
+  g += `<rect x="150" y="150" width="240" height="200" rx="12" fill="#2A3A6A" stroke="#FFFFFF" stroke-width="12"/><circle cx="300" cy="220" r="34" fill="#FFF3C4"/><circle cx="318" cy="208" r="30" fill="#2A3A6A"/>` + roChip(270, 410, '새벽 3:12', gfIn(t, tIns), { fs: 38, bg: '#BFEFFF' });
   // 변기(뚜껑 닫힘) → 제로(앉음) → 손에 든 카탈로그
   const zx = 700, zy = 965, zs = 0.95;
   g += `<rect x="${zx - 175}" y="590" width="350" height="290" rx="18" fill="#E8EEF4" ${snK(6)}/><rect x="${zx - 190}" y="570" width="380" height="34" rx="10" fill="#F4F8FB" ${snK(6)}/><rect x="${zx - 160}" y="620" width="34" height="14" rx="5" fill="#9AA6B4" ${snK(3)}/><path d="M${zx - 150} 880 Q${zx} 920 ${zx + 150} 880 L${zx + 110} 960 H${zx - 110} Z" fill="#E8EEF4" ${snK(6)}/><ellipse cx="${zx}" cy="880" rx="160" ry="26" fill="#F4F8FB" ${snK(6)}/>`;
@@ -198,10 +206,10 @@ EM.fcapt = (t, lt, a) => { const s0 = emS0('fcapt'), L8 = emL1('h8');
     g += roChip(1560, 200, '할부 잔여: 36개월', gfIn(t, tLove), { fs: 36, bg: '#FFE14A' }) + roStamp(1080, 180, 0.9, '완벽한 집', clamp((t - tPerf) / 0.3, 0, 1), '#2E8A5A', -6, '#F3FFF6'); }
   if (boom) { // 하얀 섬광 → 불덩이 → 연기
     const fr = 200 + 1400 * Math.sqrt(bu), op = 1 - emE(t, tBoom + 0.5, tGone + 0.3);
-    if (bu >= 0.35) g += fcBg('#1A1418') + `<rect x="-400" y="800" width="2720" height="600" fill="#2A2224"/>`;
+    if (bu >= 0.35) g += fcBg('#C9A89A') + `<rect x="-400" y="800" width="2720" height="600" fill="#8A7268"/>`;
     g += `<circle cx="900" cy="560" r="${f1(fr)}" fill="url(#fcFire)" opacity="${f1(op)}"/><g transform="translate(900 560) scale(${f1(0.5 + 2.2 * Math.sqrt(bu))})" opacity="${f1(op)}"><path d="${Array.from({ length: 24 }, (_, i) => { const an = i * Math.PI / 12, rr = i % 2 ? 90 : 210 + 30 * stR(i, 2); return `${i ? 'L' : 'M'}${f1(Math.cos(an) * rr)} ${f1(Math.sin(an) * rr)}`; }).join(' ')} Z" fill="#FFE14A" ${snK(8)}/></g>`;
     g += Array.from({ length: 14 }, (_, i) => { const an = stR(i, 3) * 6.283, d = 900 * bu * (0.5 + stR(i, 4)), x = 900 + Math.cos(an) * d, y = 560 + Math.sin(an) * d * 0.7 + 600 * bu * bu; return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(20 + 30 * stR(i, 5))}" height="${f1(14 + 20 * stR(i, 6))}" fill="${['#8FA6B8', '#C99A64', '#E9DCC2', '#F6E6B8'][i % 4]}" ${snK(4)} transform="rotate(${f1(t * 400 * (stR(i, 7) - 0.5))} ${f1(x)} ${f1(y)})" opacity="${f1(1 - bu * 0.6)}"/>`; }).join('');
-    g += Array.from({ length: 12 }, (_, i) => `<circle cx="${f1(300 + i * 130 + 30 * Math.sin(t + i))}" cy="${f1(820 - sm * (200 + 260 * stR(i, 8)))}" r="${f1(80 + 140 * sm)}" fill="#3A3438" opacity="${f1(0.85 * sm)}"/>`).join('');
+    g += Array.from({ length: 12 }, (_, i) => `<circle cx="${f1(300 + i * 130 + 30 * Math.sin(t + i))}" cy="${f1(820 - sm * (200 + 260 * stR(i, 8)))}" r="${f1(80 + 140 * sm)}" fill="#6E6066" opacity="${f1(0.8 * sm)}"/>`).join('');
     // 할부 꼬리표만 살아남아 천천히 내려온다(타 버린 가장자리)
     const kd = emE(t, tGone, L8.t1 + 0.8); g += `<g transform="translate(${f1(1560 - 260 * kd)} ${f1(200 + 420 * kd)}) rotate(${f1(-8 * Math.sin(t * 3))})">${roChip(0, 0, '할부 잔여: 36개월', 1, { fs: 36, bg: '#E8D27A' })}</g>`;
     if (t < tBoom + 0.12) g += `<rect x="-400" y="-300" width="2720" height="1680" fill="#FFFFFF" opacity="${f1(1 - (t - tBoom) / 0.12)}"/>`; }
@@ -211,9 +219,9 @@ EM.fcapt = (t, lt, a) => { const s0 = emS0('fcapt'), L8 = emL1('h8');
 /* h9: 잿더미 앞 — 출장에서 돌아온 제로, 인생 카드가 뒤집히고, 연기 속에서 그림자가 일어선다 */
 EM.fcash = (t, lt, a) => { const s0 = emS0('fcash'), L9 = emL1('h9');
   const tAsh = dzAt('h9', ['잿더미', '제덤', '잿'], 0.18), tLife = dzAt('h9', ['인생'], 0.42), tFlip = dzAt('h9', ['뒤집어', '뒤집'], 0.56), tMan = dzAt('h9', ['남자'], 0.66), tCome = dzAt('h9', ['등장'], 0.92);
-  let g = fcBg('url(#fcAsh)') + `<rect x="-400" y="860" width="2720" height="500" fill="#2E2A2E"/>`;
+  let g = fcBg('url(#fcAsh)') + `<circle cx="1500" cy="420" r="140" fill="#FFE2A8" opacity=".85"/>` + gfHill(820, 60, 900, '#B88A98', 0) + `<rect x="-400" y="860" width="2720" height="500" fill="#6A5660"/><path d="M-400 860 H2320" stroke="#4A3A44" stroke-width="6"/>`;
   g += `<path d="M700 870 L780 720 L840 780 L900 660 L980 760 L1060 700 L1140 800 L1240 740 L1320 870 Z" fill="#1E1A1E" ${snK(6)}/>` + [[820, 760], [960, 700], [1100, 760], [1240, 790]].map(([x, y], i) => `<path d="M${x} ${y} l${30 + 10 * i} -40" stroke="#141414" stroke-width="12" stroke-linecap="round"/>`).join('');
-  g += Array.from({ length: 10 }, (_, i) => { const u = ((t - s0) * 0.12 + i / 10) % 1; return `<circle cx="${f1(760 + i * 60 + 60 * Math.sin(t * 0.7 + i))}" cy="${f1(760 - u * 760)}" r="${f1(60 + 120 * u)}" fill="#4A444A" opacity="${f1(0.5 * (1 - u))}"/>`; }).join('');
+  g += Array.from({ length: 10 }, (_, i) => { const u = ((t - s0) * 0.12 + i / 10) % 1; return `<circle cx="${f1(760 + i * 60 + 60 * Math.sin(t * 0.7 + i))}" cy="${f1(760 - u * 760)}" r="${f1(60 + 120 * u)}" fill="#8A7A88" opacity="${f1(0.45 * (1 - u))}"/>`; }).join('');
   // 그림자가 연기 속에서 일어선다
   const km = emE(t, tMan - 0.3, tMan + 0.5), shx = 1430, shy = 955;
   g += fcShadow(shx, shy + 160 * (1 - km), 1.05, t, km, { grin: emE(t, tMan, tCome) });
@@ -232,7 +240,7 @@ EM.fcash = (t, lt, a) => { const s0 = emS0('fcash'), L9 = emL1('h9');
 /* h10: 왜 폭력과 파괴로? — 필름 띠의 칸이 주먹 · 폭발로 채워진다. 감독은 이름표만 */
 EM.fcwhy = (t, lt, a) => { const s0 = emS0('fcwhy'), L10 = emL1('h10');
   const tWhy = dzAt('h10', ['도대체', '왜'], 0.05), tDir = dzAt('h10', ['핀처', '감독'], 0.28), tVio = dzAt('h10', ['폭력'], 0.6), tDes = dzAt('h10', ['파괴'], 0.7), tFill = dzAt('h10', ['채워'], 0.82);
-  let g = fcBg('#141218') + `<rect x="-400" y="-300" width="2720" height="1680" fill="url(#fcVig)"/>`;
+  let g = fcBg('#6A2A2C') + `<rect x="160" y="300" width="1600" height="440" fill="#F3E6CA" opacity=".18"/>` + [0, 1].map(side => `<g transform="translate(${side ? 1920 : 0} 0) scale(${side ? -1 : 1} 1)"><path d="M-100 -40 H300 Q240 300 280 600 Q230 820 300 1120 H-100 Z" fill="#C8323A" ${snK(7)}/>${[60, 140, 220].map(x => `<path d="M${x} -40 Q${x - 30} 400 ${x + 10} 1120" stroke="#8A1E26" stroke-width="10" fill="none"/>`).join('')}</g>`).join('') + `<path d="M-100 -40 H2020 V70 Q960 130 -100 70 Z" fill="#A82830" ${snK(7)}/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${120 + i * 210} 1080 v-110 q0 -30 30 -30 h120 q30 0 30 30 v110" fill="#8A2A30" ${snK(6)}/>`).join('');
   const sx = -((t - s0) * 14), FY = 520;
   g += `<g transform="translate(${f1(sx)} 0)"><rect x="-200" y="${FY - 170}" width="2600" height="340" fill="#1E1C22" ${snK(6)}/>` + Array.from({ length: 34 }, (_, i) => `<rect x="${-180 + i * 78}" y="${FY - 152}" width="40" height="26" rx="5" fill="#0A0A0C"/><rect x="${-180 + i * 78}" y="${FY + 126}" width="40" height="26" rx="5" fill="#0A0A0C"/>`).join('');
   const fr = [['폭력', tVio], ['파괴', tDes], ['?', tFill], ['?', tFill + 0.25]];
@@ -250,14 +258,14 @@ EM.fcwhy = (t, lt, a) => { const s0 = emS0('fcwhy'), L10 = emL1('h10');
 /* h11: 보드리야르와 융이 제로의 머릿속을 해부한다 — 위층(착한 회사원) / 지하실(갇힌 그림자) */
 EM.fcphil = (t, lt, a) => { const s0 = emS0('fcphil'), L11 = emL1('h11');
   const tB = dzAt('h11', ['보드리야르', '보드리', '장'], 0.08), tJ = dzAt('h11', ['융'], 0.2), tCut = dzAt('h11', ['해부', '해보'], 0.36), tTy = dzAt('h11', ['타일러'], 0.44), tMad = dzAt('h11', ['폭력광', '미친'], 0.52), tNot = dzAt('h11', ['아니라'], 0.58), tSup = dzAt('h11', ['억눌려', '억눌'], 0.74), tDang = dzAt('h11', ['위험'], 0.84), tNat = dzAt('h11', ['본성'], 0.9);
-  let g = fcBg('#1E1A26') + `<rect x="-400" y="860" width="2720" height="500" fill="#16121C"/>`;
+  let g = fcBg('#EADFC8') + [80, 1520].map(x => `<rect x="${x}" y="130" width="320" height="700" rx="8" fill="#9A6A42" ${snK(7)}/>` + [0, 1, 2, 3].map(r => `<path d="M${x} ${300 + r * 170} H${x + 320}" stroke="#141414" stroke-width="7"/>` + Array.from({ length: 7 }, (_, i) => `<rect x="${x + 18 + i * 42}" y="${300 + r * 170 - 120 + (i % 3) * 8}" width="32" height="${120 - (i % 3) * 8}" rx="4" fill="${['#C8501B', '#2E5C9A', '#3E7A4A', '#E8B84A', '#7A4A8A'][(i + r) % 5]}" ${snK(3)}/>`).join('')).join('')).join('') + `<rect x="-400" y="860" width="2720" height="500" fill="#B88A5E"/><path d="M-400 860 H2320" stroke="#8A623C" stroke-width="6"/>`;
   // 머리 단면 그림
   const kh = gfIn(t, s0 + 0.25, 2.4, 0.5), op = emE(t, tCut - 0.1, tCut + 0.5), HX = 960, HY = 450, R = 320;
-  if (kh > 0.01) { let inn = `<clipPath id="fcHead"><circle cx="0" cy="0" r="${R}"/></clipPath><g clip-path="url(#fcHead)"><rect x="-${R}" y="-${R}" width="${2 * R}" height="${R + 30}" fill="#DCE6CC"/><rect x="-${R}" y="30" width="${2 * R}" height="${R}" fill="#0E0B14"/>` +
+  if (kh > 0.01) { let inn = `<clipPath id="fcHead"><circle cx="0" cy="0" r="${R}"/></clipPath><g clip-path="url(#fcHead)"><rect x="-${R}" y="-${R}" width="${2 * R}" height="${R + 30}" fill="#DCE6CC"/><rect x="-${R}" y="30" width="${2 * R}" height="${R}" fill="#6A5478"/>` +
       `<path d="M-${R} 30 H${R}" stroke="#141414" stroke-width="10"/>` + snMini(-10, -16, 1.1, { col: '#F4F4F8', arm: 0.2 }) + `<rect x="-120" y="-20" width="240" height="40" rx="6" fill="#C9B391" ${snK(5)}/>` +
-      dzT(0, -210, '위층 · 착한 회사원', 30, '#3A4A30', { w: 800 });
+      `<g opacity="${f1(op)}">${dzT(0, -210, '위층 · 착한 회사원', 30, '#3A4A30', { w: 800 })}</g>`;
     const push = dzBump(t, tSup, tSup + 0.15, tSup + 0.5, tSup + 1.2) + 0.4 * Math.max(0, Math.sin(t * 9)) * (t > tSup ? 1 : 0);
-    inn += fcShadow(20, 290, 0.48, t, op, { grin: 1 }) + Array.from({ length: 9 }, (_, i) => `<path d="M${-200 + i * 50} 50 V${R}" stroke="#7A7A88" stroke-width="10" transform="translate(${f1((i % 2 ? 1 : -1) * 3 * push)} 0)"/>`).join('') + `<path d="M-220 60 H220" stroke="#7A7A88" stroke-width="12"/>` + dzT(-160, 110, '지하실', 30, '#A68CFF', { w: 800 }) + `</g>`;
+    inn += fcShadow(20, 290, 0.48, t, op, { grin: 1 }) + Array.from({ length: 9 }, (_, i) => `<path d="M${-200 + i * 50} 50 V${R}" stroke="#7A7A88" stroke-width="10" transform="translate(${f1((i % 2 ? 1 : -1) * 3 * push)} 0)"/>`).join('') + `<path d="M-220 60 H220" stroke="#7A7A88" stroke-width="12"/>` + `<g opacity="${f1(op)}">${dzT(-160, 110, '지하실', 30, '#E6DCFF', { w: 800 })}</g></g>`;
     if (op < 0.99) inn += `<g opacity="${f1(1 - op)}"><circle cx="0" cy="0" r="${R}" fill="#FFFFFF"/><circle cx="-62" cy="20" r="18" fill="#141414"/><circle cx="62" cy="20" r="18" fill="#141414"/><path d="M-26 110 Q0 122 26 110" fill="none" ${snK(8)}/></g>`;      // 해부 전: 제로의 큰 얼굴
     inn += `<circle cx="0" cy="0" r="${R}" fill="none" ${snK(12)}/><path d="M-${R + 30} 30 H${R + 30}" stroke="#FFE14A" stroke-width="6" stroke-dasharray="14 12" opacity="${f1(op)}"/>`;
     g += `<g transform="translate(${HX} ${HY}) scale(${f1(kh)})">${inn}</g>`; }
@@ -272,7 +280,7 @@ EM.fcphil = (t, lt, a) => { const s0 = emS0('fcphil'), L11 = emL1('h11');
 /* h12: 제목 카드(채널 이름은 여기에만) */
 EM.fctitle = (t, lt, a) => { const s0 = emS0('fctitle'), t1 = s0 + 0.3, t2 = s0 + 0.85, t3 = s0 + 1.45, t4 = s0 + 1.85;
   const ink = (tk, inner) => t < tk ? '' : `<g transform="translate(960 0) scale(${f1((1 + 0.35 * (1 - clamp((t - tk) / 0.12, 0, 1))) * 100) / 100}) translate(-960 0)" opacity="${f1(clamp((t - tk) / 0.08, 0, 1))}">${inner}</g>`;
-  let g = fcBg('#0B0A10') + `<circle cx="960" cy="470" r="700" fill="url(#fcGlow)" opacity=".35"/>` + fcScratch(t, 5, 0.35) + ink(t1, dzBrush(960, 380, '필요도 없는 물건을 사려고', 92, '#F4ECD8')) + ink(t2, dzBrush(960, 560, '싫어하는 일을 하는 어른들', 118, '#F4ECD8'));
+  let g = fcBg('#4A1418') + `<circle cx="960" cy="470" r="760" fill="#8A2A2E" opacity=".55"/>` + fcScratch(t, 5, 0.35) + ink(t1, dzBrush(960, 380, '필요도 없는 물건을 사려고', 92, '#F4ECD8')) + ink(t2, dzBrush(960, 560, '싫어하는 일을 하는 어른들', 118, '#F4ECD8'));
   if (t >= t3) g += dzT(960, 690, '『파이트 클럽』 × 칼 융 · 보드리야르', 46, '#D8C9A2', { serif: 1, w: 700, op: clamp((t - t3) / 0.3, 0, 1) });
   if (t >= t4) g += `<g transform="translate(1500 820) rotate(-4) scale(${f1((1 + 1.2 * (1 - clamp((t - t4) / 0.12, 0, 1))) * 100) / 100})"><rect x="-150" y="-46" width="300" height="88" rx="10" fill="#C8201B"/>${dzT(0, 16, '제로의 세계', 44, '#FFF6E0', { ls: 4 })}</g>`;
   const sh = [gfShake(t, t1, 10, 0.25), gfShake(t, t2, 14, 0.3)].reduce((p, q) => [p[0] + q[0], p[1] + q[1]], [0, 0]); return { g, cam: [960 + sh[0], 540 + sh[1], 1] }; };

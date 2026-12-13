@@ -8,6 +8,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); B = '/home/claude/work/fc/bgm
 NOV = 'Instrumental only. No vocals, no choir, no humming, no spoken words, no voice samples.'
 TRACKS = {
     'cat': 'Bland, glossy showroom background music for a furniture catalog: soft lounge electric piano chords, light brushed drums, a gentle walking bass, smooth and sterile, pleasant but emotionally empty, mid-tempo, polished like a store commercial. It should sit quietly under a narrator. ' + NOV,
+    'gallery': 'Cool, minimal electronic underscore for a luxury showroom: soft synth arpeggios, glassy plucked notes, a clean light beat, sterile and elegant but hollow and slightly ironic, mid-tempo, bright tone. It should sit quietly under a narrator. ' + NOV,
+    'jung': 'Mysterious psychological underscore: warm low strings, a slow heartbeat-like bass pulse, sparse glassy celesta notes, uncanny and thoughtful but not horror, slow, quiet enough for a narrator. ' + NOV,
+    'grit': 'Raw industrial rock underscore: a heavy distorted drum loop, a gritty repeating bass riff, mechanical clanks, driving and tense, no lead melody, quiet enough for a narrator. ' + NOV,
+    'march': 'Cold mechanical underscore: a steady snare drum march pattern, low droning synth bass, metallic ticking, oppressive and robotic, perfectly regular, no melody. ' + NOV,
+    'guitar': 'Bittersweet late-night underscore: a clean electric guitar playing a slow, simple single-note melody with reverb and soft tremolo, warm bass notes underneath, sparse and hopeful after sadness, slow. ' + NOV,
     'pulse': 'Dark gritty underscore for a basement at night: a slow heavy electronic drum loop, a low distorted bass pulse, metallic clanks and hiss, tense and raw, industrial, no melody, steady and ominous, quiet enough for a narrator. ' + NOV,
 }
 from faster_whisper import WhisperModel

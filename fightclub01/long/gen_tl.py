@@ -7,6 +7,7 @@ from lines_fc import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
 GAP = {'h1': 0.7, 'h2': 0.6, 'h3': 1.1, 'h4': 0.7, 'h5': 0.4, 'h6': 0.9, 'h7': 0.9, 'h8': 0.9, 'h9': 1.6, 'h10': 0.9, 'h11': 0.8, 'h12': 0.9}
+GAP.update({'a0': 1.0, 'a1': 0.5, 'a3': 0.7, 'a6': 0.6, 'a8': 0.7, 'a9': 0.9, 'a12': 0.8, 'b0': 1.0, 'bs': 0.3, 'b1': 0.4, 'b2': 0.9, 'b3': 0.8, 'b5': 0.4, 'b7': 0.6, 'b8': 0.5, 'b10': 0.7, 'b11': 0.4, 'b12': 0.7, 'c0': 1.0, 'c1': 0.4, 'c3': 0.6, 'c4': 0.9, 'c5': 0.7, 'c6': 0.5, 'c8': 0.8, 'c10': 0.7, 'd0': 1.0, 'd1': 0.4, 'd2': 0.6, 'd3': 1.0, 'd5': 0.9, 'd7': 0.7, 'd8': 0.9, 'd9': 0.6, 'd10': 1.0, 'd11': 0.5, 'd12': 0.8})
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
