@@ -24,7 +24,7 @@ const bkPiece = (x, y, s, col = '#C9C9D2', o = {}) => `<g transform="translate($
 /* ---------- d1~d3: 인과율 — 톱니 · 붉은 실 · 말판 · 신의 손 · 시나리오 ---------- */
 EM.bkcause = (t, lt, a) => { const s0 = emS0('bkcause'), L1 = emL1('d1'), L2 = emL1('d2'), L3 = emL1('d3');
   const tRule = bkA('d1', ['절대'], 0.7), tOne = bkA('d1', ['하나의', '하나'], 0.5), tLaw = bkA('d2', ['인과율', '인과'], 0.4);
-  const tTrag = bkA('d3', ['비극'], 0.1), tBet = bkA('d3', ['배신'], 0.2), tKing = bkA('d3', ['왕이'], 0.35), tSac = bkA('d3', ['제물이', '제물'], 0.48), tHand = bkA('d3', ['신의', '손에'], 0.66), tScen = bkA('d3', ['시나리오'], 0.8);
+  const tTrag = bkA('d3', ['비극'], 0.1), tBet = bkA('d3', ['배신'], 0.2), tKing = bkA('d3', ['왕이'], 0.35), tSac = bkA('d3', ['제물이', '제물', '재물'], 0.48), tHand = bkA('d3', ['신의', '손에'], 0.66), tScen = bkA('d3', ['시나리오'], 0.8);
   let g = bkNightBg(t, { storm: 1 });
   // 뒤의 큰 톱니(천천히 맞물려 돈다)
   const gk = emE(t, s0, s0 + 1.2);
@@ -61,8 +61,8 @@ EM.bkcause = (t, lt, a) => { const s0 = emS0('bkcause'), L1 = emL1('d1'), L2 = e
 
 /* ---------- d4~d7: 일식 · 갈라지는 길 · 흰 그림자가 무릎 꿇고 관리자 권한을 얻는다 ---------- */
 EM.bkeclipse = (t, lt, a) => { const s0 = emS0('bkeclipse'), L4 = emL1('d4'), L5 = emL1('d5'), L6 = emL1('d6'), L7 = emL1('d7');
-  const tEcl = bkA('d4', ['일식'], 0.3), tSplit = bkA('d4', ['갈립니다', '갈립'], 0.88), tGenius = bkA('d5', ['천재적인', '천재'], 0.05), tGriff = bkA('d5', ['그리피스는', '그리피스'], 0.3), tSys = bkA('d5', ['시스템'], 0.6), tKneel = bkA('d5', ['무릎을', '무릎'], 0.85);
-  const tDream = bkA('d6', ['꿈을', '꿈'], 0.05), tComr = bkA('d6', ['동료를', '동료'], 0.2), tSac = bkA('d6', ['제물로', '제물'], 0.3), tGive = bkA('d6', ['포기한', '포기'], 0.55), tRuler = bkA('d6', ['지배자'], 0.7), tFem = bkA('d6', ['페무토'], 0.85);
+  const tEcl = bkA('d4', ['일식', '일십', '1,'], 0.3), tSplit = bkA('d4', ['갈립니다', '갈립'], 0.88), tGenius = bkA('d5', ['천재적인', '천재'], 0.05), tGriff = bkA('d5', ['그리피스는', '그리피스'], 0.3), tSys = bkA('d5', ['시스템'], 0.6), tKneel = bkA('d5', ['무릎을', '무릎'], 0.85);
+  const tDream = bkA('d6', ['꿈을', '꿈'], 0.05), tComr = bkA('d6', ['동료를', '동료'], 0.2), tSac = bkA('d6', ['제물로', '제물', '재물'], 0.3), tGive = bkA('d6', ['포기한', '포기'], 0.55), tRuler = bkA('d6', ['지배자'], 0.7), tFem = bkA('d6', ['페무토', '페모토'], 0.85);
   const tComp = bkA('d7', ['타협해서', '타협'], 0.45), tRoute = bkA('d7', ['루트를', '루트'], 0.85);
   const red = emE(t, tEcl - 0.2, tEcl + 1.2);
   let g = `<rect x="-400" y="-300" width="2720" height="1680" fill="#0C0A0E"/><rect x="-400" y="-300" width="2720" height="1680" fill="${BK_RED}" opacity="${f1(0.10 * red)}"/><rect x="-400" y="-300" width="2720" height="1680" fill="url(#bkHatch)"/>`;
@@ -77,7 +77,7 @@ EM.bkeclipse = (t, lt, a) => { const s0 = emS0('bkeclipse'), L4 = emL1('d4'), L5
   const ZX = 560, ZY = 740, GX = 1360, GY = 740;
   if (sp > 0.05) { g += `<g opacity="${f1(sp)}">` + shadow(ZX, ZY + 2, 40, 0.4) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: 0.55, glow: 0.6, look: [0.6, -0.2], ex: emEx('z진지'), pose: A2.pose({}) }) + (t < tGive - 0.3 ? gfChipAt(t, tSplit, ZX, ZY - 370, '가츠', { size: 30, bg: '#E8E6DE' }) : '') + `</g>`; }
   const kneel = emE(t, tKneel - 0.2, tKneel + 0.3), dark = emE(t, tGive - 0.1, tGive + 0.7), rise = emE(t, tRuler - 0.2, tRuler + 0.8);
-  if (t >= tGriff - 0.3) { const gy = GY - 160 * rise; g += `<g opacity="${f1(gfIn(t, tGriff - 0.3, 2.6, 0.6) > 0 ? 1 : 0)}">` + shadow(GX, GY + 2, 40, 0.4 * (1 - rise)) + `<g transform="translate(${GX} ${f1(gy)}) scale(1 ${f1(1 - 0.3 * kneel * (1 - rise))}) translate(${-GX} ${f1(-gy)})">${bkShade(GX, gy, 0.55, dark > 0.5 ? '#0A0A0C' : '#F2F2EC')}</g>`;
+  if (t >= tGriff - 0.3) { const gy = GY - 160 * rise; g += `<g opacity="${f1(gfIn(t, tGriff - 0.3, 2.6, 0.6) > 0 ? 1 : 0)}">` + shadow(GX, GY + 2, 40, 0.4 * (1 - rise)) + `<g transform="translate(${GX} ${f1(gy)}) rotate(${f1(-14 * kneel * (1 - rise))}) scale(1 ${f1(1 - 0.42 * kneel * (1 - rise))}) translate(${-GX} ${f1(-gy)})">${bkShade(GX, gy, 0.55, dark > 0.5 ? '#0A0A0C' : '#F2F2EC')}</g>`;
     if (dark > 0.01 && dark < 0.99) g += `<g opacity="${f1(Math.sin(Math.PI * dark))}">${bkShade(GX, gy, 0.55, '#0A0A0C', 1)}</g>`;
     if (rise > 0.3) g += `<path d="M${GX - 32} ${f1(gy - 300)} L${GX - 32} ${f1(gy - 330)} L${GX - 14} ${f1(gy - 314)} L${GX} ${f1(gy - 338)} L${GX + 14} ${f1(gy - 314)} L${GX + 32} ${f1(gy - 330)} L${GX + 32} ${f1(gy - 300)} Z" fill="#F2C14E" ${BKK(4)} opacity="${f1(rise)}"/>`;
     g += `</g>`; g += gfChipAt(t, tGriff, GX, GY - 380 - 160 * rise, t < tFem ? '천재적인 리더 · 그리피스' : '고드 핸드 · 페무토', { size: 30, bg: t < tFem ? '#E8E6DE' : '#F2C14E' }); }
@@ -89,9 +89,9 @@ EM.bkeclipse = (t, lt, a) => { const s0 = emS0('bkeclipse'), L4 = emL1('d4'), L5
   // 승리 루트(d7): 금빛 길이 오른쪽 위 깃발로
   let ui = '';
   if (t >= tRoute - 0.6) { const u = emE(t, tRoute - 0.6, tRoute + 0.4); let d = ''; for (let j = 0; j <= 20; j++) { const v = j / 20 * u, x = lerp(GX, 1760, v), y = lerp(GY - 300, 140, v) - 60 * Math.sin(Math.PI * v); d += `${j ? 'L' : 'M'}${f1(x)} ${f1(y)} `; }
-    g += `<path d="${d}" stroke="#F2C14E" stroke-width="12" stroke-dasharray="24 14" fill="none"/>`; if (u > 0.95) g += `<g transform="translate(1760 140)"><path d="M0 0 V-90" stroke="#E8E2D0" stroke-width="6"/><path d="M0 -90 L60 -72 L0 -54 Z" fill="#F2C14E"/></g>` + gfChipAt(t, tRoute + 0.35, 1600, 240, '가장 확실한 승리 루트', { size: 30, bg: '#F2E2B0' }); }
+    g += `<path d="${d}" stroke="#F2C14E" stroke-width="12" stroke-dasharray="24 14" fill="none"/>`; if (u > 0.95) g += `<g transform="translate(1760 140)"><path d="M0 0 V-90" stroke="#E8E2D0" stroke-width="6"/><path d="M0 -90 L60 -72 L0 -54 Z" fill="#F2C14E"/></g>` + gfChipAt(t, tRoute + 0.35, 1640, 300, '가장 확실한 승리 루트', { size: 30, bg: '#F2E2B0' }); }
   if (t >= tComp) ui += gfChipAt(t, tComp, 1360, 300, '타협', { size: 40, bg: '#F2C8CC' });
-  ui += bkSys(560, 430, 640, gfIn(t, tGive - 0.2) * gfOut(t, L7.t0 + 0.1), [['그리피스 → 인간성 포기', '#FF8A90'], ['관리자 권한 획득', '#F2C14E']]);
+  ui += bkSys(900, 760, 640, gfIn(t, tGive - 0.2) * gfOut(t, L7.t0 + 0.1), [['그리피스 → 인간성 포기', '#FF8A90'], ['관리자 권한 획득', '#F2C14E']]);
   const k = emE(t, s0, L7.t1);
   return { g, over: ui + bkHudAll(t), cam: [lerp(960, 1000, k), lerp(540, 520, k), lerp(1.0, 1.04, k)] }; };
 
@@ -109,8 +109,9 @@ EM.bkcrowd = (t, lt, a) => { const s0 = emS0('bkcrowd'), L1 = emL1('r1'), L2 = e
     g += shadow(x, 882, 40, 0.35) + `<g filter="url(#hgGray)">${emZ({ t, seed: 20 + i, x, y: 880, s: 0.5, vest: '#3A3A44', suit: true, tee: false, ex: emEx('z무표정'), look: [0.8, 0], pose: moWalk(t + i * 0.3, { x0: 0, x1: 4000, t0: s0 - 5, t1: s0 + 60, s: 0.5 }).pose })}</g>`; }
   // r4의 두 사람(앞쪽에 크게): A 주저앉는 사람 · B 톱니에 올라타는 사람
   if (t >= L3.t1 - 0.2) { const ax = 620, bx = 1300, sitk = emE(t, tSit - 0.2, tSit + 0.4), by = 880 - 380 * up;
-    g += shadow(ax, 882, 60, 0.4) + `<g filter="url(#hgGray)">${emZ({ t, seed: 31, x: ax, y: 880 + 60 * sitk, s: 0.75, vest: '#3A3A44', suit: true, tee: false, ex: emEx(sitk > 0.5 ? 'z울먹' : 'z무표정'), look: [0.3, 0.6], pose: A2.pose({}), rot: 0 })}</g>`;
+    g += shadow(ax, 882, 60, 0.4) + `<g filter="url(#hgGray)"><g transform="translate(${ax} 880) scale(${f1(1 + 0.08 * sitk)} ${f1(1 - 0.3 * sitk)}) translate(${-ax} -880)">${emZ({ t, seed: 31, x: ax, y: 880, s: 0.75, vest: '#3A3A44', suit: true, tee: false, ex: emEx(sitk > 0.5 ? 'z울먹' : 'z무표정'), look: [0.3, 0.6], pose: A2.pose({}), rot: 0 })}</g></g>`;
     if (sitk > 0.5) g += emThink(t, tSit, ax + 170, 520, 440, 110, bkT(0, 14, '"어차피 정해진 판이야"', 34, '#141414'), { t1: L4.t1 + 0.4, from: [ax + 40, 560] });
+    if (up > 0.02) g += `<g clip-path="url(#bkGround)">${bkGear(bx, by + 150, 150, 12, -t * 1.2, { fill: '#4A4A55', st: '#9A9AA6', w: 5 })}</g>`;
     g += `<g filter="url(#hgGray)">${emZ({ t, seed: 32, x: bx, y: by, s: 0.75, vest: '#3A3A44', suit: true, tee: false, ex: emEx('z무표정'), look: [-0.2, -0.6], pose: up > 0.05 ? A2.pose({ hL: [118, 120], hR: [282, 120], reach: { L: 1.6, R: 1.6 } }) : A2.pose({}) })}</g>`;
     if (up > 0.05) g += `<g transform="translate(${bx} ${f1(by - 230)})">${bkGear(0, 0, 40, 8, t * 2, { fill: '#5A5A66', st: '#B8B8C4', w: 4 })}</g>`;
     if (t >= tShave) g += gfChipAt(t, tShave, bx, by - 560, '인간성 −', { size: 32, bg: '#F2C8CC' }); }
@@ -171,7 +172,7 @@ EM.bksisy = (t, lt, a) => { const s0 = emS0('bksisy'), L5 = emL1('a5'), L6 = emL
   const mtn = t >= L6.t0 - 0.3;
   let g = mtn ? bkMountainBg(t) : bkNightBg(t, { moon: [1640, 170] }), ui = '';
   if (!mtn) { // a5: 카뮈 카드 · 책 · 발버둥이 정점(받침대)으로
-    g += bkPhilCard(560, 520, gfIn(t, tCamus - 0.2), t, 'camus');
+    g += bkPhilCard(560, 520, gfIn(t, Math.min(tCamus - 0.2, L5.t0 + 0.3)), t, 'camus');
     const bk = gfIn(t, tBook - 0.2); if (bk > 0.01) g += `<g transform="translate(900 520) scale(${f1(bk * 100) / 100}) rotate(4)"><rect x="-120" y="-160" width="240" height="320" rx="8" fill="#3A3A44" ${BKK(6)}/><rect x="-100" y="-140" width="200" height="280" rx="4" fill="none" stroke="#B8B8C4" stroke-width="3"/>${bkT(0, -40, '시지프스', 40, '#E8E2D0', { serif: 1, w: 800 })}${bkT(0, 14, '신화', 40, '#E8E2D0', { serif: 1, w: 800 })}${bkT(0, 110, '1942', 28, '#B8B8C4', { w: 700 })}</g>`;
     const pk = gfIn(t, tStr - 0.3, 2.6, 0.6); if (pk > 0.01) { const lift = emE(t, tStr, tPeak + 0.2);
       g += `<g opacity="${f1(clamp(pk, 0, 1))}"><path d="M1240 880 L1300 600 H1620 L1680 880 Z" fill="#2A2A33" stroke="#B8B8C4" stroke-width="5"/><rect x="1290" y="580" width="340" height="30" rx="8" fill="#F2C14E" ${BKK(5)}/>${bkT(1460, 760, '인간 존엄의 정점', 34, '#F2C14E', { w: 800 })}</g>` +
@@ -184,15 +185,15 @@ EM.bksisy = (t, lt, a) => { const s0 = emS0('bksisy'), L5 = emL1('a5'), L6 = emL
     g += bkBoulder(bx, by, R, rot);
     g += shadow(zx, zy + 2, 50, 0.4) + `<g transform="rotate(${f1(-22 * (t < tFall - 0.15 ? 1 : 1 - emE(t, tFall, tFall + 0.5)))} ${f1(zx)} ${f1(zy)})">${bkZ({ t, seed: 3, x: zx, y: zy, s: 0.62, glow: 0.4, cuts: 0.6, look: t < tFall ? [0.9, -0.2] : [-0.8, 0.4], ex: emEx(t < tFall ? 'z버럭' : 'z멍'), pose: t < tFall - 0.15 ? A2.pose({ hL: [360, 250], hR: [390, 300], reach: { L: 1.6, R: 1.6 } }) : A2.pose({}) })}</g>`;
     if (t < L7.t0) g += gfChipAt(t, tSis, zx, zy - 430, '시지프스', { size: 30, bg: '#E8E6DE' });
-    if (t >= tPun) ui += `<g transform="translate(760 330)">${gfStamp(t, tPun, '신들의 형벌', { size: 46, rot: -6 })}</g>`;
+    if (t >= tPun) ui += `<g transform="translate(1280 700)">${gfStamp(t, tPun, '신들의 형벌', { size: 46, rot: -6 })}</g>`;
     if (t >= tTop - 0.2 && t < tFall) ui += gfChipAt(t, tTop, 1600, 210, '정상!', { size: 36, bg: '#F2E2B0' });
-    if (t >= tFall + 0.4) { const n = Math.min(3, Math.floor((t - tFall - 0.4) / 0.45)); ui += gfChipAt(t, tFall + 0.4, 1240, 300, n < 2 ? `반복 ${n + 1}회차` : t >= tLoop ? '반복 ∞' : `반복 ${n + 1}회차`, { size: 38, bg: '#E8E6DE' }); } }
+    if (t >= tFall + 0.4) { const n = Math.min(3, Math.floor((t - tFall - 0.4) / 0.6)); ui += gfChipAt(t, tFall + 0.4, 1500, 840, n < 2 ? `반복 ${n + 1}회차` : t >= tLoop ? '반복 ∞' : `반복 ${n + 1}회차`, { size: 38, bg: '#E8E6DE' }); } }
   const k = emE(t, s0, L8.t1);
   return { g, over: bkRain(t, 0.25) + ui + bkHudAll(t), cam: [lerp(960, 980, k), lerp(540, 520, k), lerp(1.0, 1.03, k)] }; };
 
 /* ---------- a9~a11: 부조리 — 묻는 인간 · 침묵하는 하늘 ---------- */
 EM.bkabsurd = (t, lt, a) => { const s0 = emS0('bkabsurd'), L9 = emL1('a9'), L10 = emL1('a10'), L11 = emL1('a11');
-  const tAbs = bkA('a9', ['부조리'], 0.6), tMean = bkA('a10', ['의미와', '의미'], 0.15), tSave = bkA('a10', ['구원을', '구원'], 0.25), tSil = bkA('a10', ['침묵하고', '침묵'], 0.6), tPun = bkA('a10', ['형벌만', '형벌'], 0.8), tHell = bkA('a11', ['지옥'], 0.8);
+  const tAbs = bkA('a9', ['부조리', '부졸'], 0.6), tMean = bkA('a10', ['의미와', '의미'], 0.15), tSave = bkA('a10', ['구원을', '구원'], 0.25), tSil = bkA('a10', ['침묵하고', '침묵'], 0.6), tPun = bkA('a10', ['형벌만', '형벌'], 0.8), tHell = bkA('a11', ['지옥'], 0.8);
   let g = bkNightBg(t, { storm: 1 }) + `<path d="M-400 -300 H2320 V200 Q1800 260 1300 200 Q800 270 300 210 Q0 250 -400 200 Z" fill="#0E0E12" stroke="#3A3A44" stroke-width="5"/>`;
   const ZX = 760, ZY = 880, S = 0.9, bolt = t >= tPun ? dzBump(t, tPun, tPun + 0.05, tPun + 0.2, tPun + 0.5) : 0;
   g += shadow(ZX, ZY + 2, 70, 0.45) + bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.7, cuts: 1, look: [0.3, -0.9], ex: emEx(t < tPun ? 'z진지' : 'z충격'), pose: A2.pose({}) });
@@ -200,12 +201,12 @@ EM.bkabsurd = (t, lt, a) => { const s0 = emS0('bkabsurd'), L9 = emL1('a9'), L10 
   [['의미?', tMean, 1000], ['구원?', tSave, 1240]].forEach(([s, tt, x]) => { if (t < tt - 0.1) return; const u = emE(t, tt, tt + 1.4); g += `<g transform="translate(${f1(x)} ${f1(lerp(560, 300, u))})" opacity="${f1(1 - 0.6 * emE(t, tSil, tSil + 0.6))}"><rect x="-90" y="-44" width="180" height="88" rx="40" fill="#E8E2D0" ${BKK(5)}/>${bkT(0, 14, s, 38, '#141414', { w: 800 })}</g>`; });
   if (t >= tSil - 0.1) g += `<g opacity="${f1(clamp(gfIn(t, tSil - 0.1), 0, 1))}">${bkT(1120, 140, '· · · · · ·', 60, '#8C8C98', { w: 800 })}</g>`;
   if (bolt > 0.01) g += `<path d="M1180 200 L1100 420 L1160 420 L1060 700" stroke="#F4F4EE" stroke-width="${f1(10 + 10 * bolt)}" fill="none" stroke-linejoin="round" opacity="${f1(bolt)}"/>` ;
-  let ui = bkBanner(t, tAbs - 0.1, L9.t1 + 0.4, '부조리', { y: 470, fs: 96 });
+  let ui = bkBanner(t, tAbs - 0.1, L9.t1 + 0.4, '부조리', { y: 325, fs: 96 });
   if (bolt > 0.01) ui = `<rect width="1920" height="1080" fill="#fff" opacity="${f1(0.25 * bolt)}"/>` + ui;
   // a11: 상태창이 붉게 번쩍 + "= 가츠의 지옥"
   const hk = t >= tHell - 0.1 ? dzBump(t, tHell - 0.1, tHell + 0.1, tHell + 0.6, tHell + 1.2) : 0;
-  if (hk > 0.01) ui += `<rect x="40" y="28" width="576" height="${70 + 56 * 4 + 16}" rx="12" fill="none" stroke="${BK_RED}" stroke-width="${f1(10 * hk)}" opacity="${f1(hk)}"/>`;
-  if (t >= tHell) ui += gfChipAt(t, tHell, 420, 400, '= 가츠의 지옥', { size: 40, bg: '#F2C8CC' });
+  if (hk > 0.01) ui += bkHudS(`<rect x="40" y="28" width="576" height="${70 + 56 * 4 + 16}" rx="12" fill="none" stroke="${BK_RED}" stroke-width="${f1(10 * hk)}" opacity="${f1(hk)}"/>`);
+  if (t >= tHell) ui += gfChipAt(t, tHell, 250, 300, '= 가츠의 지옥', { size: 40, bg: '#F2C8CC' });
   const k = emE(t, s0, L11.t1);
   return { g, over: bkRain(t, 0.7) + bkHudAll(t) + ui, cam: [lerp(960, 960, k), lerp(560, 520, k), lerp(1.0, 1.04, k)] }; };
 
@@ -221,14 +222,14 @@ EM.bkrevolt = (t, lt, a) => { const s0 = emS0('bkrevolt'), L12 = emL1('a12'), L1
         if (ck < 0.01) return; g += `<g transform="translate(${x} 470) scale(${f1(ck * (sel ? gfBeat(t, tRev, 0.15, 3, 6) : 1) * 100) / 100})"><rect x="-190" y="-230" width="380" height="460" rx="16" fill="${sel ? '#1A1408' : '#0E0E12'}" stroke="${sel ? '#F2C14E' : '#6A6A74'}" stroke-width="${sel ? 8 : 4}"/><g opacity="${ok < 0 && t >= tt ? 0.45 : 1}">${bkT(0, 20, s, s.length > 3 ? 56 : 72, sel ? '#F2C14E' : '#E8E2D0', { serif: 1, w: 900 })}</g></g>`;
         if (ok < 0 && t >= tt) g += `<g transform="translate(${x} 610)">${gfStamp(t, tt + 0.05, '✗', { size: 90, rot: -8 })}</g>`; }); }
     else { g = bkMountainBg(t); const R = 110, bx = 340, by = bkSlope(bx) - R * 0.98, walk = emE(t, L13.t0, tShoulder - 0.2), zx = lerp(1380, bx + R + 50, walk), zy = bkSlope(zx), push = t >= tShoulder - 0.2;
-      g += bkBoulder(bx, by, R, 0) + shadow(zx, zy + 2, 50, 0.4) + `<g transform="rotate(${f1(push ? 18 : 0)} ${f1(zx)} ${f1(zy)})">${bkZ({ t, seed: 3, x: zx, y: zy, s: 0.62, glow: 0.4, cuts: 0.6, look: [-0.9, 0], ex: emEx(push ? 'z결심' : 'z진지'), pose: push ? A2.pose({ hL: [40, 250], hR: [20, 300], reach: { L: 1.6, R: 1.6 } }) : moWalk(t, { x0: 1380, x1: bx + R + 50, t0: L13.t0, t1: tShoulder - 0.2, s: 0.62 }).pose, turn: -0.6 })}</g>`;
-      if (t >= tKnow) ui += gfChipAt(t, tKnow, 1100, 260, '또 굴러떨어질 걸 안다', { size: 34, bg: '#E8E6DE' });
-      if (push) ui += gfChipAt(t, tShoulder, 1100, 332, '그래도 어깨를', { size: 34, bg: '#F2E2B0' }); } }
+      g += bkBoulder(bx, by, R, 0) + shadow(zx, zy + 2, 50, 0.4) + `<g transform="rotate(${f1(push ? 18 : 0)} ${f1(zx)} ${f1(zy)})">${bkZ({ t, seed: 3, x: zx, y: zy, s: 0.62, glow: 0.4, cuts: 0.6, look: [-0.9, 0], ex: emEx('z진지'), pose: push ? A2.pose({ hL: [40, 250], hR: [20, 300], reach: { L: 1.6, R: 1.6 } }) : moWalk(t, { x0: 1380, x1: bx + R + 50, t0: L13.t0, t1: tShoulder - 0.2, s: 0.62 }).pose, turn: -0.6 })}</g>`;
+      if (t >= tKnow) ui += gfChipAt(t, tKnow, 680, 330, '또 굴러떨어질 걸 안다', { size: 34, bg: '#E8E6DE' });
+      if (push) ui += gfChipAt(t, tShoulder, 680, 402, '그래도 어깨를', { size: 34, bg: '#F2E2B0' }); } }
   else { // a14x~a15: 밤, 무릎 꿇은 제로가 쇳덩이를 붙잡고 일어난다
     g = bkNightBg(t, { moon: [1640, 170] }); const ZX = 760, ZY = 880, S = 0.95, rise = emE(t, LX.t0 + 0.45, LX.t1 + 0.6), sl = gfHand(ZX, ZY, S, [340, 95]);
-    const SXp = sl[0], SYp = sl[1];
-    g += `<g clip-path="url(#bkGround)">${bkSlab(SXp, SYp, 180, S, { glow: 0.4 * emE(t, tHuman - 0.1, tHuman + 0.4) })}</g>`;
-    g += shadow(ZX, ZY + 2, 76, 0.45) + `<g transform="translate(${ZX} ${ZY}) scale(1 ${f1(lerp(0.72, 1, rise))}) translate(${-ZX} ${-ZY})">${bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.9, cuts: 1, look: t < tHead ? [0.5, lerp(0.8, 0, rise)] : [0.8, -0.2], ex: emEx(rise < 0.5 ? 'z울먹' : 'z결심'), pose: A2.pose({ hR: [340, lerp(260, 95, rise)], reach: { R: 1.6 } }), rot: lerp(14, 0, rise) })}</g>`;
+    const tRaise = bkA('a14', ['드는', '검을'], 0.45), lift = emE(t, tRaise - 0.25, tRaise + 0.45), hY = lift > 0 ? lerp(95, 230, lift) : lerp(260, 95, rise), hw = lift > 0 ? gfHand(ZX, ZY, S, [340, hY]) : sl;
+    g += `<g clip-path="url(#bkGround)">${bkSlab(hw[0], hw[1], lerp(180, 15, lift), S, { glow: 0.4 * emE(t, tHuman - 0.1, tHuman + 0.4) })}</g>`;
+    g += shadow(ZX, ZY + 2, 76, 0.45) + `<g transform="translate(${ZX} ${ZY}) scale(1 ${f1(lerp(0.72, 1, rise))}) translate(${-ZX} ${-ZY})">${bkZ({ t, seed: 3, x: ZX, y: ZY, s: S, glow: 0.9, cuts: 1, look: t < tHead ? [0.5, lerp(0.8, 0, rise)] : [0.8, -0.2], ex: emEx(rise < 0.5 ? 'z울먹' : t < tHuman ? 'z진지' : 'z결심'), pose: A2.pose({ hR: [340, hY], reach: { R: 1.6 } }), rot: lerp(14, 0, rise) })}</g>`;
     // 상태창: HP 01 / 100, 패시브 '반항'
     const sk = gfIn(t, L14.t0 - 0.2);
     if (sk > 0.01) ui += hgWin(1360, 380, 620, 300, sk, '상태', `${bkT(-270, -30, 'HP', 34, '#B8B8C4', { a: 'start', w: 800 })}<rect x="-200" y="-56" width="440" height="34" rx="6" fill="#2A2A33" ${BKK(3, '#6A6A74')}/><rect x="-200" y="-56" width="12" height="34" rx="6" fill="${BK_RED}"/>${bkT(260, -30, '01 / 100', 30, '#FF8A90', { a: 'end', w: 800 })}` +
