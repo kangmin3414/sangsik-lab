@@ -7,7 +7,8 @@ still: B단조, 박자 없음. 긴 패드 위에 드문 피아노 한 음씩(연
 import os, sys, numpy as np, soundfile as sf, subprocess
 from scipy.signal import lfilter, butter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{HERE}/../../zw'); import gfx_mix as GM
-SR = 44100; B = '/home/claude/work/fn/bgm'; os.makedirs(B, exist_ok=True); os.makedirs(f'{HERE}/bgm_opus', exist_ok=True)
+sys.path.insert(0, HERE); import fnenv
+SR = 44100; B = fnenv.P('bgm'); os.makedirs(B, exist_ok=True); os.makedirs(f'{HERE}/bgm_opus', exist_ok=True)
 rng = np.random.default_rng(11)
 def hz(n): return 440.0 * 2 ** ((n - 69) / 12)
 def lp(x, f, o=2): b, a = butter(o, min(0.99, f / (SR / 2))); return lfilter(b, a, x)

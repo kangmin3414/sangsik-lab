@@ -9,7 +9,7 @@
 --note: 이 편에서 일부러 그렇게 한 것(예: "판을 짠 인물은 얼굴 없는 그림자다", "버튼은 누르지 않고 손이 위에 뜬다")을 적어 헛지적을 줄인다.
 """
 import base64, json, os, subprocess, sys, time
-sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); import vx
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gtts')); import vx
 
 P = """너는 2D 스틱맨 설명 영상의 검수자다. 아래는 한 대사 줄이 나오는 동안의 화면 {n}장(시간순)과 그 줄의 내레이션이다.
 화면 아래쪽 가운데의 자막(내레이션과 같은 글)은 정상이다. 다음 종류의 오류만 찾아라. 없으면 빈 배열.

@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def sync(quiet=False):
     rep = json.load(open(f'{HERE}/takes.json')); D = f'{HERE}/takes_opus'; os.makedirs(D, exist_ok=True); keep = set(); made = []; lost = []
     for lid, r in rep.items():
-        src = r['take']; name = os.path.basename(src).rsplit('.', 1)[0] + '.opus'; dst = f'{D}/{name}'; keep.add(name)
+        src = r['take']; src = src if os.path.exists(src) else os.path.join(os.environ.get('FN_WORK') or f'{HERE}/work', 'takes', os.path.basename(src)); name = os.path.basename(src).rsplit('.', 1)[0] + '.opus'; dst = f'{D}/{name}'; keep.add(name)
         if not os.path.exists(src): lost.append(lid) if not os.path.exists(dst) else None; continue
         if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src) - 1:
             subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', src, '-c:a', 'libopus', '-b:a', '64k', dst], check=True); made.append(name)

@@ -79,7 +79,7 @@ def main():
         block = [g for g in groups if not g['allow'] and not g['brief']]
         if sheet and block:
             from PIL import Image, ImageDraw, ImageFont
-            f = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 20); W, H, C = 640, 360, 4; show = block[:32]
+            f = __import__('kfont').kfont(20); W, H, C = 640, 360, 4; show = block[:32]
             sh = Image.new('RGB', (W * C, H * ((len(show) + C - 1) // C)), (20, 20, 20)); tmp = os.environ.get('TMPDIR', '/tmp')
             for i, g in enumerate(show):
                 pg.evaluate(f"render({g['tm']})"); pg.screenshot(path=f'{tmp}/_l.jpg', type='jpeg', quality=85); im = Image.open(f'{tmp}/_l.jpg'); d = ImageDraw.Draw(im); b = g['box']

@@ -10,7 +10,7 @@
 --note: 이 편에서 일부러 그렇게 한 것(예: "판을 짠 인물은 얼굴 없는 그림자다", "버튼은 누르지 않고 손이 위에 뜬다")을 적어 헛지적을 줄인다.
 """
 import base64, json, os, subprocess, sys, time
-sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); import xai, requests
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gtts')); import xai, requests
 MODEL = os.environ.get('XAI_EYE_MODEL', 'grok-4.3')
 def ask(imgs, text):
     body = {'model': MODEL, 'temperature': 0, 'response_format': {'type': 'json_object'}, 'messages': [{'role': 'user', 'content': [{'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + b, 'detail': 'high'}} for b in imgs] + [{'type': 'text', 'text': text}]}]}

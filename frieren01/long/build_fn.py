@@ -6,7 +6,8 @@ import json, os, sys, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path.insert(0, '../../zw')
 import gf_sfx as S, gfx_mix as GM
-SR = 44100; O = '/home/claude/work/fn/'; B = O + 'bgm/'
+sys.path.insert(0, HERE); import fnenv
+SR = 44100; O = fnenv.WORK + '/'; B = O + 'bgm/'
 TL = json.load(open('timeline_fn.json')); L = {l['id']: l for l in TL['lines']}; DUR = TL['duration']
 T0 = lambda k: L[k]['t0']; T1 = lambda k: L[k]['t1']
 def At(lid, keys, fb=0.5):      # 장면 코드의 hgA(dzAt)와 같은 규칙(후보 낱말 가운데 처음 찾은 것)
@@ -23,7 +24,7 @@ def norm(w, target=0.085):
     a = np.abs(w); act = w[a > a.max() * 0.05]; r = float(np.sqrt(np.mean(act ** 2))) if len(act) else 0; return w * float(np.clip(target / (r + 1e-9), 0.5, 2.6))
 for l in TL['lines']:
     if not l.get('v'): continue
-    c = l['clip']; w, sr = sf.read(c['take'], dtype='float32'); w = (w.mean(1) if w.ndim > 1 else w)[c['a0']:c['a1']]; w = resample_poly(w, 441, 240) if sr == 24000 else w
+    c = l['clip']; w, sr = sf.read(fnenv.take(c['take']), dtype='float32'); w = (w.mean(1) if w.ndim > 1 else w)[c['a0']:c['a1']]; w = resample_poly(w, 441, 240) if sr == 24000 else w
     w = norm(w.astype(np.float64))
     if l['v'] == 'Z': M.voice(w, l['t0'], x=800, wet=0.08)
     else: M.voice(w, l['t0'])

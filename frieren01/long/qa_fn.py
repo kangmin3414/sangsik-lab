@@ -4,8 +4,9 @@ from scipy.signal import resample_poly
 from faster_whisper import WhisperModel
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_fn import LINES
+import fnenv
 SP = {l[0]: (l[4] or l[3]) for l in LINES if l[3]}
-TL = json.load(open('timeline_fn.json')); w, sr = sf.read('/home/claude/work/fn/mix.wav', dtype='float32'); m = w.mean(1) if w.ndim > 1 else w
+TL = json.load(open('timeline_fn.json')); w, sr = sf.read(fnenv.P('mix.wav'), dtype='float32'); m = w.mean(1) if w.ndim > 1 else w
 H = lambda s: re.sub(r'[^가-힣]', '', s)
 def cer(a, b):
     a, b = H(a), H(b); d = list(range(len(b) + 1))

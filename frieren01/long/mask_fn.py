@@ -8,8 +8,8 @@
    2026-11-22에 이걸로 찾은 것: '나'도요(효과음 셋이 겹쳐 2dB), 마지막 문장의 '없었습니다'(-1dB), 바람 소리가 덮은 28번 첫머리(3.5dB), 음악이 부푼 17번 줄(배경음과 6.3dB)."""
 import json, sys, os, numpy as np
 from scipy.signal import butter, sosfilt
-HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
-SR = 44100; Z = np.load('/home/claude/work/fn/stems.npz'); TL = json.load(open('timeline_fn.json'))
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path.insert(0, HERE); import fnenv
+SR = 44100; Z = np.load(fnenv.P('stems.npz')); TL = json.load(open('timeline_fn.json'))
 sos = butter(4, [300 / (SR / 2), 4000 / (SR / 2)], 'band', output='sos')
 v = sosfilt(sos, Z['voice'].mean(axis=1)); bd = sosfilt(sos, Z['bedmix'].mean(axis=1)); sx = sosfilt(sos, Z['sfxmix'].mean(axis=1)); nz = bd + sx
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9) if len(x) else -120.0
@@ -23,7 +23,7 @@ for l in TL['lines']:
         t0 = l['t0'] + w['t']; t1 = min(l['t0'] + ws[i + 1]['t'] if i + 1 < len(ws) else l['t1'], t0 + 0.6); i0, i1 = int(t0 * SR), int(t1 * SR); ac = np.abs(v[i0:i1]) > 10 ** (-50 / 20)
         if ac.sum() < SR * 0.08: continue
         words.append((round(float(db(v[i0:i1][ac]) - db(sx[i0:i1][ac])), 1), l['id'], w['w'], round(t0, 2)))
-json.dump(out, open('/home/claude/work/fn/mask.json', 'w'))
+json.dump(out, open(fnenv.P('mask.json'), 'w'))
 low = sorted(out.items(), key=lambda kv: kv[1])[:6]
 print('줄: 목소리 - 나머지(dB) 평균', round(float(np.mean(list(out.values()))), 1), '| 가장 낮은 줄', low)
 if base:
@@ -47,4 +47,4 @@ for l in TL['lines']:
     if worst < 8: boom.append((round(float(worst), 1), l['id'], round(tw, 2)))
 print(f'낮은 소리: 말 위에서 웅웅대는 곳(목소리 - 낮은 효과음 < 8dB, 0.4초 창) {len(boom)}곳'); [print(f'    {lid:4s} {t:7.2f}s {m:5.1f} dB') for m, lid, t in sorted(boom)]
 import os
-if os.environ.get('KEEP_STEMS') != '1': os.remove('/home/claude/work/fn/stems.npz')      # 다 봤으면 지운다(1.6GB, 메모리)
+if os.environ.get('KEEP_STEMS') != '1': os.remove(fnenv.P('stems.npz'))      # 다 봤으면 지운다(1.6GB, 메모리)

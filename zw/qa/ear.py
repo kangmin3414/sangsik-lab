@@ -7,7 +7,7 @@
   python3 zw/qa/ear.py mix ferry01/long/timeline_fe.json /dev/shm/fe/mix.wav --lines ferry01/long:lines_fe [--ids t8,d5]      # 완성 소리에서 줄마다 잘라 듣기(효과음 · 배경음에 묻힌 말)
 """
 import base64, json, os, re, subprocess, sys, time
-sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); import vx
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gtts')); import vx
 
 PROMPT = "이 오디오에서 들리는 한국어 말을 들리는 소리 그대로 받아 적어라. 문맥에 맞게 고치지 말고, 낱말이 이상하게 들리면 이상한 그대로 적어라. 받아 적은 문장만 출력하라."
 def norm(s): return re.sub(r'[^가-힣0-9]', '', s).replace('뜨', '트').replace('의', '에')      # 같은 소리로 들리는 표기는 같게 본다(터뜨리다/터트리다, 의/에)

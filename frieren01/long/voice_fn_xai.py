@@ -6,9 +6,9 @@
 import json, os, re, sys, time
 import numpy as np, requests, soundfile as sf
 from scipy.signal import resample_poly
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); sys.path.insert(0, HERE); import xai
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..', 'gtts')); sys.path.insert(0, HERE); import xai, fnenv
 from lines_fn import LINES, VOICES, STYLES, LINE_STYLE, SAMPLE, FULL
-os.chdir(HERE); T = '/home/claude/work/fn/takes'; os.makedirs(T, exist_ok=True)
+os.chdir(HERE); T = fnenv.P('takes'); os.makedirs(T, exist_ok=True)
 XV = {'N': ('orion', 1.0), 'Z': ('castor', 1.05)}      # 내레이션 orion(강철 편과 같은 목소리, 이 편은 조금 느리게 1.0), 제로 castor
 def synth(text, v, path):
     for k in range(5):

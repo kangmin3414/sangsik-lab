@@ -6,7 +6,7 @@ MP4, OUT = sys.argv[1], sys.argv[2]; ts = [float(x) for x in sys.argv[3].split('
 W, H, C = int(sys.argv[4]) if len(sys.argv) > 4 else 853, int(sys.argv[5]) if len(sys.argv) > 5 else 480, int(sys.argv[6]) if len(sys.argv) > 6 else 3
 crop = sys.argv[7] if len(sys.argv) > 7 else None   # w:h:x:y
 ZP = os.environ.get('TMPDIR', '/tmp') + '/_zoom.jpg'
-font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 22)
+font = __import__('kfont').kfont(22)
 sh = Image.new('RGB', (W * C, H * math.ceil(len(ts) / C)), (20, 20, 20))
 for j, t in enumerate(ts):
     vf = (f'crop={crop},' if crop else '') + f'scale={W}:{H}'

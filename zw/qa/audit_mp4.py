@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 MP4, TLP, OUT = sys.argv[1], sys.argv[2], sys.argv[3]; STEP = float(sys.argv[4]) if len(sys.argv) > 4 else 1.8
 ONLY = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 TL = json.load(open(TLP)); TMP = os.environ.get('TMPDIR', '/tmp')
-font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 22)
+font = __import__('kfont').kfont(22)
 pts = []
 for l in TL['lines']:
     if ONLY and l['id'] not in ONLY: continue
