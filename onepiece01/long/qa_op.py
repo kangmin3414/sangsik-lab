@@ -18,6 +18,6 @@ for l in TL['lines']:
     if not l.get('v'): continue
     seg = m[int((l['t0'] - 0.1) * sr):int((l['t1'] + 0.25) * sr)]; s16 = resample_poly(seg, 160, 441).astype(np.float32)
     sg, _ = asr.transcribe(s16, language='ko', beam_size=5, condition_on_previous_text=False); hyp = ''.join(s.text for s in sg).strip()
-    c = cer(hyp, SP[l['id']]); c0 = takes[l['id']]['cer']; flag = '  <-- 확인' if c > c0 + 0.08 else ''; bad += bool(flag)
+    c = cer(hyp, SP[l['id']]); c0 = takes[l["id"]]["cer"]; flag = '  <-- 확인' if c > c0 + 0.08 else ''; bad += bool(flag)
     print(l['id'], '믹스', round(c, 3), '테이크', c0, hyp[:60] + flag)
 print('말이 덮였을 수 있는 줄:', bad)
