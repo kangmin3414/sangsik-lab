@@ -11,8 +11,9 @@ from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
 _prev = None
+GAP.update({'c1': 1.0, 'c2': 1.0, 'c3': 1.0, 'c4': 1.0, 'c5': 1.0, 'e24x': 0.2, 'f8x': 0.2, 'f13': 0.8, 'a5': 0.6, 'd2': 0.6, 'e2': 0.6, 'e3': 0.5, 'e25': 0.3, 'f9': 0.6})
 for _l in LINES:
-    if _l[0] not in GAP: GAP[_l[0]] = 0.3 if _prev == _l[1] else 0.5
+    if _l[0] not in GAP: GAP[_l[0]] = 0.32 if _prev == _l[1] else 0.7
     _prev = _l[1]
 t = 0.2; out = []; clips = []
 ONLY = SAMPLE if 'sample' in sys.argv else None
@@ -36,7 +37,7 @@ json.dump(words, open('words.json', 'w'), ensure_ascii=False, indent=1)
 DUR = t + (3.0 if ONLY else 1.8); N = int(DUR * SR); voice = np.zeros(N); chv = np.zeros(N)
 for st, w, v in clips:
     i = int(st * SR); voice[i:i + len(w)] += w[:N - i]
-    if v in ('Z', 'D'): chv[i:i + len(w)] += w[:N - i]
+    if v in ('Z', 'D', 'T'): chv[i:i + len(w)] += w[:N - i]
 FPS = 24; hop = SR // FPS; nfr = int(DUR * FPS) + 1
 pad = np.pad(chv, (0, max(0, nfr * hop - len(chv)))); rms = np.sqrt(np.mean(pad[:nfr * hop].reshape(nfr, hop) ** 2, axis=1))
 envv = np.clip(rms / (np.percentile(rms[rms > 1e-4], 90) + 1e-9), 0, 1) if (rms > 1e-4).any() else rms

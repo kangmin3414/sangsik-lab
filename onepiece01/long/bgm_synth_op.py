@@ -91,6 +91,50 @@ def think(D=64.0):
                 tt += k * beat
     finish(buf, 'think', 'hall', 0.3, 0.42)
 
+def greek(D=64.0):      # D 도리안 100bpm: 리라처럼 뜯는 현 + 낮은 드론 + 가벼운 북(아테네 · 법전 · 세계)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 100; bar = 4 * beat
+    prog = [[50, 57, 62, 65], [48, 55, 60, 64], [50, 57, 62, 65], [55, 62, 67, 71]]      # Dm · C · Dm · G
+    arp = [0, 2, 1, 3, 2, 1, 3, 2]
+    for b in range(int(D / bar)):
+        ch = prog[b % 4]; t0 = b * bar
+        put(buf, pad([ch[0] - 12, ch[1] - 12], bar + 0.5, 0.05, 500), t0)
+        for i in range(8): put(buf, pluck(hz(ch[arp[i]] + 12), beat, 0.25) * 0.12, t0 + i * beat / 2, pan=0.3 * (1 if i % 2 else -1))
+        put(buf, tom(150, 0.4), t0, 0.16); put(buf, tom(190, 0.3), t0 + 2.5 * beat, 0.1)
+        if b % 2 == 1: put(buf, bell(hz(ch[3] + 12), 1.2) * 0.05, t0 + 3 * beat, pan=0.2)
+    finish(buf, 'greek', 'hall', 0.28, 0.42)
+
+def cold(D=64.0):      # A 단조 76bpm: 성긴 피아노 + 높은 결정음 + 낮은 현(차가운 현실 · 진실 공장)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 76; bar = 4 * beat
+    prog = [[45, 52, 57, 60, 64], [41, 48, 53, 57, 60], [43, 50, 55, 59, 62], [40, 47, 52, 56, 59]]      # Am · F · G · E
+    for b in range(int(D / bar)):
+        ch = prog[b % 4]; t0 = b * bar
+        put(buf, pad([ch[0], ch[2], ch[3]], bar + 1.0, 0.05, 700), t0)
+        for i, k in enumerate([2, 4, 3, 4]): put(buf, lp(pno(hz(ch[k] + 12), 2.0, 1.4), 2600) * 0.12, t0 + i * beat, pan=0.25 * (1 if i % 2 else -1))
+        if b % 2 == 0: put(buf, bell(hz(ch[4] + 24), 1.6) * 0.035, t0 + 1.5 * beat, pan=0.4)
+    finish(buf, 'cold', 'hall', 0.34, 0.4)
+
+def dungeon(D=64.0):      # B 단조 70bpm: 물방울 같은 뜯는 음 + 낮은 드론 + 쇠사슬 같은 금속 울림(밝은 지하 감옥)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 70; bar = 4 * beat
+    prog = [[47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [42, 49, 54, 58]]      # Bm · G · A · F#
+    for b in range(int(D / bar)):
+        ch = prog[b % 4]; t0 = b * bar
+        put(buf, pad([ch[0] - 12, ch[0]], bar + 0.8, 0.07, 380), t0)
+        for i, k in enumerate([3, 2, 1, 2]): put(buf, pluck(hz(ch[k] + 12), beat * 1.4, 0.35) * 0.1, t0 + i * beat, pan=0.3 * (1 if i % 2 else -1))
+        if b % 2 == 1: t = np.arange(int(1.2 * SR)) / SR; put(buf, sum(np.sin(2 * np.pi * 380 * r * t) * np.exp(-t / (0.5 / r)) * a for r, a in ((1, 1), (2.7, 0.4), (5.1, 0.2))) * 0.03, t0 + 2.5 * beat, pan=-0.3)
+    finish(buf, 'dungeon', 'hall', 0.36, 0.4)
+
+def hope(D=64.0):      # C 장조 84bpm: 현악 같은 패드가 차오르고 피아노 + 높은 종(새장을 부순 뒤 · 생중계 · 끝 장면)
+    buf = np.zeros((2, int(D * SR))); beat = 60 / 84; bar = 4 * beat
+    prog = [[48, 55, 60, 64, 67], [43, 50, 55, 59, 62], [45, 52, 57, 60, 64], [41, 48, 53, 57, 60]]      # C · G · Am · F
+    mel = [[(76, 2), (79, 2)], [(79, 1), (77, 1), (74, 2)], [(76, 2), (72, 2)], [(72, 1), (74, 1), (77, 2)]]
+    for b in range(int(D / bar)):
+        ch = prog[b % 4]; t0 = b * bar; sw = min(1.0, 0.45 + b * 0.08)
+        put(buf, lp(sum(saw(hz(m), bar + 0.6) for m in (ch[0], ch[2], ch[3], ch[4])) / 4, 1400) * env(int((bar + 0.6) * SR), 0.6, 0.8) * 0.08 * sw, t0)
+        for i, k in enumerate([2, 3, 4, 3]): put(buf, lp(pno(hz(ch[k] + 12), 1.6, 1.1), 3400) * 0.12, t0 + i * beat, pan=0.2 * (1 if i % 2 else -1))
+        tt = t0
+        for m, k in mel[b % 4]: put(buf, bell(hz(m + 12), 1.4) * 0.05 * sw, tt, pan=0.3); tt += k * beat
+    finish(buf, 'hope', 'hall', 0.32, 0.44)
+
 if __name__ == '__main__':
     names = sys.argv[1:] or ['war', 'pup', 'think']
     for name in names: globals()[name]()

@@ -7,7 +7,11 @@
 const OP_INK = '#141414', OP_GOLD = '#F2C14E', OP_RED = '#E5484D', OP_BLUE = '#2F74C0', OP_VIO = '#6B3FA0', OP_VIO2 = '#9B74D1', OP_PAPER = '#F6E8C6';
 const opK = (w = 6, c = OP_INK) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const opT = (x, y, s, fs, fill, o = {}) => hgT(x, y, s, fs, fill, o);
-const opA = (id, keys, fb) => hgA(id, keys, fb);
+// 받아쓰기가 다르게 적는 낱말(이어 읽은 소리 · 인식기 버릇): 장면 시각을 찾을 때 함께 찾는다. build_op.py의 ALT와 같은 표
+const OP_ALT = { '정의': ['정이'], '정의란': ['정이란'], '순응': ['수능'], '새장': ['세장', '세 장'], '아카이누': ['아카인'], '기원전': ['기원'], '도플라밍고처럼': ['도플라민고처럼'], '도플라밍고': ['도플라민고'], '푸코': ['프코', '푸꼬'], '해부': ['해보'],
+  '드레스로자': ['드레스로'], '베게': ['100개', '백개', '베개'], '한 방': ['한방'], '9권': ['체카', '권을'], '씁쓸': ['습쓸'], '힘 없는': ['힘'], '때려눕혔': ['때려'], '도게자': ['도계자'], '박고': ['받고'], '옳은': ['오른'], '부릅뜨는': ['부릅'] };
+const opAlt = keys => { const a = Array.isArray(keys) ? keys : [keys]; return a.concat(...a.map(k => OP_ALT[k] || [])); };
+const opA = (id, keys, fb) => hgA(id, opAlt(keys), fb);
 const opDefs = () => `<linearGradient id="opSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB6F2"/><stop offset=".6" stop-color="#C4E5FF"/><stop offset="1" stop-color="#FFEBD6"/></linearGradient>
 <linearGradient id="opSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA0E0"/><stop offset="1" stop-color="#2F7CC4"/></linearGradient>
 <linearGradient id="opIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8EEFB"/><stop offset="1" stop-color="#F7FCFF"/></linearGradient>
@@ -36,11 +40,11 @@ function opRule(t, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) ret
   return g + `</g>`; }
 // 전장의 규칙 → 연설 뒤 새 규칙(장면마다 같은 모양으로 부른다)
 const OP_RULE0 = '해적 = 악 · 해군 = 정의', OP_RULE1 = '승자 = 정의 · 패자 = 악';
-function opRuleNow(t, o = {}) { const tU = emL1('q4x').t0 + 0.8; return opRule(t, Object.assign({ text: t < tU ? OP_RULE0 : OP_RULE1, col: t < tU ? '#2A1A0A' : '#A0181E', head: t < tU ? '현재 규칙 · 전장' : '현재 규칙 · 갱신됨' }, o)); }
+// opRuleNow는 opgf2.js(장마다 바뀌는 규칙 목록)
 
 /* ---------- 인물(우리 그림) ---------- */
 // '줄 인형사'(도플라밍고 역): 키 큰 보라 그림자 + 하얀 초승달 웃음 + 인형 조종 막대. (x, y) = 발 밑, sit = 바위에 걸터앉음(y = 앉은 자리 높이)
-function opPup(x, y, s, t, o = {}) { const lau = o.laugh || 0, bob = -Math.abs(Math.sin(t * 13)) * 9 * lau, grin = o.grin == null ? 1 : o.grin, sit = o.sit, tilt = (o.tilt || 0) + lau * Math.sin(t * 13) * 2;
+function opPup(x, y, s, t, o = {}) { const lau = o.laugh || 0, bob = -Math.abs(Math.sin(t * 13)) * 9 * lau, grin = o.grin == null ? 1 : o.grin, talk = o.talk || 0, sit = o.sit, tilt = (o.tilt || 0) + lau * Math.sin(t * 13) * 2;
   const hR = o.hR || [118, -262], hL = o.hL || [-112, -196], bar = o.bar !== false, sw = Math.sin(t * 2.2) * 6;
   let g = `<g transform="translate(${f1(x)} ${f1(y + bob)}) scale(${f1(s * 1000) / 1000}) rotate(${f1(tilt)})">`;
   if (sit) { const k1 = Math.sin(t * 3.1) * 10, k2 = Math.sin(t * 3.1 + 1.6) * 10;
@@ -58,7 +62,8 @@ function opPup(x, y, s, t, o = {}) { const lau = o.laugh || 0, bob = -Math.abs(M
       `<rect x="${f1(bx - 64)}" y="${f1(by - 7)}" width="128" height="14" rx="6" fill="#B07A44" ${opK(4)}/><rect x="${f1(bx - 7)}" y="${f1(by - 34)}" width="14" height="62" rx="6" fill="#B07A44" ${opK(4)}/>`; }
   // 머리: 가는 흰 눈 + 초승달 웃음
   g += `<circle cx="0" cy="-432" r="96" fill="${OP_VIO}" ${opK(7)}/><path d="M-60 -452 Q-36 -474 -12 -452 Q-36 -444 -60 -452 Z M60 -452 Q36 -474 12 -452 Q36 -444 60 -452 Z" fill="#FFFFFF" ${opK(4)}/>` +
-    `<path d="M-64 -406 Q0 ${f1(-406 + 62 * grin)} 64 -406 Q0 ${f1(-406 + 26 * grin)} -64 -406 Z" fill="#FFFFFF" ${opK(5)}/>` + (grin > 0.4 ? [-36, -12, 12, 36].map(xx => `<path d="M${xx} ${f1(-404 + 14 * grin)} V${f1(-404 + (32 - Math.abs(xx) * 0.4) * grin)}" stroke="${OP_INK}" stroke-width="3"/>`).join('') : '');
+    (talk > 0.05 ? `<path d="M-60 -404 Q0 ${f1(-404 + 62 * grin + 46 * talk)} 60 -404 Z" fill="#3A1030" ${opK(5)}/><path d="M-34 ${f1(-404 + 30 * grin + 30 * talk)} Q0 ${f1(-404 + 56 * grin + 40 * talk)} 34 ${f1(-404 + 30 * grin + 30 * talk)}" fill="#E85A7A"/>` : '') +
+    `<path d="M-64 -406 Q0 ${f1(-406 + 62 * grin * (1 - 0.55 * talk))} 64 -406 Q0 ${f1(-406 + 26 * grin * (1 - 0.6 * talk))} -64 -406 Z" fill="#FFFFFF" ${opK(5)}/>` + (grin > 0.4 ? [-36, -12, 12, 36].map(xx => `<path d="M${xx} ${f1(-404 + 14 * grin)} V${f1(-404 + (32 - Math.abs(xx) * 0.4) * grin)}" stroke="${OP_INK}" stroke-width="3"/>`).join('') : '');
   return g + `</g>`; }
 // 얼굴 없는 그림자(흰 수염 · 왕 · 군중 대표 등). col = 몸 색
 const opShade = (x, y, s, col = '#F4F4F4', op = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s * 1000) / 1000})" opacity="${f1(op)}"><path d="M-92 -300 Q-130 -160 -100 0 H100 Q130 -160 92 -300 Q0 -330 -92 -300 Z" fill="${col}" ${opK(7)}/><circle cx="0" cy="-410" r="112" fill="${col}" ${opK(7)}/></g>`;
@@ -191,11 +196,15 @@ EM.opspeech = (t, lt, a) => { const s0 = emS0('opspeech'), L6 = emL1('h6'), Q1 =
   const tHit = QX.t0 + 0.8, frz = t > QX.t0 - 0.1 && t < tHit;
   const speak = t >= Q1.t0 - 0.1 && t <= Q4.t1, n = t < Q1.t0 ? 30 : 30 * (1 - clamp((t - Q1.t0) / (Q4.t1 - Q1.t0), 0, 1));
   let g = opWarBg(t, { off: (t - s0) * 4 });
-  for (let i = 0; i < 12; i++) { const side = i % 2, row = Math.floor(i / 2) % 3, x = side ? 1250 + (i % 4) * 70 : 330 + (i % 4) * 70, y = 800 + row * 30; g += opMini(x, y, 1, side ? OP_RED : OP_BLUE, t, i * 2.3, { fight: speak ? 0.2 : 1 }); }
+  for (let i = 0; i < 12; i++) { const side = i % 2, row = Math.floor(i / 2) % 3, x = side ? 1250 + (i % 4) * 70 : 330 + (i % 4) * 70, y = 800 + row * 30; g += opMini(x, y, 1, side ? OP_RED : OP_BLUE, t, i * 2.3, { fight: t > tBoom - 0.3 ? 0.08 : 1 }); }
+  if (t < Q1.t0 + 0.5) g += `<path d="M600 -200 L860 -200 L840 640 L620 640 Z" fill="#FFF6C8" opacity="${f1(0.45 * gfIn(t, s0 + 0.2) * gfOut(t, Q1.t0 + 0.2, 0.3))}"/>`;      // 빛줄기(그림자 뒤)
   // 성벽 위의 그림자(정점)
   g += `<g data-qa="set"><path d="M520 880 V640 H560 V610 H620 V640 H700 V610 H760 V640 H840 V610 H900 V640 H940 V880 Z" fill="#B9C4D3" ${opK(7, '#5D6B80')}/>` + [600, 700, 800].map(x => `<rect x="${x}" y="720" width="34" height="56" rx="12" fill="#8E9AAE"/>`).join('') + `</g>`;
   const lau = t > tSure - 0.1 && t < tOnly ? 1 : speak ? 0.35 : 0.1, raise = t > tRev - 0.4 && t < tNeu;
-  g += opPup(730, 640, 0.78, t, { laugh: lau, hR: raise ? [140, -420] : [130, -300], hL: speak ? [-150, -330] : [-110, -200], grin: 1, str: raise ? 340 : 230 });
+  const talk = speak ? clamp(env(t) * 2.2, 0, 1) : 0;
+  g += opPup(730, 640, 0.78, t, { laugh: lau * (1 - talk * 0.6), talk, hR: raise ? [140, -420] : [130, -300], hL: speak ? [-150, -330] : [-110, -200], grin: 1, str: raise ? 340 : 230 });
+  // 연설이 시작되면 병사들이 싸움을 멈추고 성벽을 올려다본다(! 표시)
+  if (t > tBoom - 0.2 && t < Q2.t0) [[400, 700], [1320, 700], [1460, 730]].forEach(([x, y], i) => { g += gfEmote(t, tBoom - 0.2 + i * 0.15, x, y, 'bang', { hold: 1.6 }); });
   // q1: 깃발 둘(오른쪽)이 뒤집힌다
   const fk = gfIn(t, Q1.t0 + 0.2) * gfOut(t, Q2.t0 - 0.05, 0.2), flip = emE(t, tFlip - 0.1, tFlip + 0.45) + emE(t, tFlip + 0.6, tFlip + 1.05);
   if (fk > 0.01) { const sw = (flip % 2) > 0.5 && flip < 1.5; g += `<g transform="translate(0 ${f1(300 * (1 - fk))})">` + opFlag(1180, 880, t, sw ? '해적 = 정의' : '해적 = 악', OP_RED, flip) + opFlag(1560, 880, t, sw ? '해군 = 악' : '해군 = 정의', OP_BLUE, flip) + `</g>`; }
@@ -210,14 +219,14 @@ EM.opspeech = (t, lt, a) => { const s0 = emS0('opspeech'), L6 = emL1('h6'), Q1 =
   if (fk > 0.3 && t > tFlip + 0.5) ui += gfChipAt(t, tFlip + 0.5, 1370, 290, '뒤집힘 × ∞', { size: 34, bg: '#FFFFFF' });
   // q2: 두 아이(화면 속 판 둘)
   const pk = gfIn(t, tPeace - 0.1) * gfOut(t, Q3.t0 + 0.1, 0.25), pk2 = gfIn(t, tWar - 0.1) * gfOut(t, Q3.t0 + 0.1, 0.25);
-  ui += opPanel(560, 470, pk, 'war', t) + opPanel(1360, 470, pk2, 'peace', t);
-  if (pk > 0.5) ui += gfChipAt(t, tPeace + 0.15, 560, 740, '평화를 모르는 아이', { size: 32, bg: '#FFE2D6' });
-  if (pk2 > 0.5) ui += gfChipAt(t, tWar + 0.15, 1360, 740, '전쟁을 모르는 아이', { size: 32, bg: '#DFF4FF' });
-  if (t > tVal && pk2 > 0.3) ui += `<g transform="translate(960 470) scale(${f1(gfIn(t, tVal) * pk2 * 1000) / 1000})"><circle r="62" fill="#FFFFFF" ${opK(7)}/>${opT(0, 30, '≠', 92, OP_RED, { w: 900 })}</g>` + gfChipAt(t, tVal + 0.2, 560, 210, '선 = 살아남는 것', { size: 30, bg: '#FFFFFF' }) + gfChipAt(t, tVal + 0.35, 1360, 210, '선 = 규칙을 지키는 것', { size: 30, bg: '#FFFFFF' });
+  ui += opPanel(560, 430, pk, 'war', t) + opPanel(1360, 430, pk2, 'peace', t);
+  if (pk > 0.5) ui += gfChipAt(t, tPeace + 0.15, 560, 700, '평화를 모르는 아이', { size: 32, bg: '#FFE2D6' });
+  if (pk2 > 0.5) ui += gfChipAt(t, tWar + 0.15, 1360, 700, '전쟁을 모르는 아이', { size: 32, bg: '#DFF4FF' });
+  if (t > tVal && pk2 > 0.3) ui += `<g transform="translate(960 430) scale(${f1(gfIn(t, tVal) * pk2 * 1000) / 1000})"><circle r="62" fill="#FFFFFF" ${opK(7)}/>${opT(0, 30, '≠', 92, OP_RED, { w: 900 })}</g>` + gfChipAt(t, tVal + 0.2, 560, 184, '선 = 살아남는 것', { size: 30, bg: '#FFFFFF' }) + gfChipAt(t, tVal + 0.35, 1360, 184, '선 = 규칙을 지키는 것', { size: 30, bg: '#FFFFFF' });
   if (lk > 0.5 && t > tTop + 0.1) ui += gfChipAt(t, tTop + 0.1, 980, 160, '정점에 선 자', { size: 34, bg: OP_GOLD });
   if (nk > 0.6) ui += `<g transform="translate(1500 780) rotate(-8)">${gfStamp(t, tNeu + 0.1, '중립 지대', { size: 54, col: '#C98A12' })}</g>`;
   // q4: 공식 카드 '정의 → 승리'가 '승자 → 정의'로 뒤집힌다
-  const fq = gfIn(t, tWin - 0.15) * gfOut(t, QX.t0 + 0.05, 0.15), swp = emE(t, tOnly - 0.2, tOnly + 0.15);
+  const fq = gfIn(t, tWin - 0.15) * gfOut(t, tOnly + 0.45, 0.15), swp = emE(t, tOnly - 0.2, tOnly + 0.15);
   ui += opFormula(t, fq, swp);
   if (t > tSure && t < tOnly + 0.2) ui += gfEmote(t, tSure, 870, 160, 'note', { hold: 1.0 });
   // q4x: 0.8초 정적(멈춘 화면이 바래짐) → 실 튕김 + 둥, 붓글씨
@@ -227,7 +236,10 @@ EM.opspeech = (t, lt, a) => { const s0 = emS0('opspeech'), L6 = emL1('h6'), Q1 =
   ui += opBrush(t, t > tHit ? 1 : 0, tHit);
   const rule = opRuleNow(t, { glitch: Math.min(1, (t > tFlip - 0.1 && t < tFlip + 1.4 ? 1 : 0) + (t > tRev - 0.1 && t < tRev + 0.8 ? 1 : 0)), tb: t < tHit ? tFlip : tHit, flash: t > tHit ? 1 - clamp((t - tHit) / 0.4, 0, 1) : 0, upd: t > tHit + 0.1 ? gfIn(t, tHit + 0.1) : 0 });
   const k = emE(t, s0, L6.t1), shk = gfShake(t, tFlip, 8, 0.3);
-  const cam = t < Q1.t0 ? [lerp(960, 900, k), lerp(540, 520, k), lerp(1.0, 1.12, k)] : [960 + shk[0], 540 + shk[1], lerp(1.0, 1.04, emE(t, Q1.t0, Q4.t1))];
+  const up = emE(t, tTop - 0.25, tTop + 0.35) * (1 - emE(t, tNeu - 0.45, tNeu - 0.05)), cu = emE(t, tOnly + 0.3, tOnly + 0.7);
+  let cam = t < Q1.t0 ? [lerp(960, 900, k), lerp(540, 520, k), lerp(1.0, 1.12, k)] : [960 + shk[0], 540 + shk[1], lerp(1.0, 1.04, emE(t, Q1.t0, Q4.t1))];
+  if (up > 0.001) cam = [lerp(cam[0], 1060, up), lerp(cam[1], 440, up), lerp(cam[2], 1.25, up)];
+  if (cu > 0.001) cam = [lerp(cam[0], 730, cu), lerp(cam[1], 300, cu), lerp(cam[2], 2.7, cu)];
   return { g: frz && t > QX.t0 ? `<g filter="url(#opGray)">${g}</g>` : g, over: ui + rule, cam }; };
 
 /* ---------- h7~h9: 팬의 방 · 15년 · 반박 0명 ---------- */
@@ -246,19 +258,34 @@ function opShield(t, k, hits) { if (k <= 0.01) return ''; let g = `<g transform=
 EM.opfan = (t, lt, a) => { const s0 = emS0('opfan'), L7 = emL1('h7'), L8 = emL1('h8'), L9 = emL1('h9');
   const tThr = opA('h7', ['전율'], 0.6), tYear = opA('h8', ['15', '십오'], 0.15), tTalk = opA('h8', ['회자'], 0.4), tChar = opA('h8', ['카리스마'], 0.75), tNot = opA('h8', ['아닙니다', '아닙'], 0.92);
   const tCold = opA('h9', ['냉정'], 0.05), tEnd = opA('h9', ['끝까지'], 0.3), tNone = opA('h9', ['한', '명도'], 0.8);
-  const sit = t < L9.t0 - 0.3, wd = emE(t, L9.t0 - 0.4, L9.t0 + 0.4);
+  // h7: ① 만화책 속 칸을 들여다보는 장면(제로의 두 손이 책을 쥐고 있다) → ② '전율'에서 제로의 얼굴로 컷(책을 내리고 소름) → ③ h8부터 방 전체, 제로는 소파 옆에 선다
+  const tCut = tThr - 0.15, phA = t < tCut, phB = t >= tCut && t < L8.t0 - 0.05;
   let g = opRoom(t);
-  const shiv = t > tThr && t < tThr + 1.6 ? Math.sin(t * 60) * 4 : 0;
-  // 제로: 소파에서 만화책을 읽다가 전율 → 일어나 반박 판을 본다
-  const zx = lerp(840, 560, wd) + shiv, zy = sit ? 830 : 880;
-  g += gfActor(emZ, { t, seed: 5, x: zx, y: zy, s: 0.72, look: sit ? [0.1, 0.5] : [0.9, -0.1], ex: emEx(t > tThr && t < L8.t0 ? 'z놀람' : t > tCold ? 'z진지' : 'z기본'), pose: sit ? A2.pose({ hL: [150, 250], hR: [250, 250] }) : A2.pose({ hR: [300, 90], reach: { R: 1.3 } }) }, {});
-  if (sit) g += `<g data-qa="set"><rect x="560" y="780" width="600" height="80" rx="20" fill="#D8703F" ${opK(7)}/></g>`;      // 앞 방석이 다리를 가린다(앉은 자세)
-  if (sit) g += `<g transform="translate(${f1(zx)} ${f1(zy - 140)}) rotate(-4)"><rect x="-80" y="-60" width="160" height="110" rx="8" fill="#FFFFFF" ${opK(6)}/><rect x="-70" y="-50" width="66" height="90" fill="#FFD7A8"/><rect x="4" y="-50" width="66" height="90" fill="#DFF4FF"/><path d="M0 -60 V50" ${opK(4)}/></g>`;
-  if (t > tThr && t < tThr + 1.4) [0, 1, 2, 3].forEach(i => { const ang = -2.6 + i * 0.55; g += `<path d="M${f1(zx + Math.cos(ang) * 160)} ${f1(zy - 330 + Math.sin(ang) * 140)} l${f1(Math.cos(ang) * 40)} ${f1(Math.sin(ang) * 40)}" stroke="#FFB020" stroke-width="10" stroke-linecap="round"/>`; });
-  if (t > tThr) g += gfEmote(t, tThr, zx + 120, zy - 470, 'shock', { hold: 1.2 });
-  if (t > tNone) g += gfEmote(t, tNone, zx + 110, zy - 470, 'q', { hold: 1.6 });
+  const shiv = t > tThr && t < tThr + 1.6 ? Math.sin(t * 60) * 4 : 0, wd = emE(t, L9.t0 - 0.4, L9.t0 + 0.4);
+  const zx = phB ? 960 + shiv : 430, zy = 880, zs = phB ? 0.8 : 0.72;
+  g += gfActor(emZ, { t, seed: 5, x: zx, y: zy, s: zs, look: phB ? [0.05, 0.1] : [t > tCold ? 0.9 : -0.6, -0.1], ex: emEx(phB ? (t > tThr ? 'z소름' : 'z반짝') : t > tCold ? 'z의심' : 'z기본'),
+    pose: phB ? A2.pose({ hL: [150, 300], hR: [250, 300] }) : A2.pose({ hL: [170, 330], hR: [230, 330] }) }, {});
+  // 손에 든 책(표지가 보임): 표지는 우리 디자인('만화' + 별)
+  const bkY = zy - 230 * zs + (phB ? Math.sin(t * 40) * 2 : 0);
+  if (!phA) g += `<g transform="translate(${f1(zx)} ${f1(bkY)}) rotate(${phB ? -6 : -2})"><rect x="-74" y="-54" width="148" height="104" rx="8" fill="#FF8A5B" ${opK(6)}/><path d="M-74 -54 V50" stroke="#C4552F" stroke-width="10"/>${opT(6, -4, '만화', 34, '#FFFFFF', { w: 900 })}<path d="M30 20 l8 16 l16 2 l-12 11 l3 16 l-15 -8 l-15 8 l3 -16 l-12 -11 l16 -2 Z" fill="${OP_GOLD}" transform="scale(.5) translate(30 -10)"/></g>`;
+  if (phB && t > tThr) { [0, 1, 2, 3, 4].forEach(i => { const ang = -2.8 + i * 0.6, r0 = 150, hy = zy - 382 * zs; g += `<path d="M${f1(zx + Math.cos(ang) * r0)} ${f1(hy + Math.sin(ang) * r0)} l${f1(Math.cos(ang) * 46)} ${f1(Math.sin(ang) * 46)}" stroke="#FFB020" stroke-width="10" stroke-linecap="round"/>`; });
+    g += [[-120, -40], [-130, 10], [118, -30], [126, 20]].map(([dx, dy], i) => `<circle cx="${f1(zx + dx)}" cy="${f1(zy - 382 * zs + dy + Math.sin(t * 30 + i) * 2)}" r="5" fill="#FFB020"/>`).join(''); }
+  if (!phA && !phB && t > tNone) g += gfEmote(t, tNone, zx + 110, zy - 470, 'q', { hold: 1.6 });
+  // ① 인서트: 펼친 만화책(우리 그림) — 왼쪽 쪽은 전장 칸들, 오른쪽 쪽은 큰 칸(줄 인형사 + 말풍선)
+  let ins = '';
+  if (phA) { const bob = Math.sin(t * 1.4) * 4, tu = emE(t, s0, tCut);
+    ins += `<rect width="1920" height="1080" fill="#FFF4DE" opacity=".55"/><g transform="translate(960 ${f1(500 + bob)}) rotate(-1.5) scale(${f1((1.0 + 0.06 * tu) * 1000) / 1000})">` +
+      `<path d="M-640 -330 Q-320 -360 0 -320 Q320 -360 640 -330 V330 Q320 300 0 340 Q-320 300 -640 330 Z" fill="#FFFFFF" ${opK(9)}/><path d="M0 -320 V340" stroke="#C9CED8" stroke-width="8"/>` +
+      `<rect x="-600" y="-280" width="270" height="250" fill="#DDF0FB" ${opK(5)}/><rect x="-310" y="-280" width="270" height="250" fill="#FFE2D6" ${opK(5)}/><rect x="-600" y="-10" width="560" height="300" fill="#EEF3FA" ${opK(5)}/>` +
+      `<g transform="translate(-465 -60) scale(.3)">${opShade(0, 0, 1, '#FAFAFA')}</g><g transform="translate(-175 -50)">${opMagma(t + 1.3, 1, 2, 0).replace(/<g opacity="1">/, '<g opacity="1" transform="scale(.25) translate(-1100 -500)">')}</g>` +
+      [0, 1, 2, 3, 4, 5].map(i => opMini(-560 + i * 90, 250, 0.9, i % 2 ? OP_RED : OP_BLUE, t, i)).join('') +
+      `<rect x="40" y="-280" width="560" height="570" fill="#F6F0FF" ${opK(5)}/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${60 + i * 80} -260 L${110 + i * 80} 270" stroke="#E6DDF7" stroke-width="10"/>`).join('') +
+      opPup(250, 270, 0.62, t, { laugh: 0.8, hR: [120, -300], hL: [-120, -220] }) +
+      `<path d="M330 -250 Q330 -280 380 -280 H560 Q590 -280 590 -250 V-150 Q590 -120 560 -120 H430 L380 -70 L392 -120 Q330 -120 330 -150 Z" fill="#FFFFFF" ${opK(6)}/>${opT(460, -200, '승자만이', 40, OP_INK, { w: 900 })}${opT(460, -150, '정의다!!', 40, OP_RED, { w: 900 })}` +
+      `<circle cx="-560" cy="300" r="34" fill="#FFFFFF" ${opK(6)}/><circle cx="560" cy="300" r="34" fill="#FFFFFF" ${opK(6)}/></g>`; }
   let ui = '';
-  if (t > tThr && t < L8.t0 + 0.2) ui += gfChipAt(t, tThr + 0.1, 1100, 330, '전율', { size: 40, bg: '#FFE08A' });
+  ui = ins + ui;
+  if (phB && t > tThr) ui += gfChipAt(t, tThr + 0.1, 1340, 300, '전율', { size: 48, bg: '#FFE08A' });
   // h8: 달력 2009 → 2026, 말풍선(회자), 이유 막대
   const ck = gfIn(t, tYear - 0.2) * gfOut(t, tChar - 0.3, 0.2);      // 막대가 뜨면 달력 · 말풍선은 들어간다
   if (ck > 0.01) { const yr = Math.round(lerp(2009, 2026, emE(t, tYear, tYear + 1.0)));
@@ -274,14 +301,15 @@ EM.opfan = (t, lt, a) => { const s0 = emS0('opfan'), L7 = emL1('h7'), L8 = emL1(
   ui += opShield(t, sk, [tCold + 0.5, tEnd + 0.3, tEnd + 1.1]);
   if (sk > 0.5 && t > tNone) ui += `<g transform="translate(1420 760) scale(${f1(gfIn(t, tNone) * 1000) / 1000})"><rect x="-230" y="-52" width="460" height="104" rx="22" fill="#1D2A4E" ${opK(7)}/>${opT(0, 18, '완벽한 반박: 0명', 46, '#FFE08A', { w: 900 })}</g>`;
   if (t > tEnd && sk > 0.5) ui += gfChipAt(t, tEnd, 760, 300, '작품 끝까지', { size: 30, bg: '#FFFFFF' });
-  const k = emE(t, s0, L9.t1);
-  return { g, over: ui + opRuleNow(t), cam: [lerp(960, 980, k), lerp(540, 520, k), lerp(1.0, 1.05, k)] }; };
+  const k = emE(t, L8.t0, L9.t1);
+  const cam = phA ? [960, 540, 1.0] : phB ? [960, lerp(600, 590, emE(t, tCut, L8.t0)), lerp(1.75, 1.85, emE(t, tCut, L8.t0))] : [lerp(960, 980, k), lerp(540, 520, k), lerp(1.0, 1.05, k)];
+  return { g, over: ui + opRuleNow(t), cam }; };
 
 /* ---------- h10: 2,400년 · 플라톤 ↔ 푸코 · 30초 만에 찌른다 ---------- */
 const OP_PLATO = `<path d="M120 196 Q130 300 200 330 Q270 300 280 196 Q240 236 200 232 Q160 236 120 196 Z" fill="#FFFFFF" stroke="#141414" stroke-width="6" stroke-linejoin="round"/><path d="M96 140 Q100 64 200 56 Q300 64 304 140 Q280 96 200 96 Q120 96 96 140 Z" fill="#FFFFFF" stroke="#141414" stroke-width="6" stroke-linejoin="round"/>`;
 const OP_SPECS = `<g fill="none" stroke="#141414" stroke-width="7"><circle cx="158" cy="176" r="30"/><circle cx="242" cy="176" r="30"/><path d="M188 176 H212 M128 170 L98 160 M272 170 L302 160"/></g>`;
 function opPhilCard(x, y, k, t, who) { if (k <= 0.01) return ''; const pl = who === 'plato';
-  const fig = char({ t, seed: pl ? 31 : 32, x: 0, y: 120, s: 0.56, ex: emEx('z진지'), look: [pl ? 0.3 : -0.3, 0], headFx: pl ? OP_PLATO : OP_SPECS, vest: pl ? '#F4F0E4' : '#2A2A2E', suit: !pl, goggles: 'none', patch: false });
+  const fig = char({ t, seed: pl ? 31 : 32, x: 0, y: 120, s: 0.56, ex: emEx('z기본'), look: [pl ? 0.3 : -0.3, 0], headFx: pl ? OP_PLATO : OP_SPECS, vest: pl ? '#F4F0E4' : '#2A2A2E', suit: !pl, goggles: 'none', patch: false });
   const nm = pl ? ['고대 그리스', '플라톤', '기원전 4세기'] : ['프랑스 철학자', '미셸 푸코', '1926 ~ 1984'];
   return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k * 1000) / 1000}) rotate(${pl ? -3 : 3})"><rect x="-160" y="-230" width="320" height="460" rx="22" fill="#FFFFFF" ${opK(7)}/><rect x="-160" y="-230" width="320" height="66" rx="22" fill="${pl ? '#3E6FB0' : '#2A2A2A'}"/><rect x="-160" y="-186" width="320" height="22" fill="${pl ? '#3E6FB0' : '#2A2A2A'}"/>` +
     opT(0, -186, nm[0], 30, '#FFFFFF', { w: 800 }) + `<rect x="-130" y="-150" width="260" height="210" rx="12" fill="#EEF3FA" stroke="#141414" stroke-width="4"/><g clip-path="url(#opCardClip)">${fig}</g>` + opT(0, 130, nm[1], 50, OP_INK) + opT(0, 184, nm[2], 28, '#555', { w: 700 }) + `</g>`; }

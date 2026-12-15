@@ -9,7 +9,7 @@ from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); sys.path.insert(0, HERE); import xai
 from lines_op import LINES, VOICES, STYLES, LINE_STYLE, SAMPLE, FULL
 os.chdir(HERE); T = '/home/claude/work/op/takes'; os.makedirs(T, exist_ok=True)
-XV = {'N': ('orion', 1.0), 'D': ('atlas', 1.0)}      # 내레이션 orion, 연설 atlas
+XV = {'N': ('orion', 1.0), 'D': ('atlas', 1.0), 'T': ('perseus', 1.0), 'Z': ('castor', 1.0)}      # 내레이션 orion, 연설 atlas, 트라시마코스 perseus, 제로(반론) castor
 def synth(text, v, path):
     for k in range(5):
         try: xai.tts(text, XV[v][0], path, speed=XV[v][1]); return
