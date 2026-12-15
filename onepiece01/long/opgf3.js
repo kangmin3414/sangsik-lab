@@ -79,19 +79,20 @@ EM.opfall = (t, lt, a) => { const s0 = emS0('opfall'), D4 = emL1('d4'), D5 = emL
     if (t > tAll) ui += gfChipAt(t, tAll, 760, 230, '모든 걸 누리던 아이', { size: 40, bg: '#FFF6C8' });
     cam = [lerp(900, 840, emE(t, s0, tDown)), 600, lerp(1.05, 1.15, emE(t, s0, tDown))]; }
   else if (sh === 1) {   // 구름이 갈라지고 떨어진다
-    const fall = emE(t, tDown, tMob - 0.1);
-    g += opSkyBg(t, { sx: 300 }) + `<g transform="translate(0 ${f1(-900 * fall)})">${gfClouds(t, 860, 6, 4, 6, 1)}<path d="M-800 900 H700 L740 940 L700 1000 H-800 Z M820 900 H2720 V1000 H820 L780 950 Z" fill="#FFFFFF" ${opK(6, '#A9C4E0')}/></g>`;
-    g += `<g transform="translate(760 ${f1(lerp(860, 1300, fall))}) rotate(${f1(fall * 200)})">${opPup(0, 0, 0.42, t, { bar: false, grin: 0, hR: [150, -300], hL: [-150, -300] })}</g>` + emSpeed(t, 760, 300, 300, 700, 8, '#FFFFFF');
+    const fall = emE(t, tDown - 0.1, tMob - 0.1), drop = emE(t, tDown - 0.1, tDown + 0.3);
+    g += opSkyBg(t, { sx: 300 }) + `<g transform="translate(0 ${f1(-1400 * fall)})">${gfClouds(t, 860, 6, 4, 6, 1)}<path d="M-800 900 H880 L920 940 L880 1000 H-800 Z M1040 900 H2720 V1000 H1040 L1000 950 Z" fill="#FFFFFF" ${opK(6, '#A9C4E0')}/></g>`;
+    g += `<rect x="-800" y="-800" width="3520" height="2680" fill="url(#opRuin)" opacity="${f1(0.7 * emE(t, tMob - 1.2, tMob - 0.1))}"/>`;
+    g += `<g transform="translate(960 ${f1(lerp(860, 600, drop) + Math.sin(t * 9) * 12)}) rotate(${f1(fall * 160 + Math.sin(t * 7) * 6)})">${opPup(0, 160, 0.42, t, { bar: false, grin: 0, hR: [150, -300], hL: [-150, -300] })}</g>` + emSpeed(t, 960, 60, 900, 900, 10, '#FFFFFF') + gfEmote(t, tDown + 0.1, 1060, 330, 'shock', { hold: 1.6 });
     ui += stat('추락', lerp(1, 0.5, fall), '#A0181E') + gfChipAt(t, tDown, 760, 230, '지상으로', { size: 40, bg: '#FFFFFF' });
     cam = [960, 540, 1]; }
   else if (sh === 2) {   // 성난 군중의 횃불(밝은 주황 저녁) — 아이는 웅크리고 땀을 흘린다
     g += `<rect x="-800" y="-800" width="3520" height="2680" fill="url(#opRuin)"/>` + [[200, 0], [1700, 3]].map(([x, i]) => `<path d="M${x - 160} 880 V${640} L${x} 560 L${x + 160} 640 V880 Z" fill="#C9A388" ${opK(5, '#7A5A48')}/>${opFire(x, 600, 1.2, t, i)}`).join('') + `<rect x="-800" y="880" width="3520" height="900" fill="#E8C8A8"/><path d="M-800 880 H2720" ${opK(6, '#7A5A48')}/>`;
-    g += opPup(960, 880, 0.42, t, { bar: false, grin: 0, hR: [60, -260], hL: [-60, -260] }) + gfEmote(t, tMob + 0.2, 1010, 640, 'sweat', { hold: 2.5 });
+    g += opPup(960 + Math.sin(t * 50) * 3, 880, 0.42, t, { bar: false, grin: 0, hR: [60, -260], hL: [-60, -260] }) + gfEmote(t, tMob + 0.2, 1010, 640, 'sweat', { hold: 2.5 }) + gfEmote(t, tMob + 0.6, 900, 610, 'shock', { hold: 2.0 });
     for (let i = 0; i < 8; i++) { const x = i < 4 ? 300 + i * 130 : 1260 + (i - 4) * 130, y = 900 + (i % 2) * 20, sh2 = Math.sin(t * 6 + i) * 10;
       g += opShade(x, y, 0.32, '#8A6A5A') + `<g transform="translate(${f1(x + (i < 4 ? 50 : -50))} ${f1(y - 230 + sh2)})"><rect x="-8" y="0" width="16" height="120" fill="#6A4A2A" ${opK(4)}/>${opFire(0, 0, 0.5, t, i)}</g>`; }
     ui += stat('없음', 0.18, '#A0181E');
     if (t > tMob) ui += gfChipAt(t, tMob, 960, 230, '성난 군중', { size: 40, bg: '#FFE2D6' });
-    if (t > tHell) ui += `<g transform="translate(960 380)">${gfStamp(t, tHell, '지옥', { size: 72 })}</g>`;
+    if (t > tHell) ui += `<g transform="translate(640 360)">${gfStamp(t, tHell, '지옥', { size: 72 })}</g>`;
     cam = [960, 600, lerp(1.0, 1.1, emE(t, tMob, D4.t1))]; }
   else {   // 두 아이: 성 안 / 전쟁터
     g += `<rect x="-800" y="-800" width="1760" height="2680" fill="#FFF0DA"/>` + emShelf(120, 360, 600, 4) + `<rect x="-800" y="880" width="1760" height="900" fill="#E8C8A0"/>` + emTable(560, 880, 520, 200) + [[440, 660, '#FF8A8A'], [540, 650, '#FFD36A'], [640, 660, '#9BDB7E']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="34" fill="${c}" ${opK(5)}/>`).join('');
@@ -172,8 +173,8 @@ EM.opask = (t, lt, a) => { const s0 = emS0('opask'), E1 = emL1('e1'), E2 = emL1(
     g += opSkyBg(t) + `<rect x="-800" y="700" width="3520" height="1100" fill="#9BDB7E"/><path d="M-800 700 H2720" ${opK(6, '#5A9A4A')}/>`;
     const sp = emE(t, tSplit - 0.4, tSplit + 0.3);
     g += `<path d="M860 1100 L900 860 Q920 780 ${f1(lerp(900, 420, sp))} 700 L${f1(lerp(960, 520, sp))} 700 Q980 800 1000 1100 Z" fill="#F4E2C4" ${opK(5, '#C9A35A')}/><path d="M900 1100 L940 820 L940 700 L980 700 L980 820 L1020 1100 Z" fill="#F4E2C4" ${opK(5, '#C9A35A')}/><path d="M920 1100 L960 860 Q980 780 ${f1(lerp(1000, 1440, sp))} 700 L${f1(lerp(1060, 1520, sp))} 700 Q1040 800 1060 1100 Z" fill="#F4E2C4" ${opK(5, '#C9A35A')}/>`;
-    const k = gfIn(t, tThree - 0.2), dx = 360 + 120 * sp;
-    ui += opTrio(960 - dx, 430, k * 0.7, t, 'dof') + opTrio(960, 430, gfIn(t, tThree) * 0.7, t, 'luf') + opTrio(960 + dx, 430, gfIn(t, tThree + 0.2) * 0.7, t, 'fuj');
+    const k0 = E4.t0 + 0.1, dx = 360 + 120 * sp, hi = t > tThree - 0.1 && t < tSplit;
+    ui += opTrio(960 - dx, 430, gfIn(t, k0) * 0.7, t, 'dof', { hi }) + opTrio(960, 430, gfIn(t, k0 + 0.15) * 0.7, t, 'luf', { hi }) + opTrio(960 + dx, 430, gfIn(t, k0 + 0.3) * 0.7, t, 'fuj', { hi });
     if (t > tSplit) ui += gfChipAt(t, tSplit, 960, 800, '세 사람, 세 가지 태도', { size: 42, bg: '#FFE08A' });
     cam = [960, 540, 1]; }
   return { g, over: ui + opRuleNow(t), cam }; };
@@ -253,7 +254,7 @@ EM.opluffy = (t, lt, a) => { const s0 = emS0('opluffy'), E11 = emL1('e11'), E12 
     g += opTown(t) + opCage(960, 880, 1300, 1, t, emE(t, tPhys, tPhys + 0.3) * 0.35);
     const pb = emE(t, tNoJ - 0.2, tNoJ + 0.5); if (pb < 1) g += `<g transform="translate(${f1(lerp(500, 300, pb))} ${f1(560 - 200 * Math.sin(pb * Math.PI))}) rotate(${f1(-200 * pb)})"><rect x="-60" y="-40" width="120" height="80" rx="8" fill="#FFFFFF" ${opK(5)}/>${opT(0, 12, '정의', 30, OP_INK, { w: 900 })}</g>`;
     const wind = emE(t, tPhys - 0.4, tPhys - 0.05), hit = emE(t, tPhys - 0.05, tPhys + 0.1);
-    g += opShade(1280, 880, 0.5, OP_LUF) + opArm(1250, 690, lerp(lerp(1300, 1380, wind), 1080, hit), lerp(640, 620, wind), OP_LUF, 1.2);
+    g += opShade(1280, 880, 0.5, OP_LUF) + opArm(1240, 750, hit > 0 ? lerp(1400, 1080, hit) : lerp(1340, 1400, wind), hit > 0 ? lerp(690, 620, hit) : lerp(800, 690, wind), OP_LUF, 1.2);
     if (t > tPhys) g += gfStarBurst(t, tPhys, 1080, 620, { n: 12, d: 0.5 });
     if (t > tCage) ui += gfChipAt(t, tCage, 520, 240, '힘 없는 정의 → 새장 그대로', { size: 36, bg: '#FFFFFF' });
     if (t > tPhys) ui += gfChipAt(t, tPhys + 0.1, 1280, 320, '물리적인 힘', { size: 42, bg: '#FFE2CC' });
@@ -299,7 +300,7 @@ EM.opluffy = (t, lt, a) => { const s0 = emS0('opluffy'), E11 = emL1('e11'), E12 
     g += opTown(t) + opCage(960, 880, 1300, 1 - br * 0.9, t, br);
     if (br > 0.05) g += Array.from({ length: 8 }, (_, i) => stBird(700 + i * 80 + br * 400 * Math.cos(i), 500 - br * 400 - i * 20, 0.8, t, i)).join('') + `<rect x="-800" y="-800" width="3520" height="2680" fill="#FFF6C8" opacity="${f1(0.25 * Math.sin(br * Math.PI))}"/>`;
     const sw = emE(t, tHam - 0.5, tHam - 0.05), hx = lerp(1300, 1080, sw), hy = lerp(420, 640, sw);
-    g += opShade(1280, 880, 0.5, OP_LUF) + opArm(1250, 690, hx, hy, OP_LUF, 1.2) + `<g transform="translate(${f1(hx)} ${f1(hy)}) rotate(${f1(lerp(-60, 20, sw))})"><rect x="-10" y="-170" width="20" height="190" rx="6" fill="#8A5A3A" ${opK(5)}/><rect x="-70" y="-220" width="140" height="70" rx="12" fill="#9AA6B8" ${opK(6)}/></g>`;
+    g += opShade(1280, 880, 0.5, OP_LUF) + opArm(1240, 750, hx, hy, OP_LUF, 1.2) + `<g transform="translate(${f1(hx)} ${f1(hy)}) rotate(${f1(lerp(-60, 20, sw))})"><rect x="-10" y="-170" width="20" height="190" rx="6" fill="#8A5A3A" ${opK(5)}/><rect x="-70" y="-220" width="140" height="70" rx="12" fill="#9AA6B8" ${opK(6)}/></g>`;
     if (t > tHam) g += gfStarBurst(t, tHam, 1060, 640, { n: 14, d: 0.6 });
     if (sh === 9) { const k = gfIn(t, E19.t0);
       ui += `<g transform="translate(960 330) scale(${f1(k * 1000) / 1000})"><rect x="-430" y="-120" width="860" height="240" rx="22" fill="#FFFFFF" ${opK(8)}/>${opT(0, -50, "아이템 · '힘'의 쓰임", 34, '#8A5A20', { w: 900 })}${opT(-210, 50, '지배 · 규칙 쓰기', 36, t > tRule ? '#A0181E' : OP_INK, { w: 900 })}${opT(210, 50, '새장 부수는 망치', 36, '#1E6A3A', { w: 900 })}<path d="M0 0 V100" stroke="#141414" stroke-width="5"/></g>`;
@@ -325,13 +326,13 @@ EM.opfuji = (t, lt, a) => { const s0 = emS0('opfuji'), E20 = emL1('e20'), E21 = 
   if (sh === 0) {   // 공식 카드 + 카운터 글러브 + 세 번째 카드
     g += `<rect x="-800" y="-800" width="3520" height="2680" fill="#E8F6F4"/>` + gfRays(t, 960, 480, 1500, '#FFFFFF', 16, 0.6, 6) + `<rect x="-800" y="880" width="3520" height="900" fill="#BFE2DA"/>`;
     const fl = emE(t, tCounter - 0.4, tCounter);
-    g += opFormulaCard(960, 380, gfIn(t, tFormula - 0.2), t, t > tCounter ? 0.04 : 0);
+    g += opFormulaCard(960, 380, gfIn(t, s0 + 0.1), t, t > tCounter ? 0.04 : 0) + (t > tFormula ? gfRing(t, tFormula, 960, 380, 200, 520, '#FFFFFF', 12, 0.5) : '');
     if (fl > 0.01) g += `<g transform="translate(${f1(lerp(2200, 1480, fl))} 380) rotate(${f1(lerp(-30, 0, fl))})"><path d="M-80 -70 Q-120 0 -80 70 H60 Q120 60 120 0 Q120 -60 60 -70 Z" fill="${OP_RED}" ${opK(7)}/><rect x="60" y="-50" width="140" height="100" rx="12" fill="#FFFFFF" ${opK(6)}/></g>`;
     if (t > tCounter) ui += gfChipAt(t, tCounter, 1500, 560, 'COUNTER!', { size: 48, bg: '#FFE08A' }) + gfStarBurst(t, tCounter, 1380, 380, { n: 10, d: 0.5 });
     ui += opTrio(400, 600, gfIn(t, tFin) * 0.62, t, 'fuj', { hi: 1 }) + (t > tFin ? gfChipAt(t, tFin + 0.1, 400, 860, '결정타', { size: 40, bg: '#FFE08A' }) : '');
     cam = [960, 540, 1.0]; }
   else if (sh === 1) {   // 도게자
-    g += opSkyBg(t) + `<rect x="-800" y="880" width="3520" height="900" fill="#F4E2C4"/><path d="M-800 880 H2720" ${opK(6, '#C9A35A')}/>`;
+    g += opSkyBg(t) + `<rect x="-800" y="620" width="3520" height="300" fill="url(#opSea)"/>` + [0, 1, 2].map(i => `<path d="M${f1(-200 + ((t * 30 + i * 500) % 700))} ${660 + i * 50} q40 -12 80 0 t80 0" fill="none" stroke="#DDF2FF" stroke-width="4"/>`).join('') + `<g transform="translate(1560 ${f1(640 + Math.sin(t * 2) * 5)})"><path d="M-160 0 H160 L120 70 H-120 Z" fill="#B07A44" ${opK(6)}/><path d="M0 0 V-200" stroke="#6A4A2A" stroke-width="12"/><path d="M6 -190 Q110 -140 6 -40 Z" fill="#FFFFFF" ${opK(5)}/></g><rect x="-800" y="880" width="3520" height="900" fill="#E8C89A"/>` + Array.from({ length: 14 }, (_, i) => `<path d="M${-700 + i * 240} 880 V1100" stroke="#C9A372" stroke-width="6"/>`).join('') + `<path d="M-800 880 H2720" ${opK(6, '#8A6A3A')}/>`;
     const bw = emE(t, tDog - 0.5, tDog);
     g += bw < 0.5 ? opShade(960, 880, 0.6, OP_FUJ) : opKneel(940, 880, 0.75);
     if (bw >= 1) g += `<circle cx="${f1(940 + 230 * 0.75)}" cy="880" r="${f1(40 + (t - tDog) * 60)}" fill="url(#opSmoke)" opacity="${f1(Math.max(0, 1 - (t - tDog)))}"/>`;
@@ -368,8 +369,8 @@ EM.opfuji = (t, lt, a) => { const s0 = emS0('opfuji'), E20 = emL1('e20'), E21 = 
     cam = t > EX.t0 ? [1160, 700, 1.4] : [960, 560, lerp(1.0, 1.06, emE(t, E24.t0, E24.t1))]; }
   else {   // 공식이 안에서부터 깨진다
     g += `<rect x="-800" y="-800" width="3520" height="2680" fill="#E8F6F4"/>` + gfRays(t, 960, 480, 1500, '#FFFFFF', 16, 0.6, 6) + `<rect x="-800" y="880" width="3520" height="900" fill="#BFE2DA"/>`;
-    const cr = emE(t, tIn - 0.2, tBreak + 0.8);
-    g += opFormulaCard(960, 420, 1, t, cr, '승자 = 진실 독점');
+    const cr = emE(t, E25.t0 + 0.2, tBreak + 0.8);
+    g += (cr < 0.6 ? `<circle cx="960" cy="420" r="${f1(60 + 260 * cr)}" fill="url(#opGlowG)" opacity="${f1(0.9 * cr / 0.6)}"/>` : '') + opFormulaCard(960, 420, 1, t, cr, '승자 = 진실 독점') + `<g opacity=".55">${opKneel(300, 860, 0.5)}</g>`;
     if (t > tIn) ui += gfChipAt(t, tIn, 960, 650, '승자의 내부에서', { size: 40, bg: '#D6F2EE' });
     if (t > tBreak) ui += opPoint(t, tBreak, '진실 독점 해제', { ax: 1300, ay: 300 });
     cam = [960, 540, 1.0]; }
@@ -385,8 +386,8 @@ EM.opreal = (t, lt, a) => { const s0 = emS0('opreal'), F1 = emL1('f1'), F2 = emL
   if (sh === 0) {   // 방: 만화책을 덮는다 → 창밖의 도시
     g += opRoom(t) + gfActor(emZ, { t, seed: 5, x: 1340, y: 880, s: 0.8, ex: emEx(t > tClose ? 'z결심' : 'z기본'), look: t > tClose ? [0.8, -0.3] : [0, 0.3], pose: A2.pose({ hL: [150, 330], hR: [250, 330] }) }, {});
     const cl = emE(t, tClose - 0.3, tClose + 0.2), hy = 880 - 230 * 0.8;
-    g += cl < 1 ? opBook(1340, hy, 0.42, '', { open: 1 - cl * 0.5, inner: '' }) : `<g transform="translate(1340 ${f1(hy)}) rotate(-4)"><rect x="-74" y="-54" width="148" height="104" rx="8" fill="#FF8A5B" ${opK(6)}/>${opT(0, 12, '만화', 34, '#FFFFFF', { w: 900 })}</g>`;
-    cam = t > tClose + 0.3 ? [lerp(1200, 1400, emE(t, tClose + 0.3, F1.t1 + 0.2)), lerp(540, 330, emE(t, tClose + 0.3, F1.t1 + 0.2)), lerp(1.0, 1.6, emE(t, tClose + 0.3, F1.t1 + 0.2))] : [1200, 540, 1.0]; }
+    g += cl < 1 ? opBook(1340, 880 - 180 * 0.8, 0.4, '', { open: 1 - cl * 0.5, inner: '' }) : `<g transform="translate(1340 ${f1(hy)}) rotate(-4)"><rect x="-74" y="-54" width="148" height="104" rx="8" fill="#FF8A5B" ${opK(6)}/>${opT(0, 12, '만화', 34, '#FFFFFF', { w: 900 })}</g>`;
+    cam = t > tClose + 0.3 ? [lerp(1200, 1320, emE(t, tClose + 0.3, F1.t1 + 0.2)), lerp(540, 430, emE(t, tClose + 0.3, F1.t1 + 0.2)), lerp(1.0, 1.3, emE(t, tClose + 0.3, F1.t1 + 0.2))] : [1200, 540, 1.0]; }
   else if (sh === 1 || sh === 3) {   // 회의실: 이긴 팀 방식 = 정석 / 옳은 논리 = 패배자의 변명 → 지워진다
     const wp = sh === 3 ? emE(t, tGone - 0.3, tGone + 0.5) : 0;
     g += opOffice(t, { board: board(wp, sh === 3 && t > tExcuse) });
@@ -463,7 +464,7 @@ EM.opend = (t, lt, a) => { const s0 = emS0('opend'), F5 = emL1('f5'), F6 = emL1(
     g += gfActor(emZ, { t, seed: 122, x: 700, y: 880, s: 0.62, vest: '#C9B8E8', tie: '#6B3FA0', ex: emEx(snap ? 'z빵긋' : sh === 3 ? 'z당황' : 'z기본'), look: [0.6, -0.2] }, {});
     const zx = 1060, zs = 0.75;
     g += gfActor(emZ, { t, seed: 5, x: zx, y: 880, s: zs, ex: emEx(snap ? 'z결심' : sh === 2 ? 'z결심' : 'z당황'), look: snap ? [0, -0.6] : sh === 2 ? [-0.6, -0.6] : [0, -0.5], pose: A2.pose({ hL: [150, 330], hR: [250, 330] }) }, {});
-    if (sh === 2) { if (t > tDoubt) ui += opPoint(t, tDoubt, "'정의'? 아니면 '핑계'?", { ax: 1200, ay: 300 }); cam = [lerp(960, 1060, emE(t, F7.t0, F7.t1)), lerp(540, 460, emE(t, F7.t0, F7.t1)), lerp(1.0, 1.5, emE(t, F7.t0, F7.t1))]; }
+    if (sh === 2) { if (t > tDoubt) ui += opPoint(t, tDoubt, "'정의'? 아니면 '핑계'?", { ax: 1200, ay: 300 }); cam = [960, lerp(540, 470, emE(t, F7.t0, F7.t1)), lerp(1.0, 1.35, emE(t, F7.t0, F7.t1))]; }
     else { // 실 + 막대
       const dn = emE(t, tStop - 0.2, tToy), [lx, ly] = opZH(zx, 880, zs, [150, 330]), [rx, ry] = opZH(zx, 880, zs, [250, 330]), barY = lerp(-120, 120, dn);
       if (!snap) { g += [[lx, ly], [rx, ry], [700 - 40, 880 - 0.62 * 230], [700 + 40, 880 - 0.62 * 230]].map(([x, y], i) => `<path d="M${f1(zx + (i - 1.5) * 60)} ${f1(barY)} Q${f1(x + Math.sin(t * 2 + i) * 10)} ${f1((barY + y) / 2)} ${f1(x)} ${f1(lerp(barY, y - 10, dn))}" fill="none" stroke="#F4FAFF" stroke-width="4"/><path d="M${f1(zx + (i - 1.5) * 60)} ${f1(barY)} Q${f1(x + Math.sin(t * 2 + i) * 10)} ${f1((barY + y) / 2)} ${f1(x)} ${f1(lerp(barY, y - 10, dn))}" fill="none" stroke="#9FB4D0" stroke-width="1.6"/>`).join('');
