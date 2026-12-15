@@ -20,10 +20,10 @@ const wlBg = fill => `<rect x="-600" y="-600" width="3120" height="2280" fill="$
 /* ---------- 왼쪽 위 HUD: 불편함 지수 (편을 꿰는 표시) ---------- */
 function wlHud(t, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return '';
   const gl = o.glitch || 0, jx = gl ? (hash(Math.floor(t * 30)) - 0.5) * 22 * gl : 0, red = gl && Math.floor(t * 14) % 2;
-  const val = o.val || '0.00%', st = o.state || '완벽한 안락함 · 자동 주행 중';
-  return `<g data-qa="hud" transform="translate(${f1(48 + jx)} 36) scale(${f1(Math.min(1.04, k))})"><rect x="0" y="0" width="470" height="128" rx="20" fill="${red ? '#FFE3E6' : '#EAF7FF'}" stroke="${red ? '#E5484D' : '#4BB4E6'}" stroke-width="6"/>` +
-    `<circle cx="34" cy="34" r="9" fill="${red ? '#E5484D' : '#3DD68C'}"/>` + wlT(54, 44, '불편함 지수', 30, '#3A5A78', { a: 'start', w: 800 }) + wlT(446, 52, val, 50, red ? '#E5484D' : '#1E3A5A', { a: 'end', w: 900 }) +
-    `<path d="M24 74 H446" stroke="#BFE3F6" stroke-width="4"/>` + wlT(24, 110, st, 28, '#4A6A88', { a: 'start', w: 700 }) +
+  const val = o.val || '0.00%', st = o.state || '완벽한 안락함 · 자동 주행 중', warm = o.warm || 0, ttl = o.title || '불편함 지수';
+  return `<g data-qa="hud" transform="translate(${f1(48 + jx)} 36) scale(${f1(Math.min(1.04, k))})"><rect x="0" y="0" width="470" height="128" rx="20" fill="${red ? '#FFE3E6' : warm ? '#FFF4D6' : '#EAF7FF'}" stroke="${red ? '#E5484D' : warm ? '#E5A040' : '#4BB4E6'}" stroke-width="6"/>` +
+    `<circle cx="34" cy="34" r="9" fill="${red ? '#E5484D' : '#3DD68C'}"/>` + wlT(54, 44, ttl, 30, warm ? '#8A5A1E' : '#3A5A78', { a: 'start', w: 800 }) + wlT(446, 52, val, 50, red ? '#E5484D' : warm ? '#B8501A' : '#1E3A5A', { a: 'end', w: 900 }) +
+    `<path d="M24 74 H446" stroke="${warm ? '#F2D29A' : '#BFE3F6'}" stroke-width="4"/>` + wlT(24, 110, st, 28, warm ? '#8A5A1E' : '#4A6A88', { a: 'start', w: 700 }) +
     (o.crack ? `<path d="M120 0 L150 40 L130 70 L170 128" stroke="#141414" stroke-width="${f1(5 * o.crack)}" fill="none"/>` : '') + `</g>`; }
 
 /* ---------- 우리 소품 · 인물 ---------- */
@@ -42,10 +42,10 @@ const wlHolo = (x, y, s, t, k = 1) => k <= 0.01 ? '' : `<g opacity="${f1(k)}"><p
 // 쿠션에 반쯤 누운 승객(제로)
 function wlRider(t, x, y, s, o = {}) { const seed = o.seed || 1, b = 8 * Math.sin(t * 1.4 + seed);
   let g = wlPodBack(x, y, s, t, o.col, seed);
-  g += (o.cap ? wlCapt : wlPass)({ t, seed: 60 + seed, x: x - 10 * s, y: y - 40 * s + b, s: 0.78 * s, turn: o.turn == null ? 0.55 : o.turn, look: o.look || [0.9, -0.1], ex: o.ex || emEx('z멍'), rot: o.rot == null ? -14 : o.rot,
+  g += (o.who || (o.cap ? wlCapt : wlPass))({ t, seed: 60 + seed, x: x - 10 * s, y: y - 40 * s + b, s: 0.78 * s, turn: o.turn == null ? 0.55 : o.turn, look: o.look || [0.9, -0.1], ex: o.ex || emEx('z멍'), rot: o.rot == null ? -14 : o.rot,
     pose: A2.pose(Object.assign({ dy: 60, hL: [150, 420], hR: [300, 330] }, o.pose || {})), headFx: o.cap ? WL_CAP : undefined });
   g += wlPodFront(x, y, s, t, o.col, seed);
-  if (o.cup) g += wlCup(x + 92 * s, y - 196 * s + b, 0.62 * s);
+  if (o.cup) g += wlCup(x + 34 * s, y - 168 * s + b, 0.62 * s);
   if (o.holo != null) g += wlHolo(x + 175 * s, y - 300 * s + b, s, t, o.holo);
   return g; }
 // 깡통이: 녹슨 청록 깡통 몸 + 뚜껑 머리 + 점 두 개 눈 + 안테나 불빛 + 작은 바퀴 둘 (우리 로봇)
@@ -57,8 +57,8 @@ function wlCan(t, x, y, s, o = {}) { const bob = 3 * Math.sin(t * 3 + (o.seed ||
     `<g transform="translate(0 ${f1(bob)}) rotate(${f1(tilt)} 0 -40)">` +
     `<path d="M-60 -150 L${aL[0]} ${aL[1]}" stroke="#141414" stroke-width="14" stroke-linecap="round"/><path d="M-60 -150 L${aL[0]} ${aL[1]}" stroke="#8A9A96" stroke-width="7" stroke-linecap="round"/><circle cx="${aL[0]}" cy="${aL[1]}" r="15" fill="#C9D2CF" ${wlK(5)}/>` +
     `<path d="M60 -150 L${aR[0]} ${aR[1]}" stroke="#141414" stroke-width="14" stroke-linecap="round"/><path d="M60 -150 L${aR[0]} ${aR[1]}" stroke="#8A9A96" stroke-width="7" stroke-linecap="round"/><circle cx="${aR[0]}" cy="${aR[1]}" r="15" fill="#C9D2CF" ${wlK(5)}/>` +
-    `<rect x="-70" y="-190" width="140" height="160" rx="34" fill="#5FA39A" ${wlK(7)}/><path d="M-70 -150 H70 M-70 -70 H70" stroke="#3E7C74" stroke-width="5"/><circle cx="-34" cy="-110" r="14" fill="#C0783A" opacity=".75"/><circle cx="40" cy="-58" r="10" fill="#C0783A" opacity=".7"/><rect x="-22" y="-130" width="44" height="30" rx="6" fill="#F2C14A" ${wlK(4)}/>` +
-    `<path d="M-66 -196 Q0 -300 66 -196 Z" fill="#7DBDB3" ${wlK(7)}/><rect x="-58" y="-262" width="116" height="52" rx="24" fill="#F4F8F6" ${wlK(5)}/>${eyes}` +
+    `<rect x="-70" y="-190" width="140" height="160" rx="34" fill="#5FA39A" ${wlK(7)}/><path d="M-70 -150 H70 M-70 -70 H70" stroke="#3E7C74" stroke-width="5"/><circle cx="-34" cy="-110" r="14" fill="#C0783A" opacity=".75"/><circle cx="40" cy="-58" r="10" fill="#C0783A" opacity=".7"/>${o.back ? '<rect x="-40" y="-140" width="80" height="60" rx="8" fill="#4E8A82" stroke="#141414" stroke-width="4"/>' : '<rect x="-22" y="-130" width="44" height="30" rx="6" fill="#F2C14A" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>'}` +
+    `<path d="M-66 -196 Q0 -300 66 -196 Z" fill="#7DBDB3" ${wlK(7)}/>` + (o.back ? `<rect x="-58" y="-262" width="116" height="52" rx="24" fill="#7DBDB3" ${wlK(5)}/><circle cx="-30" cy="-236" r="5" fill="#3E7C74"/><circle cx="30" cy="-236" r="5" fill="#3E7C74"/>` : `<rect x="-58" y="-262" width="116" height="52" rx="24" fill="#F4F8F6" ${wlK(5)}/>${eyes}`) +
     `<path d="M0 -274 V-318" stroke="#141414" stroke-width="5"/><circle cx="0" cy="-324" r="10" fill="#FFD24A" ${wlK(4)}/><circle cx="0" cy="-324" r="${f1(26 + 6 * Math.sin(t * 4))}" fill="url(#wlWarm)" opacity=".8"/>` +
     (o.hold || '') + `</g></g>`; }
 // 금 간 작은 화분 + 새싹(우리 물건)

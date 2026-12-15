@@ -10,6 +10,13 @@ TRACKS = {
     'gray': 'Cold, gray dystopian underscore: a slow low synth drone, distant heavy industrial thuds like machines in a factory, a faint metallic ticking, oppressive and colorless but not horror, slow, quiet enough for a narrator. ' + NOV,
     'lounge': 'Overly cheerful department-store elevator lounge music: bright bossa nova groove, soft vibraphone and electric piano, gentle brushed drums, smooth bass, glossy and pleasant to the point of being slightly uncanny, mid-tempo, quiet enough for a narrator. ' + NOV,
     'piano': 'Gentle solo piano: a slow, simple single-note melody with soft sustain, warm and a little sad, lots of space between notes, intimate and hopeful, quiet enough for a narrator. ' + NOV,
+    'think': 'Curious, thoughtful underscore for a story about two old novels: light pizzicato strings and a soft celesta over a warm sustained pad, a gentle ticking rhythm like turning pages, slightly ironic and inquisitive, calm, mid-slow tempo, quiet enough for a narrator. ' + NOV,
+    'hush': 'Hushed, eerie-beautiful ambient underscore: airy synth pad, slow glassy celesta notes, a faint shimmering high texture like distant stars, a sense of quiet discovery tinged with unease, very slow, sparse, quiet enough for a narrator. ' + NOV,
+    'cello': 'Warm contemplative solo cello with soft piano chords: slow, reflective, philosophical, a gentle rising line that feels human and tender, lots of space, quiet enough for a narrator. ' + NOV,
+    'cold': 'Cold clinical electronic underscore: sparse soft synth pulses, a steady low hum, clean digital blips far in the background, calm but emotionless like a machine computing, slow, minimal, quiet enough for a narrator. ' + NOV,
+    'vhs': 'Nostalgic warm underscore with a tape-worn feel: soft strings and gentle fingerpicked guitar, a light music-box melody, warm and tender like an old home video, slightly lonely but loving, slow, quiet enough for a narrator. ' + NOV,
+    'rise': 'Slowly building hopeful orchestral swell: starts with soft low strings and a single piano note, gradually adds horns and timpani rolls, rising to a warm, luminous, triumphant but gentle climax, then holds, cinematic, quiet enough for a narrator at the start. ' + NOV,
+    'morning': 'Warm morning underscore: gentle acoustic guitar and soft piano, light and hopeful like sunlight through a window, simple tender melody, calm and comforting, slow, quiet enough for a narrator. ' + NOV,
 }
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
