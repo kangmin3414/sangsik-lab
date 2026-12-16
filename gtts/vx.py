@@ -7,7 +7,12 @@ from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 
 SA = os.path.expanduser('~/.config/gcp/sa.json')
-PROJECT = 'mangyak-tts'
+def _project():
+    # 키 파일의 project_id를 따른다(2026-12-16부터 tts-bot@gen-lang-client-… 키). 환경변수 GCP_PROJECT가 있으면 그것.
+    if os.environ.get('GCP_PROJECT'): return os.environ['GCP_PROJECT']
+    try: return json.load(open(SA))['project_id']
+    except Exception: return 'mangyak-tts'
+PROJECT = _project()
 _creds = None
 
 
