@@ -12,7 +12,7 @@ from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, '/home/claude/sangsik-lab/gtts'); sys.path.insert(0, '/home/claude/sangsik-lab/zw/qa'); sys.path.insert(0, HERE)
 import vx, ear
 from lines_op import LINES, VOICES, STYLES, LINE_STYLE, SAMPLE, FULL, HUD
-os.chdir(HERE); T = '/home/claude/work/op/gtakes'; os.makedirs(T, exist_ok=True)
+os.chdir(HERE); T = '/home/claude/work/op/ftakes'; os.makedirs(T, exist_ok=True)
 URL = f'https://aiplatform.googleapis.com/v1beta1/projects/{vx.PROJECT}/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent'
 vx.token()      # 스레드보다 먼저 한 번(동시에 처음 받으면 None이 섞인다)
 def synth(text, voice, style, path):
@@ -47,7 +47,7 @@ def heard(path):
     seg, _ = asr.transcribe(resample_poly(w, 2, 3).astype(np.float32) if sr == 24000 else w, language='ko', beam_size=5, condition_on_previous_text=False)
     return ''.join(s.text for s in seg).strip(), len(w) / sr
 rep = json.load(open('takes.json')) if os.path.exists('takes.json') else {}
-rep = {k: v for k, v in rep.items() if '/gtakes/' in v.get('take', '')}      # xAI 임시 테이크는 버린다(드라이브 '원피스편_소스_전체v1.zip'에 남아 있음)
+rep = {k: v for k, v in rep.items() if '/ftakes/' in v.get('take', '')}      # xAI 임시 테이크는 버린다(드라이브 '원피스편_소스_전체v1.zip'에 남아 있음)
 only = [x for x in sys.argv[1:] if x != 'full']; WANT = FULL if 'full' in sys.argv else SAMPLE
 todo = []
 for lid, scene, v, txt, sp, args in LINES:
@@ -73,7 +73,7 @@ for job in todo:
             rec(job, k)
         p = f'{T}/g_{lid}_{k}.wav'; h, dur = heard(p); c = cer(re.sub(r'[\d,]+', lambda m: NUM.get(m.group(0), m.group(0)), h), sp)
         print(lid, voice, k, round(c, 3), round(dur, 2), h[:70], flush=True); takes.append((c, p, h, dur))
-    good = [x for x in takes if x[0] < ok]; cand = sorted(good, key=lambda x: (round(x[0], 2), x[3])) if good else sorted(takes)
+    good = [x for x in takes if x[0] < ok]; cand = sorted(good, key=lambda x: (x[3], x[0])) if good else sorted(takes)      # v3: 통과한 테이크 중 짧은(빠른) 것부터
     best, e_h, e_ok = cand[0], '', None
     for c in cand:
         o, h, d = ear.check(c[1], txt, sp)

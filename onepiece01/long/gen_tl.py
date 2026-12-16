@@ -6,14 +6,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_op import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'h0': 0.2, 'h1': 0.5, 'h2': 0.5, 'h3': 0.6, 'h4': 0.9, 'h5': 0.5, 'h6': 0.9, 'q1': 0.7, 'q2': 0.5, 'q3': 0.5, 'q4': 0.5, 'q4x': 0.25, 'h7': 0.9, 'h8': 0.6, 'h9': 0.6, 'h10': 0.9, 'h11': 0.9}
+GAP = {'h1': 0.6, 'h2': 0.3, 'h3': 0.35, 'h4': 0.55, 'h5': 0.3, 'h6': 0.55, 'q1': 0.45, 'q2': 0.3, 'q3': 0.3, 'q4': 0.3, 'q4x': 0.25, 'h7': 0.6, 'h8': 0.35, 'h9': 0.35, 'h10': 0.55, 'h11': 0.6}      # v3: 템포를 빠르게(운영자) — 쉼을 약 3분의 2로
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
 _prev = None
-GAP.update({'c1': 1.0, 'c2': 1.0, 'c3': 1.0, 'c4': 1.0, 'c5': 1.0, 'e24x': 0.2, 'f8x': 0.2, 'f13': 0.8, 'a5': 0.6, 'd2': 0.6, 'e2': 0.6, 'e3': 0.5, 'e25': 0.3, 'f9': 0.6})
+GAP.update({'c1': 0.55, 'c2': 0.55, 'c3': 0.55, 'c4': 0.55, 'c5': 0.55, 'e24x': 0.2, 'f8x': 0.2, 'f13': 0.6, 'a5': 0.4, 'd2': 0.4, 'e2': 0.4, 'e3': 0.3, 'e25': 0.25, 'f9': 0.4})
 for _l in LINES:
-    if _l[0] not in GAP: GAP[_l[0]] = 0.32 if _prev == _l[1] else 0.7
+    if _l[0] not in GAP: GAP[_l[0]] = 0.2 if _prev == _l[1] else 0.45
     _prev = _l[1]
 t = 0.2; out = []; clips = []
 ONLY = SAMPLE if 'sample' in sys.argv else None
