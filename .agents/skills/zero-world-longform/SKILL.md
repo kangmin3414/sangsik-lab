@@ -27,7 +27,7 @@ description: "제로의 세계 롱폼(스틱맨 애니메이션 + 다중 목소�
 ## 2. 대사 목록 `lines_*.py`
 `(id, scene, voice, 자막, 읽을 문장 or None, args)`. 숫자는 읽을 문장에서 한글로 풀어 쓴다("8시 14분" → "여덟 시 십사 분"). 말 없는 장면은 voice=None, `{'dur': 초}`.
 목소리: 내레이터 Schedar, 제로 Puck, 팀장 Charon, 박사 **Sadaltager(칠십 대 할아버지)** — 박사를 여자 목소리로 넣지 말 것(012편 사고).
-「명작과 철학리뷰」 형식(2026-12-16 운영자 결정): 내레이터 Schedar, 철학자 문장 · 명대사 카드는 Charon이 따로, 제로 Puck. 배역 · 대목별 말투 지시 · 키 없을 때 임시 목소리는 `channel/VOICE_CAST.md`.
+「명작과 철학리뷰」 형식(2026-12-16 운영자 결정): 내레이터 Schedar, 철학자 문장 · 명대사 카드는 Charon이 따로, 제로 Puck, 게임 알림(STAGE 카드 · 규칙 바뀜 · 끝 카드, 편마다 3번 이하) Zephyr. 배역 · 대목별 말투 지시 · 키 없을 때 임시 목소리는 `channel/VOICE_CAST.md`.
 
 ## 3. 녹음 `voice_*.py`
 `gemini-3.8-flash-tts`(aiplatform v1beta1), 줄마다 style. faster-whisper small로 음성 인식해 한글 CER 검사, 0.06 넘으면 최대 3테이크 중 최선. **faster-whisper에는 파일 경로가 아니라 16kHz float32 numpy 배열을 넘긴다**. 숫자 줄은 ASR이 숫자로 적어 CER이 높게 나오니 내용으로 판단. **고른 테이크는 다른 귀로 한 번 더 듣는다**(저장소 `zw/qa/ear.py`의 `ear.check`: Gemini가 들리는 대로 받아 적어 대본과 한 글자도 다르지 않은 테이크를 고른다. `ferry01/long/voice_fe.py`에 들어 있다). faster-whisper는 '조코'를 '조커'로 고쳐 적어 발음 실수를 통과시키고, 멀쩡한 '자정까지'를 '자전거까지'로 적는다(배 두 척 편).
