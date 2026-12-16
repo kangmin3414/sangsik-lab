@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_op import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'h1': 1.0, 'h2': 0.5, 'h3': 0.6, 'h4': 0.9, 'h5': 0.5, 'h6': 0.9, 'q1': 0.7, 'q2': 0.5, 'q3': 0.5, 'q4': 0.5, 'q4x': 0.25, 'h7': 0.9, 'h8': 0.6, 'h9': 0.6, 'h10': 0.9, 'h11': 0.9}
+GAP = {'h0': 0.2, 'h1': 0.5, 'h2': 0.5, 'h3': 0.6, 'h4': 0.9, 'h5': 0.5, 'h6': 0.9, 'q1': 0.7, 'q2': 0.5, 'q3': 0.5, 'q4': 0.5, 'q4x': 0.25, 'h7': 0.9, 'h8': 0.6, 'h9': 0.6, 'h10': 0.9, 'h11': 0.9}
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}

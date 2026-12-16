@@ -8,8 +8,8 @@ const OP_INK = '#141414', OP_GOLD = '#F2C14E', OP_RED = '#E5484D', OP_BLUE = '#2
 const opK = (w = 6, c = OP_INK) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const opT = (x, y, s, fs, fill, o = {}) => hgT(x, y, s, fs, fill, o);
 // 받아쓰기가 다르게 적는 낱말(이어 읽은 소리 · 인식기 버릇): 장면 시각을 찾을 때 함께 찾는다. build_op.py의 ALT와 같은 표
-const OP_ALT = { '정의': ['정이'], '정의란': ['정이란'], '순응': ['수능'], '새장': ['세장', '세 장'], '아카이누': ['아카인'], '기원전': ['기원'], '도플라밍고처럼': ['도플라민고처럼'], '도플라밍고': ['도플라민고'], '푸코': ['프코', '푸꼬'], '해부': ['해보'],
-  '드레스로자': ['드레스로'], '베게': ['100개', '백개', '베개'], '한 방': ['한방'], '9권': ['체카', '권을'], '씁쓸': ['습쓸'], '힘 없는': ['힘'], '때려눕혔': ['때려'], '도게자': ['도계자'], '박고': ['받고'], '옳은': ['오른'], '부릅뜨는': ['부릅'] };
+const OP_ALT = {'이상국가': ['이상'], '세계정부': ['세계'],  '정의': ['정이'], '정의란': ['정이란', '정일한'], '순응': ['수능'], '새장': ['세장', '세 장', '장을'], '아카이누': ['아카인', '아카이노'], '기원전': ['기원'], '도플라밍고처럼': ['도플라민고처럼'], '도플라밍고': ['도플라민고'], '푸코': ['프코', '푸꼬'], '해부': ['해보'],
+  '드레스로자': ['드레스로'], '베게': ['100개', '백개', '베개', '100에'], '한 방': ['한방'], '9권': ['체카', '권을'], '씁쓸': ['습쓸', '습슬'], '힘 없는': ['힘'], '때려눕혔': ['때려'], '도게자': ['도계자'], '박고': ['받고'], '옳은': ['오른'], '부릅뜨는': ['부릅'] };
 const opAlt = keys => { const a = Array.isArray(keys) ? keys : [keys]; return a.concat(...a.map(k => OP_ALT[k] || [])); };
 const opA = (id, keys, fb) => hgA(id, opAlt(keys), fb);
 const opDefs = () => `<linearGradient id="opSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB6F2"/><stop offset=".6" stop-color="#C4E5FF"/><stop offset="1" stop-color="#FFEBD6"/></linearGradient>
@@ -103,7 +103,7 @@ function opStageCard(t, k, title, sub) { if (k <= 0.01) return ''; const w = Mat
 
 /* ---------- h1~h3: 정상결전 · 하늘의 마그마 · 웃는 남자 ---------- */
 EM.opwar = (t, lt, a) => { const s0 = emS0('opwar'), L1 = emL1('h1'), L2 = emL1('h2'), L3 = emL1('h3');
-  const tTitle = opA('h1', ['정상', '결전'], 0.1), tMag = opA('h2', ['마그마'], 0.25), tWB = opA('h2', ['흰'], 0.55), tRoar = opA('h2', ['포효', '포요'], 0.75), tHell = opA('h2', ['지옥'], 0.86);
+  const tTitle = (TL.lines.some(l => l.id === 'h0') ? emL1('h0').t0 + 0.15 : opA('h1', ['정상', '결전'], 0.1)), tMag = opA('h2', ['마그마'], 0.25), tWB = opA('h2', ['흰'], 0.55), tRoar = opA('h2', ['포효', '포요'], 0.75), tHell = opA('h2', ['지옥'], 0.86);
   const tMid = opA('h3', ['한복판'], 0.2), tFun = opA('h3', ['즐거워'], 0.5), tMad = opA('h3', ['미친'], 0.75);
   const push = emE(t, tMid - 0.3, L3.t1 + 0.3);
   let g = opWarBg(t, { off: (t - s0) * 6 });

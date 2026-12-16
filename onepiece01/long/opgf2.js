@@ -379,7 +379,8 @@ EM.opfoucault = (t, lt, a) => { const s0 = emS0('opfoucault'), B1 = emL1('b1'), 
     cam = [960, 540, lerp(1.0, 1.05, emE(t, B3.t0, B3.t1))];
   } else {   // 진실 공장
     g += opFactory(t);
-    const prod = (x0, txt, c, t0, i) => { if (t < t0) return ''; const x = Math.min(x0 + (t - t0) * 190, 3000), k = gfIn(t, t0);
+    const prod = (x0, txt, c, t0, i) => { if (t < t0) return ''; const x = Math.min(x0 + (t - t0) * 190, 3000), k = gfIn(t, t0) * clamp((1800 - x) / 80, 0, 1);      // v2: 오른쪽 끝(공장 출구)에서 작아지며 사라진다(목소리가 길어져 상자가 화면 끝에 닿음)
+      if (k <= 0.01) return '';
       return `<g transform="translate(${f1(x)} 730) scale(${f1(k * 1000) / 1000})"><rect x="-80" y="-60" width="160" height="110" rx="12" fill="${c}" ${opK(6)}/>${opT(0, 14, txt, 40, OP_INK, { w: 900 })}</g>`; };
     if (sh === 4) { for (let i = 0; i < 8; i++) g += prod(520, '진실', '#FFFFFF', B4.t0 + i * 1.0 - 0.5, i);
       if (t > tOut) { g += `<g transform="translate(1600 330)">${gfTwinkle(t, 0, 0, 50, 1, '#FFE08A')}${opT(0, -90, '바깥의 순수한 진실', 34, '#8A7AB0', { w: 800 })}</g>`; ui += t > tPure + 0.3 ? `<g transform="translate(1600 360)" data-qa="cover">${gfStamp(t, tPure + 0.3, '없음', { size: 56 })}</g>` : ''; }

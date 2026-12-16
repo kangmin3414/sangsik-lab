@@ -480,14 +480,14 @@ EM.opend = (t, lt, a) => { const s0 = emS0('opend'), F5 = emL1('f5'), F6 = emL1(
 
 /* ---------- f9~f13: 여러분은? — 세 카드 · 고르는 표시 · 댓글 칸 · 끝 카드 ---------- */
 EM.opask2 = (t, lt, a) => { const s0 = emS0('opask2'), F9 = emL1('f9'), F10 = emL1('f10'), F11 = emL1('f11'), F12 = emL1('f12'), F13 = emL1('f13');
-  const tL = opA('f10', ['루피'], 0.25), tD = opA('f10', ['도플라밍고'], 0.55), tF = opA('f10', ['후지토라'], 0.9);
+  const tL = opA('f10', ['힘으로'], 0.1), tD = opA('f10', ['임펠다운'], 0.4), tF = opA('f10', ['생중계'], 0.75);      // v2: 카드가 설명을 시작할 때 뜬다(이름이 나올 때까지 빈칸이던 것)
   let g = opSkyBg(t) + opCage(960, 1100, 1500, 0.5, t, 1) + `<rect x="-800" y="880" width="3520" height="900" fill="#9BDB7E"/><path d="M-800 880 H2720" ${opK(6, '#5A9A4A')}/>`, ui = '', cam = [960, 540, 1];
   if (t < F10.t0 - 0.1) { g += gfActor(emZ, { t, seed: 5, x: 960, y: 880, s: 0.85, ex: emEx('z빵긋'), look: [0, 0], pose: A2.pose({ hL: [40, 300], hR: [360, 300] }) }, {}) + gfEmote(t, F9.t0 + 0.4, 1060, 380, 'q', { hold: 1.6 }); cam = [960, 560, lerp(1.0, 1.12, emE(t, s0, F9.t1))]; }
   else { const sel = t > F11.t0 && t < F13.t0 ? Math.floor(((t - F11.t0) / 0.9) % 3) : -1;
     const card = (x, who, t0, sub, i) => opTrio(x, 440, gfIn(t, t0) * 0.85, t, who, { sub, hi: sel === i, laugh: who === 'dof' ? 0.8 : 0, kneel: who === 'fuj' });
     ui += card(480, 'luf', tL, '힘으로 새장을 부순', 0) + card(960, 'dof', tD, '임펠다운에서 웃는', 1) + card(1440, 'fuj', tF, '생중계로 머리를 숙인', 2);
     if (t > F11.t0) ui += [480, 960, 1440].map((x, i) => `<g transform="translate(${x} 770)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#FFFFFF" ${opK(5)}/>${sel === i ? `<path d="M-16 0 L-4 14 L18 -14" fill="none" stroke="#1E6A3A" stroke-width="8" stroke-linecap="round"/>` : ''}</g>`).join('');
-    if (t > F12.t0 && t < F13.t0) { const k = gfIn(t, F12.t0); ui += `<g transform="translate(960 160) scale(${f1(k * 1000) / 1000})"><rect x="-360" y="-50" width="720" height="100" rx="24" fill="#FFFFFF" ${opK(6)}/>${opT(-320, 14, '댓글 추가…', 36, '#9AA6B8', { a: 'start', w: 800 })}<rect x="${f1(-320 + gfTextW('댓글 추가…', 36) + 8)}" y="-22" width="4" height="44" fill="${Math.sin(t * 8) > 0 ? OP_INK : '#FFFFFF'}"/></g>`; }
+    if (t > F12.t0 && t < F13.t0) { const k = gfIn(t, F12.t0); ui += `<g transform="translate(1110 160) scale(${f1(k * 1000) / 1000})"><rect x="-360" y="-50" width="720" height="100" rx="24" fill="#FFFFFF" ${opK(6)}/>${opT(-320, 14, '댓글 추가…', 36, '#9AA6B8', { a: 'start', w: 800 })}<rect x="${f1(-320 + gfTextW('댓글 추가…', 36) + 8)}" y="-22" width="4" height="44" fill="${Math.sin(t * 8) > 0 ? OP_INK : '#FFFFFF'}"/></g>`; }
     if (t >= F13.t0 - 0.1) { const k = gfIn(t, F13.t0);
       ui = `<g opacity=".25">${ui}</g><g transform="translate(960 470) scale(${f1(k * 1000) / 1000})"><rect x="-640" y="-200" width="1280" height="400" rx="30" fill="#FFFFFF" ${opK(9)}/>${opT(0, -90, '현실의 정의에 가장 가까운 태도는?', 58, OP_INK, { serif: 1, w: 900 })}<path d="M-420 40 H420" stroke="#9AA6B8" stroke-width="6" stroke-dasharray="20 14"/>${opT(0, 140, '댓글로 들려주세요', 44, '#2F74C0', { w: 900 })}</g>`; }
     cam = [960, 540, 1]; }

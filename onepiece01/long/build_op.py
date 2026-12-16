@@ -9,8 +9,8 @@ import gf_sfx as S, gfx_mix as GM
 SR = 44100; O = '/home/claude/work/op/'; B = O + 'bgm/'
 TL = json.load(open('timeline_op.json')); L = {l['id']: l for l in TL['lines']}; DUR = TL['duration']
 T0 = lambda k: L[k]['t0']; T1 = lambda k: L[k]['t1']
-ALT = {'정의': ['정이'], '정의란': ['정이란'], '순응': ['수능'], '새장': ['세장', '세 장'], '아카이누': ['아카인'], '기원전': ['기원'], '도플라밍고처럼': ['도플라민고처럼'], '도플라밍고': ['도플라민고'], '푸코': ['프코', '푸꼬'], '해부': ['해보'],
-       '드레스로자': ['드레스로'], '베게': ['100개', '백개', '베개'], '한 방': ['한방'], '9권': ['체카', '권을'], '씁쓸': ['습쓸'], '힘 없는': ['힘'], '때려눕혔': ['때려'], '도게자': ['도계자'], '박고': ['받고'], '옳은': ['오른'], '부릅뜨는': ['부릅']}      # opgf.js의 OP_ALT와 같은 표
+ALT = {'이상국가': ['이상'], '세계정부': ['세계'], '정의': ['정이'], '정의란': ['정이란', '정일한'], '순응': ['수능'], '새장': ['세장', '세 장', '장을'], '아카이누': ['아카인', '아카이노'], '기원전': ['기원'], '도플라밍고처럼': ['도플라민고처럼'], '도플라밍고': ['도플라민고'], '푸코': ['프코', '푸꼬'], '해부': ['해보'],
+       '드레스로자': ['드레스로'], '베게': ['100개', '백개', '베개', '100에'], '한 방': ['한방'], '9권': ['체카', '권을'], '씁쓸': ['습쓸', '습슬'], '힘 없는': ['힘'], '때려눕혔': ['때려'], '도게자': ['도계자'], '박고': ['받고'], '옳은': ['오른'], '부릅뜨는': ['부릅']}      # opgf.js의 OP_ALT와 같은 표
 def At(lid, keys, fb=0.5):      # 장면 코드의 hgA(dzAt)와 같은 규칙(후보 낱말 가운데 처음 찾은 것)
     l = L[lid]; ks = [keys] if isinstance(keys, str) else list(keys); ks = ks + [x for k in ks for x in ALT.get(k, [])]
     for key in ks:
@@ -29,6 +29,14 @@ for l in TL['lines']:
     w = norm(w.astype(np.float64))
     if l['v'] == 'D': M.voice(w, l['t0'], x=820, wet=0.12)      # 연설: 왼쪽 성벽 위, 조금 울리게
     else: M.voice(w, l['t0'])
+# 게임 알림(Zephyr, v2): 줄 사이 빈 박자에 얹는다(자막 없음, 화면의 STAGE 카드 · RULE UPDATE 꼬리표가 글자를 대신한다)
+from lines_op import HUD
+_tk = json.load(open('takes.json'))
+for _h, (_txt, _lid, _off) in HUD.items():
+    if _h not in _tk or _lid not in L: continue
+    w, sr = sf.read(_tk[_h]['take'], dtype='float32'); w = w.mean(1) if w.ndim > 1 else w
+    a_ = np.abs(w); i_ = np.where(a_ > a_.max() * 0.02)[0]; w = w[max(0, i_[0] - 600): i_[-1] + 2400]; w = resample_poly(w, 441, 240) if sr == 24000 else w
+    M.voice(norm(w.astype(np.float64)) * 0.8, T0(_lid) + _off, x=1180, width=0.3)
 fx = lambda t, w, g=1.0, x=960, room=None: M.sfx(w, t, g, x, room)
 _t = lambda d: np.arange(int(d * SR)) / SR
 rng = np.random.default_rng
@@ -70,7 +78,7 @@ def zap(d=0.5):                   # 전율(찌릿)
     t = _t(d); return np.where((300 + 900 * t) * t % 1 < 0.5, 1.0, -1.0) * (rng(37).random(len(t)) > 0.3) * np.exp(-t / 0.15) * 0.25
 
 # ---------- 장면 코드와 같은 시각 ----------
-sWar = S0('opwar'); tTitle = At('h1', ['정상', '결전'], 0.1); tMag = At('h2', '마그마', 0.25); tWB = At('h2', '흰', 0.55); tRoar = At('h2', ['포효', '포요'], 0.75); tHell = At('h2', '지옥', 0.86)
+sWar = S0('opwar'); tTitle = (T0('h0') + 0.15) if 'h0' in L else At('h1', ['정상', '결전'], 0.1); tMag = At('h2', '마그마', 0.25); tWB = At('h2', '흰', 0.55); tRoar = At('h2', ['포효', '포요'], 0.75); tHell = At('h2', '지옥', 0.86)
 tMid = At('h3', '한복판', 0.2); tFun = At('h3', '즐거워', 0.5); tMad = At('h3', '미친', 0.75)
 sWant = S0('opwanted'); tCoat = At('h4', ['코트', '깃털', '기털'], 0.45); tGlass = At('h4', '선글라스', 0.85)
 tHut = At('h5', ['훗훗', '훈훈', '후후'], 0.25); tGiant = At('h5', '거인', 0.5); tCut = At('h5', '잘라', 0.62) + 0.15; tName = At('h5', ['돈키', '동키'], 0.8)
