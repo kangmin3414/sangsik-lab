@@ -48,6 +48,27 @@ def drop():                               # 먹 한 방울(퐁)
     t = _t(0.25); return np.sin(2 * np.pi * (900 - 2200 * t) * t) * np.exp(-t / 0.05)
 def thud(f=60, d=0.8, dec=0.25):          # 낮은 쿵(땅 · 뿌리)
     t = _t(d); return np.sin(2 * np.pi * f * t * (1 - 0.3 * t / d)) * np.exp(-t / dec)
+def bell(f=392, d=4.5):                   # 맑은 종(비화음 배음, 긴 꼬리)
+    t = _t(d); return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / (dc * d)) for r, a, dc in [(1, 1, .45), (2.76, .45, .22), (5.4, .2, .12), (0.5, .3, .5)]) * np.minimum(1, t / 0.004) * 0.5
+def heart(n=4, per=1.1):                  # 느린 심장(쿵-쿵)
+    out = np.zeros(int((n * per + 0.6) * SR))
+    for i in range(n):
+        for dd, g in ((0, 1), (0.24, 0.6)): k = thud(52, 0.35, 0.07) * g; j = int((i * per + dd) * SR); out[j:j + len(k)] += k
+    return out
+def wave(d, seed=11):                     # 먹 물결이 밀려오는 쏴아(점점 커짐)
+    t = _t(d); n = GM._bp(rng(seed).standard_normal(len(t)), 150, 1800); return n * (t / d) ** 1.6 * np.minimum(1, (d - t) / 0.4)
+def birds(d, seed=12, rate=1.6):          # 새 지저귐(짧은 휘파람 음)
+    out = np.zeros(int(d * SR)); z = rng(seed)
+    for s0 in z.uniform(0, d - 0.4, int(d * rate)):
+        f0 = z.uniform(2600, 4200); dd = z.uniform(0.06, 0.14); tt = _t(dd); k = np.sin(2 * np.pi * (f0 + z.uniform(-900, 900) * tt / dd) * tt) * np.sin(np.pi * tt / dd) ** 2
+        for r in range(int(z.integers(1, 4))): j = int((s0 + r * dd * 1.3) * SR); out[j:j + len(k)] += k * z.uniform(0.4, 1)
+    return out
+def crickets(d, seed=13):                 # 밤 풀벌레
+    t = _t(d); return np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 26 * t) > 0.6) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 1.3)) ** 4 * np.minimum(1, t / 1) * np.minimum(1, (d - t) / 1)
+def creak(d=1.2, seed=14):                # 나무 문이 열리는 끼익(낮게)
+    t = _t(d); return GM._bp(rng(seed).standard_normal(len(t)), 300, 1100) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t)) * np.sin(np.pi * t / d)
+def hum(d, seed=15):                      # 도시의 낮은 웅웅
+    t = _t(d); return GM._bp(rng(seed).standard_normal(len(t)), 60, 380) * np.minimum(1, t / 1.5) * np.minimum(1, (d - t) / 1.5)
 def shimmer(d=0.9, f=2600):               # 칼날 빛(쇳소리가 아니라 옅은 반짝임)
     t = _t(d); return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 1.51 * t)) * np.exp(-t / 0.25) * np.minimum(1, t / 0.02) * 0.4
 
@@ -55,7 +76,16 @@ def shimmer(d=0.9, f=2600):               # 칼날 빛(쇳소리가 아니라 �
 tMist = 9.6
 M.bed(B + 'mist.wav', tMist, L['h8']['t1'] + 0.15, g=0.30, fin=3.0, fout=0.35, off=0.0)           # 0:10부터 첼로, '없다는 것을' 뒤 끊음
 M.bed(B + 'thought.wav', L['h9']['t0'] - 0.4, L['a12']['t1'] + 0.6, g=0.26, fin=1.2, fout=1.0, off=2.0)
-M.bed(B + 'clash.wav', L['a13']['t0'] - 0.3, DUR, g=0.26, fin=0.8, fout=1.8, off=0.0)
+FULL = 'd15' in L
+M.bed(B + 'clash.wav', L['a13']['t0'] - 0.3, (L['a15']['t1'] + 1.0) if FULL else DUR, g=0.26, fin=0.8, fout=1.2 if FULL else 1.8, off=0.0)
+if FULL:
+    M.bed(B + 'ink.wav', L['b1']['t0'] - 0.9, L['b9c']['t1'] + 0.9, g=0.24, fin=1.5, fout=1.2, off=0.0)             # 2장: 먹 · 재앙신
+    M.bed(B + 'mist.wav', L['c1']['t0'] - 0.9, L['c3']['t1'] + 0.05, g=0.24, fin=1.5, fout=0.35, off=40.0)          # 3장 머리: 외로움 → c3 끝에서 끊고 1초 정적
+    M.bed(B + 'reveal.wav', L['c3b']['t0'] - 0.1, L['c7b']['t1'] + 0.7, g=0.24, fin=1.0, fout=1.2, off=0.0)
+    M.bed(B + 'night.wav', L['c8']['t0'] - 0.5, L['c10b']['t1'] + 0.6, g=0.24, fin=0.8, fout=1.2, off=0.0)
+    M.bed(B + 'thought.wav', L['c11']['t0'] - 0.5, L['d2']['t1'] + 0.7, g=0.22, fin=1.2, fout=1.2, off=70.0)
+    M.bed(B + 'dawn.wav', L['d3']['t0'] - 0.6, L['d6c']['t1'] + 0.5, g=0.25, fin=1.5, fout=1.0, off=0.0)
+    M.bed(B + 'outro.wav', L['d7']['t0'] - 0.5, DUR, g=0.25, fin=1.5, fout=2.5, off=0.0)
 # ---------- 도입: 바람 · 발소리 · 먹 한 방울 ----------
 fx(0.0, wind(L['h3']['t0'] + 0.5), 0.05, 960)
 t = 0.6
@@ -98,6 +128,59 @@ tLive = At('a13', ['생존'], 0.3); tExt = At('a13', ['멸종'], 0.7)
 fx(tLive - 0.3, thud(90, 0.4, 0.08), 0.010, 480); fx(tExt + 0.5, thud(60, 0.7, 0.2), 0.010, 1440)
 fx(At('a14', ['자비'], 0.3) + 0.45, tap(), 0.010, 260); fx(L['a14']['t1'] + 0.05, tap(330), 0.010, 1660)
 tBl = At('a15', ['칼을'], 0.85); fx(tBl - 0.6, shimmer(), 0.010, 960); fx(L['a15']['t1'] + 0.1, thud(50, 1.6, 0.6), 0.012, 960)
+
+if FULL:
+    E1 = lambda lid: L[lid]['t1']
+    for cid in ('b1', 'c1', 'd1'): fx(L[cid]['t0'] - 1.0, piano([110, 165, 220], 2.6, 1.1), 0.022, 960)        # 장 제목 띠: 낮은 화음
+    # ---------- 2장 ----------
+    fx(At('b1b', ['인간중심', '인간'], 0.3) + 0.5, S.whoosh(0.45, 300, 2400), 0.006, 760); fx(At('b1b', ['생태중심', '생태'], 0.85) + 0.5, S.whoosh(0.45, 300, 2400), 0.006, 1160)
+    fx(E1('b2') + 0.05, drop(), 0.012, 960)
+    fx(S0('mnnago'), wind(E1('b4') - S0('mnnago') + 0.5, 21, 150, 700), 0.04, 960)
+    tShot = At('b4', ['쇠구슬', '쏜'], 0.3); fx(tShot - 0.45, S.whoosh(0.4, 200, 2200), 0.008, 700); fx(At('b4', ['박힌'], 0.5) + 0.45, thud(70, 0.5, 0.12), 0.010, 1100)
+    fx(E1('b4') + 0.05, S.low(60, 1.8), 0.012, 1100)
+    fx(At('b6', ['약자'], 0.08) + 0.5, tap(), 0.008, 520); fx(At('b6', ['괴물로'], 0.42) + 0.6, S.low(80, 0.8), 0.008, 1600); fx(E1('b6') + 0.05, tap(300), 0.009, 1500)
+    fx(At('b7', ['악마'], 0.7) + 0.5, S.pop(560), 0.006, 640); fx(At('b7', ['악마'], 0.7) + 0.7, S.pop(640), 0.006, 1280)
+    fx(L['b7b']['t0'] + 0.1, shimmer(1.2, 1900), 0.010, 1300); fx(E1('b7b') + 0.05, S.low(70, 1.4), 0.012, 1300)
+    fx(L['b8']['t0'] - 0.2, wave(E1('b8') - L['b8']['t0'] + 0.6), 0.035, 960)
+    fx(L['b9']['t0'] + 0.1, drop(), 0.010, 960); fx(L['b9b']['t0'] + 0.2, heart(int((E1('b9c') - L['b9b']['t0']) / 1.1)), 0.012, 960)
+    # ---------- 3장 ----------
+    fx(L['c1']['t0'] - 0.5, wind(E1('c2') - L['c1']['t0'] + 0.8, 31), 0.04, 960)
+    for k, fb in ((['고향'], 0.05), (['타타라', '타탈'], 0.35), (['숲에서', '수페'], 0.7)): fx(At('c2', k, fb) - 0.45, S.whoosh(0.3, 400, 2600), 0.005, 960)
+    fx(L['c3']['t0'], S.low(55, E1('c3') - L['c3']['t0'] + 0.2), 0.008, 960)
+    fx(L['c3b']['t0'] - 0.75, bell(523, 5.0), 0.016, 960)                                                    # 1초 정적 끝에 종 한 번
+    fx(At('c5', ['갈라'], 0.45) + 0.45, thud(65, 0.6, 0.15), 0.010, 960); fx(At('c5b', ['악당'], 0.2) + 0.5, tap(300), 0.010, 1280)
+    tC = L['c6']['t0'] - 0.1
+    for i in range(6): fx(tC + 0.2 + i * 0.45, S.step(), 0.007, 300 + 110 * i)
+    fx(At('c6', ['거부'], 0.75) + 0.5, S.whoosh(0.5, 400, 3000), 0.007, 1280)
+    tIn2 = L['c7']['t0'] - 0.2; fx(tIn2, bellows(E1('c7') - tIn2 + 0.3, 2 * np.pi / 2.4), 0.045, 900); fx(tIn2, crackle(E1('c7') - tIn2 + 0.3, 18, 8), 0.010, 300)
+    fx(L['c7b']['t0'] - 0.2, leaves(E1('c7b') - L['c7b']['t0'] + 0.6, 19), 0.028, 1100)
+    fx(L['c8']['t0'] - 0.4, crickets(E1('c9') - L['c8']['t0'] + 0.8), 0.006, 1500)
+    fx(At('c8', ['뛰어든'], 0.25) - 0.45, S.whoosh(0.45, 300, 3200), 0.009, 1500)
+    tB = At('c8', ['사이에'], 0.68)
+    for i in range(4): fx(tB - 0.5 + i * 0.22, thud(90, 0.15, 0.04), 0.008, 400 + 150 * i)
+    fx(At('c8', ['멈춰'], 0.88) + 0.45, thud(60, 0.5, 0.12), 0.010, 960)
+    fx(At('c9', ['똑같은'], 0.35) + 0.5, S.low(50, 1.6), 0.010, 960)
+    t = L['c10']['t0']
+    while t < E1('c10b') - 0.2: fx(t, S.step(), 0.007, 500 + 120 * (t - L['c10']['t0'])); t += 0.6
+    fx(E1('c10') + 0.05, thud(75, 0.4, 0.08), 0.010, 900); fx(At('c10b', ['나섭니다', '문을'], 0.8) - 0.6, creak(), 0.010, 1510); fx(E1('c10b') + 0.05, shimmer(1.2, 2100), 0.010, 1510)
+    fx(At('c12', ['연대'], 0.88) + 0.55, tap(), 0.010, 960); fx(E1('c12') + 0.1, piano([131, 196, 262], 2.6, 1.1), 0.02, 960)
+    # ---------- 4장 ----------
+    fx(At('d2', ['하지만'], 0.05) + 1.2, tap(340), 0.008, 1190)
+    fx(L['d3']['t0'], leaves(E1('d3b') - L['d3']['t0'] + 0.5, 23), 0.02, 960); fx(At('d3', ['풀이'], 0.75) + 0.5, shimmer(1.4, 1700), 0.008, 960)
+    tG = At('d4', ['좋은'], 0.7)
+    for i in range(3): fx(tG + 0.45 + i * 0.35, tap(260 + 30 * i), 0.009, 1200 + 230 * i)
+    fx(L['d5']['t0'] - 0.3, wind(E1('d6x') - L['d5']['t0'] + 0.6, 41, 200, 800), 0.03, 960)
+    fx(L['d6c']['t0'], birds(E1('d6x') - L['d6c']['t0'] + 0.4), 0.010, 1100)
+    fx(L['d7']['t0'] - 0.3, hum(E1('d9') - L['d7']['t0'] + 0.8), 0.03, 960)
+    t = L['d7']['t0']
+    while t < E1('d8') - 0.5: fx(t, S.step(), 0.006, 600 + 30 * (t - L['d7']['t0'])); t += 0.55
+    fx(L['d9']['t0'] + 0.25, thud(60, 0.4, 0.1), 0.008, 960)
+    fx(E1('d10b') + 0.05, piano([196, 247, 294], 2.4, 1.0), 0.016, 960); fx(L['d11']['t0'] + 1.3, shimmer(1.4, 1600), 0.009, 960)
+    fx(At('d12', ['적이라고'], 0.35) + 0.6, tap(300), 0.009, 1340)
+    tS = At('d13', ['한', '걸음'], 0.6)
+    fx(tS + 0.5, S.step(), 0.009, 800); fx(tS + 0.75, S.step(), 0.009, 1120); fx(tS + 1.0, shimmer(1.2, 1800), 0.008, 960)
+    fx(L['d14']['t0'] + 0.3, piano([131, 196, 262], 2.4, 1.1), 0.026, 960); fx(L['d14']['t0'] + 1.3, piano([165, 220, 330], 2.8, 1.3), 0.026, 960)
+    fx(At('d15b', ['댓글'], 0.5) + 0.6, tap(), 0.009, 960)
 
 pk = M.render(O + 'mix.wav', sfx_gain=0.6, duck=0.55, margin=11.0, max_cut=8.0, stems=O + 'stems.npz')
 print('mix', round(DUR, 1), 'peak', round(pk, 3)); print('말 여유(시작 초, 여유 dB, 더 낮춘 dB):', [m for m in M.margin_log if m[2] > 0.05])

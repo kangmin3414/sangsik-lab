@@ -21,6 +21,9 @@ const mnDefs = () => MN_RG.map(([id, c]) => `<linearGradient id="${id}" x1="0" y
   `<filter id="mnBw"><feColorMatrix type="saturate" values="0"/></filter>` +
   `<filter id="mnSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>` +
   `<filter id="mnBlur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>` +
+  [2, 4, 7, 11, 16].map((d, i) => `<filter id="mnBlur${i}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${d}"/></filter>`).join('') +
+  `<linearGradient id="mnNightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A68B8"/><stop offset="1" stop-color="#93ABDD"/></linearGradient>` +
+  `<linearGradient id="mnDawnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9D8B4"/><stop offset=".55" stop-color="#FCEBD2"/><stop offset="1" stop-color="#EAF1DE"/></linearGradient>` +
   `<clipPath id="mnPCard"><rect x="-150" y="-170" width="300" height="230" rx="12"/></clipPath>`;
 
 /* ---------- 산 · 안개 · 먹 ---------- */
@@ -84,7 +87,7 @@ const mnPatient = emC({ vest: '#C8B79C', vshade: 'rgba(80,60,30,0.2)', headFx: M
 
 /* ---------- 화면 표시 ---------- */
 // 왼쪽 위 한지 딱지(이 편의 표시): 먹으로 그린 눈 + 장 이름. cloud 1 = 붉은 안개로 흐린 눈, 0 = 맑은 눈
-function mnHud(t, label, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return ''; const cl = o.cloud == null ? 0.75 : o.cloud, w = 74 + gfTextW(label, 30, 700) * 1.02;
+function mnHud(t, label, o = {}) { const k = o.k == null ? 1 : o.k; if (k <= 0.01) return ''; const cl = o.cloud == null ? 0.75 : o.cloud, w = 92 + gfTextW(label, 30, 700) * 1.1;
   return `<g data-qa="hud" opacity="${f1(k)}" transform="translate(40 30)"><rect x="0" y="0" width="${f1(w)}" height="70" rx="6" fill="#F7F2E6" stroke="${MN.ink}" stroke-width="2.5"/><path d="M8 62 H${f1(w - 8)}" stroke="${MN.ink3}" stroke-width="1.5"/>` +
     `<g transform="translate(40 35)"><path d="M-26 0 Q0 -20 26 0 Q0 20 -26 0 Z" fill="#FFFFFF" ${mnK(3.5)}/><circle cx="0" cy="0" r="8.5" fill="${MN.ink}"/><circle cx="3" cy="-3" r="2.6" fill="#fff"/>` +
     (cl > 0.01 ? `<ellipse cx="0" cy="0" rx="${f1(28 + 3 * Math.sin(t * 1.3))}" ry="16" fill="url(#mnRedG)" opacity="${f1(cl)}"/>` : '') + `</g>` +
@@ -113,11 +116,13 @@ EM.mnmist = (t, lt, a) => { const s0 = emS0('mnmist'), L2 = emL1('h2'), e = L2.t
   // 길(능선)과 청년
   g += `<path d="${mnRidge(11, 820, 60)}" fill="url(#mnRg0)" opacity=".9"/><path d="M-700 820 Q400 790 960 806 Q1500 822 2620 792" fill="none" stroke="#5A6470" stroke-width="5" opacity=".6"/>`;
   const x = lerp(260, 1660, k), w = gfWalk(x, 0.7, 0.05);
-  g += gfActor(o => mnTraveler(o, 0.55), { t, seed: 3, x, y: 812, s: 0.34, turn: 0.55, look: [0.8, 0], ex: emEx('z멍'), pose: w.pose }, { dy: w.dy, sy: w.sy });      // 먹먹한 새벽길: 웃지 않는다
+  const up = emE(t, tDrop - 0.6, tDrop + 0.2);
+  g += gfActor(o => mnTraveler(o, 0.55), { t, seed: 3, x, y: 812, s: 0.34, turn: lerp(0.55, 0.2, up), look: [lerp(0.8, 0.3, up), lerp(0, -0.9, up)], ex: emEx('z멍'), pose: w.pose }, { dy: w.dy, sy: w.sy });      // 먹먹한 새벽길: 웃지 않는다. 먹 방울에서 하늘을 올려다봄
   g += mnMists(t, [[600, 880, 700, 70, 30, 0.75], [1700, 900, 650, 60, 26, 0.7]]);
   let ui = mnHud(t, '서장 · 저주를 품은 청년', { k: emE(t, s0 + 0.6, s0 + 1.4), cloud: 0.75 });
   ui += mnSeal(t, tEnd, 1560, 470, '끝', { size: 44, t1: tNot + 0.4, rot: -6 });
-  return { g, over: ui, cam: [camx, 540, lerp(1.0, 1.035, k)] }; };
+  const zin = emE(t, tDrop - 1.2, tDrop + 1.5);      // 먹먹함: 청년과 번지는 먹을 한 화면에 담도록 다가감
+  return { g, over: ui, cam: [lerp(camx, (x + 1180) / 2, zin), lerp(540, 600, zin), lerp(lerp(1.0, 1.035, k), 1.45, zin)] }; };
 
 // h3 오른팔 클로즈업: 붕대 사이 먹 무늬가 꿈틀
 EM.mnarm = (t, lt, a) => { const s0 = emS0('mnarm'), L = emL1('h3'), tArm = mnA('h3', ['오른'], 0.55), wake = emE(t, tArm, tArm + 1.2);
@@ -177,7 +182,7 @@ function mnWestLand(t, o = {}) { const cut = o.cut || 0, surge = o.surge || 0, m
   let g = mnBg('#F2E6D6') + `<rect x="${mid}" y="-700" width="2400" height="2480" fill="#DDEDE3"/>`;
   g += `<rect x="-700" y="-700" width="${mid + 700}" height="2480" fill="#F6E2CC"/>` + mnHills([[51, 560, 120, 'mnRg3', 0.45, 0]]);
   g += `<rect x="-700" y="800" width="${mid + 700}" height="1000" fill="#E4D2B6"/><rect x="${mid}" y="800" width="2400" height="1000" fill="#CFE3D4"/>`;
-  g += mnSmoke(t, 260, 620, 1.2, 7, 2) + mnSmoke(t, 560, 650, 0.9, 6, 7) + mnFurnace(t, 300, 800, 0.85) + mnPalisade(-300, 760, 800, 120);
+  g += mnSmoke(t, 260, 620, 1.2, 7, 2) + mnSmoke(t, 560, 650, 0.9, 6, 7) + mnFurnace(t, 300, 800, 0.85) + mnEmbers(t, 180, 460, 700, 10, 3, 0.8) + mnPalisade(-300, 760, 800, 120);
   for (let i = 0; i < 5; i++) g += mnStump(520 + i * 90 + (i % 2) * 20, 860 + (i % 2) * 30, 0.9);
   // 오른쪽 숲(덮치는 낱말에서 왼쪽으로 몸을 기울임)
   for (let i = 0; i < 9; i++) { const x = mid + 90 + i * 120 + 30 * hash(i), h = 380 + 160 * hash(i + 9); g += mnTree(x, 820 + (i % 2) * 20, h, i % 2 ? MN.emer : '#3E9A74', 0.92, i + 2, -surge * (6 + 4 * hash(i)) + 1.2 * Math.sin(t * 1.3 + i)); }
@@ -233,3 +238,21 @@ EM.mntitle = (t, lt, a) => { const s0 = emS0('mntitle');
   g += `<path d="M${f1(560)} 640 Q960 ${f1(610)} ${f1(lerp(560, 1360, br))} 636" fill="none" stroke="${MN.ink}" stroke-width="14" stroke-linecap="round" opacity=".85"/>`;
   let ui = mnInkText(t, s0 + 0.2, 960, 500, '악당이 없는 전쟁', 104, { d: 0.9, ls: 6 }) + mnInkText(t, s0 + 0.8, 960, 720, '『모노노케 히메』 × 헤겔', 46, { d: 0.8, col: MN.ink2 });
   return { g, over: ui, cam: [960, 540, lerp(1.0, 1.03, prog(t, s0, s0 + 3))] }; };
+
+/* ---------- 연출 공통 장치(2026-12-16 운영자 "연출 퀄리티를 높히고") ---------- */
+// 입자: 불티(위로 · 깜빡), 떨어지는 잎, 빛 속 먼지
+const mnEmbers = (t, x0, x1, y0, n = 14, seed = 1, s = 1) => Array.from({ length: n }, (_, i) => { const ph = ((t * (0.22 + 0.12 * hash(seed + i)) + hash(seed * 3 + i)) % 1), x = x0 + (x1 - x0) * hash(seed + i * 1.7) + 40 * Math.sin(t * 1.3 + i) * ph, y = y0 - ph * 520 * s, fl = 0.5 + 0.5 * Math.sin(t * 13 + i * 2.1);
+  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((2.5 + 3 * hash(seed + i * 5)) * s)}" fill="${fl > 0.5 ? '#FFD27A' : '#FF8A3D'}" opacity="${f1((1 - ph) * (0.5 + 0.5 * fl))}"/>`; }).join('');
+const mnFallLeaves = (t, n = 10, seed = 1, col = '#6DBA8C', x0 = -100, x1 = 2020, y0 = -60, y1 = 900) => Array.from({ length: n }, (_, i) => { const ph = ((t * (0.07 + 0.04 * hash(seed + i)) + hash(seed * 7 + i)) % 1), x = x0 + (x1 - x0) * hash(seed + i * 2.3) + 70 * Math.sin(t * 0.9 + i * 1.3), y = y0 + (y1 - y0) * ph, r = (t * 90 + i * 40) % 360;
+  return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="13" ry="6" transform="rotate(${f1(r)} ${f1(x)} ${f1(y)})" fill="${col}" opacity="${f1(0.85 * Math.min(1, (1 - ph) * 4))}"/>`; }).join('');
+const mnMotes = (t, cx, cy, w, h, n = 16, seed = 1) => Array.from({ length: n }, (_, i) => { const x = cx + w * (hash(seed + i) - 0.5) + 18 * Math.sin(t * 0.5 + i), y = cy + h * (hash(seed + i * 3) - 0.5) + 14 * Math.cos(t * 0.4 + i * 1.7);
+  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.8 + 2 * hash(seed + i * 7))}" fill="#FFFFFF" opacity="${f1(0.35 + 0.35 * Math.sin(t * 1.5 + i))}"/>`; }).join('');
+// 장 제목: 한지 띠 위에 먹으로 번지듯(장이 시작하는 숨 1초 동안)
+function mnChapter(t, t0, num, title, d = 2.0) { if (t < t0 - 0.05 || t > t0 + d + 0.6) return ''; const k = emE(t, t0, t0 + 0.4) * (1 - emE(t, t0 + d, t0 + d + 0.5)); if (k <= 0.01) return '';
+  return `<g opacity="${f1(k)}"><rect x="0" y="400" width="1920" height="230" fill="#F6F1E6" opacity=".86"/><path d="M${f1(760 - 160 * k)} 590 Q960 572 ${f1(1160 + 160 * k)} 588" stroke="${MN.ink}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".8"/></g>` +
+    mnInkText(t, t0 + 0.05, 960, 470, num, 34, { d: 0.5, t1: t0 + d, d1: 0.5, col: MN.red, w: 900 }) + mnInkText(t, t0 + 0.15, 960, 552, title, 72, { d: 0.6, t1: t0 + d, d1: 0.5, ls: 4 }); }
+// 장면 사이: 붓으로 한 번 쓸어 덮었다가 걷는 한지 전환(검게 꺼지지 않음). u: -1 → 0(다 덮음) → 1
+function mnWipe(u) { if (u <= -1 || u >= 1) return ''; const cover = u < 0, E = cover ? lerp(-400, 2400, u + 1) : lerp(-400, 2400, u);
+  let edge = ''; for (let y = -40; y <= 1120; y += 40) edge += ` L${f1(E + 34 * Math.sin(y * 0.021 + u * 3) + 18 * Math.sin(y * 0.07))} ${y}`;
+  const poly = cover ? `M-200 -40${edge} L-200 1120 Z` : `M2120 -40${edge} L2120 1120 Z`, line = `M${edge.slice(2)}`;
+  return `<g data-qa="cover"><path d="${poly}" fill="#F3EEE3"/><path d="${line}" fill="none" stroke="${MN.ink2}" stroke-width="26" stroke-linecap="round" opacity=".22" filter="url(#mnSoft)"/><path d="${line}" fill="none" stroke="${MN.ink}" stroke-width="5" opacity=".35"/></g>`; }

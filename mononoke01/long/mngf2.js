@@ -20,7 +20,8 @@ EM.mnhegel = (t, lt, a) => { const s0 = emS0('mnhegel'), L1 = emL1('a1'), L2 = e
   // 두루마리: a2에서 펼쳐짐
   const op = emE(t, L2.t0 - 0.3, L2.t0 + 0.5), sw = lerp(60, 1040, op), sx = 1190;
   g += `<path d="M${f1(sx - sw / 2 - 10)} 158 L${sx} 96 L${f1(sx + sw / 2 + 10)} 158" fill="none" stroke="#6E5440" stroke-width="4"/><circle cx="${sx}" cy="96" r="9" fill="#5B4636" ${mnK(3)}/>` + `<g transform="translate(${sx} 420)"><rect x="${f1(-sw / 2)}" y="-250" width="${f1(sw)}" height="470" fill="#FBF6EA" ${mnK(4)}/><rect x="${f1(-sw / 2 - 22)}" y="-262" width="24" height="494" rx="10" fill="#8C6B4A" ${mnK(4)}/><rect x="${f1(sw / 2 - 2)}" y="-262" width="24" height="494" rx="10" fill="#8C6B4A" ${mnK(4)}/></g>`;
-  let ui = mnHud(t, MN_C1, { cloud: 0.75 });
+  g += `<path d="M1500 -200 L1180 760 L1640 760 L1900 -200 Z" fill="#FFFFFF" opacity=".22"/>` + mnMotes(t, 1450, 420, 420, 560, 18, 4);      // 창에서 드는 빛줄기와 먼지
+  let ui = mnHud(t, MN_C1, { cloud: 0.75 }) + mnChapter(t, s0 + 0.1, '1장', '옳음과 옳음이 부딪칠 때', 1.7);
   ui += mnPhilCard(t, 420, 430, gfIn(t, tHeg - 0.2), { role: '철학자', name: '게오르크 헤겔', years: '1770 ~ 1831', ex: 'z기본', look: [0.4, 0] });
   if (op > 0.6) { const w2 = L2.words || [], lines = ['맞서는 두 쪽은', '저마다 정당하다.', '그러나 어느 쪽도, 똑같이 정당한', '상대의 힘을 해치지 않고는', '제 뜻을 이룰 수 없다.'], keys = [['맞서'], ['저마다'], ['그러나'], ['상대'], ['제', '뜻을']], fb = [0.02, 0.15, 0.36, 0.6, 0.82];
     const out = 1 - emE(t, tNot - 0.3, tNot + 0.2);
@@ -78,7 +79,7 @@ EM.mninside = (t, lt, a) => { const s0 = emS0('mninside'), L7 = emL1('a7'), L8 =
     return { g, over: mnHud(t, MN_C1, { cloud: 0.75 }) + mnTag(t, tWall - 0.1, 965, 440, '담장 안으로', { size: 34 }), cam: [965, 600, lerp(1.2, 3.4, k * k)] }; }
   let g = mnBg('#F8E2C4') + `<rect x="-700" y="-700" width="3320" height="1460" fill="#F6DDBC"/>`;
   for (let i = 0; i < 8; i++) g += `<rect x="${-300 + i * 340}" y="-700" width="30" height="1460" fill="#C9A47A"/>`;      // 지붕 기둥
-  g += `<ellipse cx="300" cy="620" rx="700" ry="480" fill="url(#mnGlowG)" opacity="${f1(0.7 + 0.1 * Math.sin(t * 4))}"/>` + mnFurnace(t, 260, 880, 1.15);
+  g += `<ellipse cx="300" cy="620" rx="700" ry="480" fill="url(#mnGlowG)" opacity="${f1(0.7 + 0.1 * Math.sin(t * 4))}"/>` + mnFurnace(t, 260, 880, 1.15) + mnEmbers(t, 120, 520, 760, 18, 7, 1.1);
   g += `<rect x="-700" y="880" width="3320" height="900" fill="#D9BE98"/>`;
   // 풀무판(긴 널) 위의 여성 넷: 두 명씩 번갈아 밟음
   const ph = t * 2.4, tilt = 5 * Math.sin(ph), bx = 900;
@@ -107,7 +108,7 @@ EM.mninside = (t, lt, a) => { const s0 = emS0('mninside'), L7 = emL1('a7'), L8 =
       for (let i = 0; i < 4; i++) g += gfActor(o => (i % 2 ? mnPatient : mnWorker)(o), { t, seed: 60 + i, x: [520, 680, 1240, 1400][i], y: 880, s: 0.46, turn: i < 2 ? 0.4 : -0.4, look: [i < 2 ? 0.5 : -0.5, -0.3], ex: emEx(lift > 0.5 ? 'z빵긋' : 'z당황'), pose: A2.pose({}) }); }
     ui += mnTag(t, tSword, 520, 250, '무사들의 칼', { size: 34 }) + mnTag(t, tHunger, 1420, 250, '굶주림', { size: 34 });
     if (t > tHunger) ui += `<g transform="translate(1420 340) scale(${f1(gfIn(t, tHunger))})"><path d="M-60 0 Q0 60 60 0 Z" fill="#F6EEE0" ${mnK(4)}/><path d="M-66 0 H66" ${mnK(4)}/></g>`; }
-  const camz = t < tPat - 0.4 ? lerp(1.25, 1.0, emE(t, tWall + 0.45, tWall + 1.6)) : 1.0, cx = t < tPat - 0.4 ? lerp(800, 960, emE(t, tWall + 0.45, tWall + 1.6)) : lerp(960, 1100, emE(t, tPat - 0.4, tPat + 0.4) * (1 - emE(t, L9.t0 - 0.3, L9.t0 + 0.3)));
+  const camz = t < tPat - 0.4 ? lerp(1.35, 1.12, emE(t, tWall + 0.45, tWall + 2.6)) : t < L9.t0 - 0.3 ? 1.06 : lerp(1.0, 1.08, emE(t, L9.t0, L9.t1)), cx = t < tPat - 0.4 ? lerp(800, 960, emE(t, tWall + 0.45, tWall + 1.6)) : lerp(960, 1100, emE(t, tPat - 0.4, tPat + 0.4) * (1 - emE(t, L9.t0 - 0.3, L9.t0 + 0.3)));
   return { g, over: ui, cam: [cx, 540, camz] }; };
 
 // a10 · a11 · a12 깊은 에메랄드 숲: 쓰러진 고목 위의 산 역 → 연기가 스며들고 큰 멧돼지 그림자가 단계로 작아짐 → 이끼 낀 큰 나무에 손을 얹음
@@ -117,7 +118,7 @@ EM.mnforest = (t, lt, a) => { const s0 = emS0('mnforest'), L10 = emL1('a10'), L1
   for (let i = 0; i < 5; i++) g += `<path d="M${200 + i * 380} -700 L${f1(80 + i * 380)} 900 L${f1(330 + i * 380)} 900 Z" fill="#FFFFFF" opacity=".28"/>`;      // 빛줄기
   for (let i = 0; i < 10; i++) g += mnTree(-250 + i * 260, 860, 640 + 200 * hash(i + 31), '#6FB898', 0.55, i + 30, 0.8 * Math.sin(t * 0.9 + i));
   for (let i = 0; i < 7; i++) g += mnTree(-120 + i * 360, 900, 760 + 180 * hash(i + 51), MN.emer, 0.85, i + 50, 1.1 * Math.sin(t * 1.1 + i));
-  g += `<rect x="-700" y="880" width="3320" height="900" fill="#A9D3B8"/>`;
+  g += `<rect x="-700" y="880" width="3320" height="900" fill="#A9D3B8"/>` + mnMotes(t, 700, 500, 900, 600, 20, 11);
   // 연기가 왼쪽에서 스며듦(a11)
   const smk = emE(t, tBurn - 0.2, tBurn + 1.6) * (1 - 0.6 * emE(t, L12.t0, L12.t0 + 1));
   if (smk > 0.01) for (let i = 0; i < 6; i++) g += `<ellipse cx="${f1(-200 + smk * (500 + i * 170) + 30 * Math.sin(t + i))}" cy="${f1(460 + i * 70)}" rx="${f1(260 + 40 * i)}" ry="110" fill="url(#mnSmokeG)" opacity="${f1(0.85 * smk)}"/>`;
@@ -131,6 +132,7 @@ EM.mnforest = (t, lt, a) => { const s0 = emS0('mnforest'), L10 = emL1('a10'), L1
   const go = emE(t, L12.t0 - 0.2, tHome), sx = lerp(560, tx - 175, go), sy = lerp(800, 900, go), moving = go > 0.02 && go < 0.98, w = gfWalk(sx, 0.7, 0.05);
   const touch = emE(t, tHome - 0.1, tHome + 0.4), P = moving ? w.pose : A2.pose(go >= 0.98 ? { hR: [lerp(300, 340, touch), lerp(380, 300, touch)] } : {});
   g += gfActor(o => mnSan(o), { t, seed: 22, x: sx, y: sy, s: 0.6, turn: go > 0.02 ? 0.55 : 0.25, look: go > 0.02 ? [0.8, -0.2] : t > tBurn ? [-0.8, 0] : [0.4, -0.2], ex: emEx(t > tFam ? 'z뿌듯' : t > tShrink ? 'z울먹' : t > tBurn ? 'z결심' : 'z기본'), pose: P }, moving ? { dy: w.dy, sy: w.sy } : {});
+  g += mnFallLeaves(t, 9, 5);
   if (t > tFam) for (let i = 0; i < 6; i++) { const ph = ((t - tFam) * 0.25 + i / 6) % 1; g += `<ellipse cx="${f1(tx - 300 + 120 * i + 40 * Math.sin(ph * 6 + i))}" cy="${f1(150 + ph * 700)}" rx="14" ry="7" transform="rotate(${f1(ph * 360)} ${f1(tx - 300 + 120 * i)} ${f1(150 + ph * 700)})" fill="#7CC596" opacity="${f1(0.8 * (1 - ph))}"/>`; }
   let ui = mnHud(t, MN_C1, { cloud: 0.75 }) + mnTag(t, tSan + 0.1, 560, 340, '산', { size: 40, t1: L10.t1 + 0.3 }) + mnTag(t, tMoro, 1080, 300, '들개 신 모로 · 산을 길러 낸 숲', { size: 30, t1: L10.t1 + 0.4 });
   ui += mnTag(t, tFam + 0.05, tx - 330, 360, '가족', { size: 40 });
@@ -155,10 +157,13 @@ EM.mnclash = (t, lt, a) => { const s0 = emS0('mnclash'), L13 = emL1('a13'), L14 
     g += gfActor(o => mnSan(o), { t, seed: 22, x: 1400, y: 1480, s: 1.75, turn: -0.25, look: [-0.5, 0], ex: emEx('z울먹'), pose: A2.pose({}) });      // 절규 = 눈물(버럭 표정의 둥근 김 · 화 표시는 떠 보여서 뺌)
     return { g, over: mnHud(t, MN_C1, { cloud: 0.75 }) + mnSeal(t, tMercy, 260, 300, '자비', { size: 46 }) + mnSeal(t, tCry, 1660, 300, '절규', { size: 46, rot: 5 }), cam: [960, 540, lerp(1.0, 1.04, prog(t, L14.t0, L14.t1))] }; }
   // a15: 마주 선 두 사람, 짧은 칼날, 땅에 금
-  let g = mnBg('#EDE3D2') + `<rect x="-700" y="-700" width="1660" height="2480" fill="#F5DEC2"/><rect x="960" y="-700" width="2000" height="2480" fill="#D7EBDE"/>` + mnHills([[95, 560, 110, 'mnRg3', 0.4, 0]]) + `<rect x="-700" y="880" width="3320" height="900" fill="#D8CBB2"/>`;
+  let g = mnBg('#EDE3D2') + `<rect x="-700" y="-700" width="1660" height="2480" fill="#F5DEC2"/><rect x="960" y="-700" width="2000" height="2480" fill="#D7EBDE"/>` + mnHills([[95, 560, 110, 'mnRg3', 0.4, 0]]);
+  g += `<ellipse cx="200" cy="700" rx="600" ry="360" fill="url(#mnGlowG)" opacity=".55"/>` + mnPalisade(-400, 420, 880, 150) + mnSmoke(t, 120, 600, 1.1, 6, 4) + mnEmbers(t, -100, 700, 840, 14, 9);
+  for (let i = 0; i < 4; i++) g += mnTree(1480 + i * 170, 890, 460 + 90 * hash(i + 2), i % 2 ? MN.emer : '#3E9A74', 0.75, i + 60, 1.2 * Math.sin(t + i));
+  g += mnFallLeaves(t, 6, 21, '#6DBA8C', 1100, 2000) + `<rect x="-700" y="880" width="3320" height="900" fill="#D8CBB2"/>`;
   const step = emE(t, L15.t0, tDesp), raise = emE(t, tBlade - 0.4, tBlade + 0.2), ex = lerp(560, 760, step), sx = lerp(1360, 1160, step);
   const BL = { follow: true, svg: `<path d="M16 -9 L90 -7 L110 0 L90 7 L16 9 Z" fill="#C9D1D8" ${mnK(3)}/><path d="M20 0 L100 0" stroke="#9AA4AE" stroke-width="2"/><rect x="8" y="-18" width="9" height="36" rx="3" fill="#5B4636" ${mnK(2)}/>` };      // 짧은 칼 하나(얇게 그리면 두 자루처럼 보였음 — 다른 눈)
   g += gfActor(o => mnEbo(Object.assign({ holdR: BL }, o)), { t, seed: 21, x: ex, y: 880, s: 0.8, turn: 0.45, look: [0.9, 0], ex: emEx('z결심'), pose: A2.pose({ hR: [lerp(290, 330, raise), lerp(390, 300, raise)] }) });
   g += `<g transform="translate(${2 * sx} 0) scale(-1 1)">` + gfActor(o => mnSan(Object.assign({ holdR: BL }, o)), { t, seed: 22, x: sx, y: 880, s: 0.8, turn: 0.45, look: [0.9, 0], ex: emEx('z결심'), pose: A2.pose({ hR: [lerp(290, 330, raise), lerp(390, 300, raise)] }) }) + `</g>`;
   const cr = emE(t, tBlade, tBlade + 0.8); if (cr > 0.01) g += `<path d="M960 880 L${f1(lerp(960, 944, cr))} ${f1(lerp(880, 940, cr))} L${f1(lerp(960, 976, cr))} ${f1(lerp(880, 1010, cr))} L${f1(lerp(960, 950, cr))} ${f1(lerp(880, 1100, cr))}" fill="none" stroke="${MN.ink}" stroke-width="7" stroke-linejoin="round"/><path d="M960 -700 V${f1(lerp(-700, 880, cr))}" stroke="${MN.ink}" stroke-width="4" opacity="${f1(0.5 * cr)}"/>`;
-  return { g, over: mnHud(t, MN_C1, { cloud: 0.75 }), cam: [960, 560, lerp(1.0, 1.08, emE(t, L15.t0, L15.t1 + 0.6))] }; };
+  return { g, over: mnHud(t, MN_C1, { cloud: 0.75 }), cam: [960, lerp(560, 600, emE(t, tBlade - 0.6, L15.t1)), lerp(1.0, 1.3, emE(t, tBlade - 0.8, L15.t1 + 0.6))] }; };

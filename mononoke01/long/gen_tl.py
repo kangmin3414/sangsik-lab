@@ -6,7 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_mn import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'h1': 0.6, 'h3': 0.45, 'h9': 0.5, 'h10x': 0.25, 'a1': 0.5, 'a2': 0.4, 'a3': 0.5, 'a4': 0.45, 'a10': 0.5, 'a13': 0.5}      # 같은 장면 안 0.2, 장면이 바뀌면 0.4
+GAP = {'h1': 0.6, 'h3': 0.45, 'h9': 0.5, 'h10x': 0.25, 'a1': 1.1, 'a2': 0.4, 'a3': 0.5, 'a4': 0.45, 'a10': 0.5, 'a13': 0.5,      # 장이 시작하는 줄 앞 1.1초 = 장 제목
+       'b1': 1.1, 'b3': 0.5, 'b5': 0.5, 'b9': 0.49, 'c1': 1.1, 'c3b': 1.0, 'c4': 0.6, 'c8': 0.5, 'c11': 0.5, 'd1': 1.1, 'd1q': 0.4, 'd2': 0.5, 'd3': 0.5, 'd6x': 0.3, 'd7': 0.5, 'd10': 0.6, 'd12': 0.5, 'd14': 0.5, 'd15': 0.4}      # c3b 앞 1초 정적(연출 시트)      # 같은 장면 안 0.2, 장면이 바뀌면 0.4
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}

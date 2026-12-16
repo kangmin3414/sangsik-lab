@@ -10,6 +10,11 @@ TRACKS = {      # 연출 시트의 소리 계획(도입 첼로 단선율 · 헤�
     'mist': 'Misty dawn underscore: a single low solo cello line, slow and lonely, entering softly over a very faint airy pad, sparse, contemplative, wide open space between phrases, no percussion, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
     'thought': 'Contemplative philosophical underscore: soft felt piano chords with a slow, simple melody, warm low strings sustaining underneath, reflective and humane, gentle and steady, no percussion, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
     'clash': 'Quiet tragic tension underscore: low sustained strings with a slow, aching two-note motif, a soft distant taiko-like heartbeat pulse, sorrowful rather than aggressive, restrained, slow, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
+    'ink': 'Uneasy dark-ink underscore: low string tremolo slowly drifting into gentle dissonance, a muffled deep heartbeat-like low drum every two seconds, sparse breathy low flute tones, tense but restrained, not horror, slow, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
+    'reveal': 'Emotional cinematic swell: begins with a single clear held violin note, then warm full strings rise into an aching, luminous, hopeful melody, gentle horns underneath, heartfelt but not bombastic, slow, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
+    'night': 'Tense night underscore: low pulsing frame drum, taut low strings with short urgent ostinato, a high sustained string note of suspense, restrained, mid tempo, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
+    'dawn': 'Dawn solo piano: soft, sparse, tender melody with long sustain and gentle reverb, quiet and bittersweet like morning light after a storm, slow, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
+    'outro': 'Warm reflective outro: gentle fingerpicked acoustic guitar with soft piano, a simple hopeful melody, intimate and calm, slow, not resembling any existing film score, quiet enough for a narrator. ' + NOV,
 }
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
