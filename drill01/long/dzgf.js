@@ -22,10 +22,13 @@ const dzGY = x => 6840 - Math.sqrt(36e6 - (x - 960) ** 2);      // 작은 별의
 const dzStars = (t, n = 70, seed = 1, y0 = -100, y1 = 1000) => Array.from({ length: n }, (_, i) => `<circle cx="${f1(-200 + stR(i, seed) * 2320)}" cy="${f1(y0 + stR(i, seed + 1) * (y1 - y0))}" r="${f1(1 + stR(i, seed + 2) * 2.2)}" fill="#DCE6FF" opacity="${f1(0.15 + 0.5 * Math.abs(Math.sin(t * (0.5 + stR(i, seed + 3)) + i)))}"/>`).join('');
 const dzLetterbox = (k = 1, sh = 0) => k <= 0.01 ? '' : `<rect x="0" y="${f1(-130 * (1 - k) + sh)}" width="1920" height="130" fill="#000"/><rect x="0" y="${f1(950 + 130 * (1 - k) - sh)}" width="1920" height="130" fill="#000"/>`;
 
+/* 자막 띠 너비는 자막과 같은 글꼴(명조 700 · 44px · 자간 1)로 잰다. 예전에는 고딕 900으로 재서 긴 줄의 양 끝 글자가 띠 밖으로 나갔다(월-E 편 v2, 2026-12-16) */
+const _dzSubWc = {};
+const dzSubW = s => { if (_dzSubWc[s] == null) { _gfCv.font = `700 44px ${emSerif}`; _dzSubWc[s] = _gfCv.measureText(s).width + s.length * 1; } return _dzSubWc[s]; };
 /* ---------- 자막: 아래 띠(명조체). 경고창의 말(K)은 옅은 청록, 제로의 말은 살구색 ---------- */
 function dzSubtitle(t) { const L = TL.lines || []; let l = null; for (const x of L) if (x.sub && t >= x.t0 - 0.1 && t <= x.t1 + 0.35) l = x;
   if (!l) return ''; const cues = roCues(l); let c = cues[0]; for (const q of cues) if (t >= q.t0 - 0.08) c = q;
-  const fin = clamp((t - (l.t0 - 0.1)) / 0.25, 0, 1) * clamp((l.t1 + 0.35 - t) / 0.3, 0, 1), col = l.v === 'K' ? '#BFEFFF' : (l.v === 'Z' ? '#FFD9B8' : '#fff'), pw = Math.min(1760, gfTextW(c.text, 44) + 70);
+  const fin = clamp((t - (l.t0 - 0.1)) / 0.25, 0, 1) * clamp((l.t1 + 0.35 - t) / 0.3, 0, 1), col = l.v === 'K' ? '#BFEFFF' : (l.v === 'Z' ? '#FFD9B8' : '#fff'), pw = Math.min(1880, dzSubW(c.text) + 70);
   return `<g data-qa="sub" opacity="${f1(fin)}"><rect x="${f1(960 - pw / 2)}" y="948" width="${f1(pw)}" height="74" rx="16" fill="${l.v === 'K' ? '#06131F' : '#0A0D18'}" opacity=".78"${l.v === 'K' ? ' stroke="#6FE3FF" stroke-width="3"' : ''}/><text x="960" y="1000" text-anchor="middle" font-family="${emSerif}" font-weight="700" font-size="44" fill="${col}" letter-spacing="1">${esc(c.text)}</text></g>`; }
 
 /* ---------- 차가운 쪽: 경고창 ---------- */

@@ -15,6 +15,11 @@ const wlK = w => `stroke="#141414" stroke-width="${w}" stroke-linejoin="round"`;
 const wlT = dzT;
 const wlA = dzAt;
 const wlStars = (t, n, seed, x0, y0, w, h) => Array.from({ length: n }, (_, i) => { const r = 2 + 3 * hash(seed * 31 + i * 7.3), tw = 0.55 + 0.45 * Math.sin(t * 2 + i * 1.7); return `<circle cx="${f1(x0 + w * hash(seed + i * 1.37))}" cy="${f1(y0 + h * hash(seed * 3 + i * 2.11))}" r="${f1(r)}" fill="#FFFFFF" opacity="${f1(tw)}"/>`; }).join('');
+/* v2: 자막과 같은 말을 되풀이하는 칩은 그리지 않는다(이름 · 숫자 · 출처 · 물건 이름표 · 게임 수치만 남김) */
+const WL_CUT = new Set(["감옥", "고통", "공포", "액시엄", "24시간", "20세기 정치철학자", "인간의 활동 · 세 갈래", "노동하는 동물 · Animal Laborans", "마찰 속에서", "주인공 로봇", "엔딩 크레딧", "상처받을 일 0", "24시간 배달", "고통 0", "배고픔 0", "디스토피아", "독재자", "회색 옷", "강제 노동", "감시 카메라", "쓰레기로 뒤덮인 지구", "초호화 크루즈 우주선", "푹신한 공중 의자", "배고프면", "컵에 담긴 식사", "영화 중반", "#cut", "낡은 지구 사진", "완벽한 낙원", "먼지투성이 지구", "따뜻한 로봇 영화", "지금의 우리", "가장 조용하고 아픈 위로", "20세기 디스토피아 문학", "전혀 다른 예언", "자유를 잃는다?", "『월-E』 속 액시엄", "강제로 묶었나?", "걸을 필요 없음", "고민할 필요 없음", "가장 소름 돋는 장면", "거대한 수영장", "별이 쏟아지는 창문", "평생 처음", "즉각적인 자극", "너무 완벽", "안락함", "생물학적 목숨만 유지", "액시엄을 통제하는 AI", "완벽하게 수행", "진짜 인간다운 삶", "불편하고", "예측 불가능한", "화면이 꺼진 뒤", "작은 정전기", "서툴고 어색한 감각", "진짜 삶 · 첫 순간", "기계처럼 무감각", "가장 먹먹한 역설", "홀로 지구에", "쓰레기 압축", "우주에서 가장 인간다운 존재", "효율만 따지면", "네모나게 뭉쳐 쌓기", "쓸모없는 물건", "낡은 비디오테이프", "손을 잡는 장면", "두 금속 손을 가만히", "비가 쏟아지는 날", "움직이지 않는 로봇", "투박한 뒷모습", "누구도 시키지 않았다", "단 하나의 새싹", "끝까지 지켜내려는 마음", "클라이맥스", "700년 만에", "처음으로 두 발로", "갓난아기처럼", "서툴고", "위태롭고", "땀이 나는", "잠깐 화면에서 눈을 떼고", "지금 우리의 자세", "우주선 액시엄", "손가락 하나만", "둥근 호버체어", "그리 다르지 않다", "너무 친절한 세상", "밖에 안 나가도", "안 부딪혀도", "AI와 화면이", "내 취향에 딱", "편하고 안전", "이유 모를 공허함", "우리 안의 인간성", "조용한 신호", "생존은 이제 그만", "흙먼지가 묻더라도", "진짜로 살아보고 싶다", "여전히 서툴고 약하다", "새싹을 함께 땅에", "서로의 손을 잡고", "내 발로 디딜 거친 땅", "맞잡을 따뜻한 손"]);
+const wlChip = (t, t0, x, y, text, o) => WL_CUT.has(text) ? '' : gfChipAt(t, t0, x, y, text, o);
+/* v2: 승객 잠옷은 유행이 바뀌기(a10 '파란') 전까지 복숭아색, 그 뒤로 파란색(1~2막 이어짐) */
+const wlBlueT = () => wlA('a10', ['파란'], 0.5) + 0.9;
 const wlBg = fill => `<rect x="-600" y="-600" width="3120" height="2280" fill="${fill}"/>`;
 
 /* ---------- 왼쪽 위 HUD: 불편함 지수 (편을 꿰는 표시) ---------- */
@@ -42,7 +47,7 @@ const wlHolo = (x, y, s, t, k = 1) => k <= 0.01 ? '' : `<g opacity="${f1(k)}"><p
 // 쿠션에 반쯤 누운 승객(제로)
 function wlRider(t, x, y, s, o = {}) { const seed = o.seed || 1, b = 8 * Math.sin(t * 1.4 + seed);
   let g = wlPodBack(x, y, s, t, o.col, seed);
-  g += (o.who || (o.cap ? wlCapt : wlPass))({ t, seed: 60 + seed, x: x - 10 * s, y: y - 40 * s + b, s: 0.78 * s, turn: o.turn == null ? 0.55 : o.turn, look: o.look || [0.9, -0.1], ex: o.ex || emEx('z멍'), rot: o.rot == null ? -14 : o.rot,
+  g += (o.who || (o.cap ? wlCapt : t < wlBlueT() ? wlPassP : wlPass))({ t, seed: 60 + seed, x: x - 10 * s, y: y - 40 * s + b, s: 0.78 * s, turn: o.turn == null ? 0.55 : o.turn, look: o.look || [0.9, -0.1], ex: o.ex || emEx('z멍'), rot: o.rot == null ? -14 : o.rot,
     pose: A2.pose(Object.assign({ dy: 60, hL: [150, 420], hR: [300, 330] }, o.pose || {})), headFx: o.cap ? WL_CAP : undefined });
   g += wlPodFront(x, y, s, t, o.col, seed);
   if (o.cup) g += wlCup(x + 34 * s, y - 168 * s + b, 0.62 * s);
@@ -103,7 +108,7 @@ function wlLounge(t, o = {}) { let g = wlBg('url(#wlWall)');
 E['wl버럭'] = Object.assign({}, E['z버럭'], { fx: t => `<path d="M178 240 L222 240 M192 227 L192 253 M208 227 L208 253" stroke="${INK}" stroke-width="3.5"/>` + zVein(288, 96, 1 + 0.12 * Math.abs(Math.sin(t * 8))) });
 EM.wlgray = (t, lt, a) => { const s0 = emS0('wlgray'), L1 = emL1('h1'), L2 = emL1('h2');
   const tDys = wlA('h1', ['디스토피아'], 0.3), tDark = wlA('h1', ['끔찍', '어둡'], 0.75);
-  const tBoss = wlA('h2', ['독재자', '무자비'], 0.1), tWhip = wlA('h2', ['채찍'], 0.22), tGray = wlA('h2', ['회색'], 0.36), tLabor = wlA('h2', ['강제', '노동'], 0.52), tCam = wlA('h2', ['감시', '감식', '카메라'], 0.7), tCtrl = wlA('h2', ['통제'], 0.9);
+  const tBoss = wlA('h2', ['독재자', '무자비'], 0.1), tWhip = wlA('h2', ['채찍'], 0.22), tGray = wlA('h2', ['회색', '회세'], 0.36), tLabor = wlA('h2', ['강제', '노동'], 0.52), tCam = wlA('h2', ['감시', '감식', '카메라'], 0.7), tCtrl = wlA('h2', ['통제'], 0.9);
   let g = wlGrayWorld(t), ui = '';
   // 감시 카메라(오른쪽 큰 기둥)
   g += wlCctv(t, 1540, 230, lerp(0.9, 1.2, emE(t, tCam - 0.2, tCam + 0.4)), gfIn(t, tCam - 0.3));
@@ -115,10 +120,10 @@ EM.wlgray = (t, lt, a) => { const s0 = emS0('wlgray'), L1 = emL1('h1'), L2 = emL
   const kw = gfIn(t, tGray - 0.2); if (kw > 0.01) for (let i = 0; i < 6; i++) { const x = ((i * 260 + 60 * (t - tGray)) % 1560) + 120 - (i % 2) * 20; if ((x > 1300 && x < 1560) || x < 330) continue; const st = Math.sin(t * 6 + i);
     g += `<g opacity="${f1(clamp(kw, 0, 1))}">${emMini(x, 850, 1.6, { col: '#8A929E', leg: 0.5 * st, arm: -0.6, face: 'none' })}<path d="M${f1(x - 26)} ${f1(850 - 134)} h14 M${f1(x + 12)} ${f1(850 - 134)} h14 M${f1(x - 12)} ${f1(850 - 108)} h24" stroke="#141414" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="${f1(x - 50)}" y="${f1(850 - 250)}" width="100" height="76" rx="8" fill="#B89A6A" ${wlK(6)}/></g>`; }
   // 제로(왼쪽 앞): 보는 사람
-  g += shadow(170, 882, 80, 0.3) + emZ({ t, seed: 1, x: 170, y: 880, s: 0.92, turn: 0.5, look: [0.9, -0.2], ex: emEx(t > tCam ? 'z소름' : t > tDark ? 'z의심' : 'z기본'), pose: A2.pose({}) });
+  g += shadow(170, 882, 80, 0.3) + emZ({ t, seed: 1, x: 170, y: 880, s: 0.92, turn: 0.5, look: [0.9, -0.2], ex: emEx(t > tCam ? 'z소름' : t > tDark ? 'z당황' : 'z기본'), pose: A2.pose({}) });
   g += gfEmote(t, tCtrl, ...gfAbove(170, 880, 0.92, 60, -40), 'sweat', { hold: 1.4 });
-  ui += `<g opacity="${f1(gfOut(t, L1.t1 + 0.2, 0.3))}">${gfChipAt(t, tDys, 960, 240, '디스토피아', { size: 56, bg: '#D6DBE2' })}</g>`;
-  if (t > L2.t0 - 0.1) ui += [[tBoss, '독재자', 620, 200], [tGray, '회색 옷', 900, 640], [tLabor, '강제 노동', 1150, 560], [tCam, '감시 카메라', 1440, 420]].map(([tt, s, x, y]) => gfChipAt(t, tt, x, y, s, { size: 36, bg: '#ECEEF2' })).join('');
+  ui += `<g opacity="${f1(gfOut(t, L1.t1 + 0.2, 0.3))}">${wlChip(t, tDys, 960, 240, '디스토피아', { size: 56, bg: '#D6DBE2' })}</g>`;
+  if (t > L2.t0 - 0.1) ui += [[tBoss, '독재자', 620, 200], [tGray, '회색 옷', 900, 640], [tLabor, '강제 노동', 1150, 560], [tCam, '감시 카메라', 1440, 420]].map(([tt, s, x, y]) => wlChip(t, tt, x, y, s, { size: 36, bg: '#ECEEF2' })).join('');
   ui += `<g data-qa="cover" transform="translate(960 220)">${gfStamp(t, tCtrl + 0.1, '통제', { size: 70, rot: -8, col: '#5A6270' })}</g>`;
   return { g, over: ui, cam: [960, 540, lerp(1, 1.04, emE(t, L2.t0, L2.t1))] }; };
 
@@ -131,14 +136,14 @@ EM.wlflip = (t, lt, a) => { const s0 = emS0('wlflip'), L = emL1('h3');
   // 승객 둘(쿠션에서 웃으며 화면을 본다) + 깡통이는 아직 없다
   if (w > 0.3) g += wlRider(t, 560, 760, 1, { seed: 1, cup: 1, holo: 1, ex: emEx('z빵긋') }) + wlRider(t, 1320, 780, 0.9, { seed: 3, col: '#D6F0FF', holo: 1, ex: emEx('z빵긋') });
   if (t > tWeird) g += gfEmote(t, tWeird, 700, 380, 'heart', { hold: 1.4 }) + gfEmote(t, tWeird + 0.3, 1440, 420, 'note', { hold: 1.2 });
-  let ui = gfChipAt(t, tFilm, 960, 120, '『월-E』 · 2008 · 픽사', { size: 44, bg: '#FFFFFF' });
+  let ui = wlChip(t, tFilm, 960, 120, '『월-E』 · 2008 · 픽사', { size: 44, bg: '#FFFFFF' });
   ui += `<g data-qa="cover" transform="translate(960 250)">${gfStamp(t, tDys + 0.1, '가장 친절한 디스토피아', { size: 54, rot: -5, col: '#E5487A' })}</g>`;
   ui += wlHud(t, { k: gfIn(t, tFilm + 0.4) });
-  return { g, over: ui, cam: [960, 540, 1] }; };
+  return { g, over: ui, cam: [960, 540, lerp(1, 1.04, emE(t, L.t0, L.t1))] }; };      // v2: 천천히 다가가는 카메라
 
 /* h4: 쓰레기로 뒤덮인 지구를 떠나 700년째 — 밝은 남색 우주, 갈색 지구, 우리 크루즈 우주선 */
 EM.wlship = (t, lt, a) => { const s0 = emS0('wlship'), L = emL1('h4');
-  const tEarth = wlA('h4', ['지구'], 0.15), tLeave = wlA('h4', ['떠나'], 0.25), tYears = wlA('h4', ['칠백', '700'], 0.4), tLux = wlA('h4', ['초호화', '크루즈'], 0.6), tName = wlA('h4', ['액시엄', '액시', '액션'], 0.88);
+  const tEarth = wlA('h4', ['지구'], 0.15), tLeave = wlA('h4', ['떠나'], 0.25), tYears = wlA('h4', ['칠백', '700'], 0.4), tLux = wlA('h4', ['초호화', '크루즈', '초호', '크로즈'], 0.6), tName = wlA('h4', ['액시엄', '액시', '액션'], 0.88);
   let g = wlBg('url(#wlSpace)') + dzStars(t, 80, 4, -200, 1100);
   // 지구(왼쪽 아래): 갈색 안개 + 쓰레기 더미
   const ex = 340, ey = 700; g += `<circle cx="${ex}" cy="${ey}" r="230" fill="#C9A27A" ${wlK(8)}/><path d="M${ex - 200} ${ey - 60} Q${ex - 60} ${ey - 120} ${ex + 40} ${ey - 40} Q${ex + 140} ${ey + 20} ${ex + 210} ${ey - 30}" stroke="#9A7A5A" stroke-width="30" fill="none" opacity=".6"/>` +
@@ -148,8 +153,8 @@ EM.wlship = (t, lt, a) => { const s0 = emS0('wlship'), L = emL1('h4');
   if (ks > 0.01) g += `<g transform="translate(${f1(sx)} ${f1(sy)}) scale(${f1(Math.min(1.03, ks))}) rotate(-6)"><ellipse cx="-470" cy="20" rx="80" ry="34" fill="#9FEAFF" opacity="${f1(0.5 + 0.2 * Math.sin(t * 9))}"/><path d="M-440 -40 Q-460 -110 -300 -130 H300 Q480 -120 520 0 Q480 120 300 130 H-300 Q-460 110 -440 40 Z" fill="#F7FAFC" ${wlK(8)}/><path d="M-430 40 H500" stroke="#4BB4E6" stroke-width="16"/>` +
     Array.from({ length: 11 }, (_, i) => `<circle cx="${-320 + i * 64}" cy="-30" r="20" fill="#FFF3C4" stroke="#141414" stroke-width="4"/>`).join('') + Array.from({ length: 9 }, (_, i) => `<circle cx="${-280 + i * 66}" cy="80" r="14" fill="#BFF4FF" stroke="#141414" stroke-width="4"/>`).join('') +
     `<path d="M-120 -130 Q0 -250 140 -130 Z" fill="#FFD6E4" ${wlK(7)}/><path d="M-60 -170 Q0 -200 60 -170" stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
-  let ui = gfChipAt(t, tEarth, 340, 470, '쓰레기로 뒤덮인 지구', { size: 36, bg: '#F2E2C8' }) + gfChipAt(t, tYears, 960, 160, '700년째', { size: 52, bg: '#FFE14A', icon: 'clock' });
-  ui += gfChipAt(t, tLux, sx + 60, sy + 230, '초호화 크루즈 우주선', { size: 38, bg: '#FFFFFF' }) + `<g opacity="${f1(gfOut(t, L.t1, 0.2))}">${gfChipAt(t, tName, sx + 60, sy + 310, '액시엄', { size: 46, bg: '#D6F0FF' })}</g>`;
+  let ui = wlChip(t, tEarth, 340, 470, '쓰레기로 뒤덮인 지구', { size: 36, bg: '#F2E2C8' }) + wlChip(t, tYears, 960, 160, '700년째', { size: 52, bg: '#FFE14A', icon: 'clock' });
+  ui += wlChip(t, tLux, sx + 60, sy + 230, '초호화 크루즈 우주선', { size: 38, bg: '#FFFFFF' }) + `<g opacity="${f1(gfOut(t, L.t1, 0.2))}">${wlChip(t, tName, sx + 60, sy + 310, '액시엄', { size: 46, bg: '#D6F0FF' })}</g>`;
   ui += gfRing(t, tName, sx, sy, 60, 520, '#BFF4FF', 10, 0.5);
   return { g, over: ui, cam: [960, 540, lerp(1, 1.05, emE(t, L.t0, L.t1))] }; };
 
@@ -165,7 +170,7 @@ EM.wlnone = (t, lt, a) => { const s0 = emS0('wlnone'), L = emL1('h5');
     ui += `<g data-qa="cover">${roX(x + 70, y - 90, 0.75, clamp((t - T[i] - 0.15) / 0.25, 0, 1))}</g>`; });
   g += wlRider(t, 260, 820, 0.8, { seed: 2, cup: 1, holo: 1, ex: emEx('z빵긋') }) + wlRider(t, 1660, 830, 0.8, { seed: 5, col: '#FFF0C8', holo: 1, ex: emEx('z멍') });
   ui += wlHud(t);
-  return { g, over: ui, cam: [960, 540, 1] }; };
+  return { g, over: ui, cam: [960, 540, lerp(1, 1.04, emE(t, L.t0, L.t1))] }; };      // v2: 천천히 다가가는 카메라
 
 /* h6~h8: 둥실 쿠션에 반쯤 누운 제로 — 버튼(눌림 표시) → 작은 배달 드론이 컵을 손에 → 눈앞 20cm 홀로그램 → 24시간 웃음 → 완벽한 천국(뒤로 빠지며 수백 개의 쿠션) */
 const wlDrone = (t, x, y, s, hold) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-70 -40 H70" stroke="#141414" stroke-width="6"/><ellipse cx="-70" cy="-46" rx="${f1(40 * Math.abs(Math.sin(t * 40)) + 6)}" ry="6" fill="#BFF4FF" ${wlK(3)}/><ellipse cx="70" cy="-46" rx="${f1(40 * Math.abs(Math.cos(t * 40)) + 6)}" ry="6" fill="#BFF4FF" ${wlK(3)}/><ellipse cx="0" cy="0" rx="56" ry="40" fill="#FFFFFF" ${wlK(6)}/><rect x="-30" y="-12" width="60" height="18" rx="9" fill="#2A3050"/><circle cx="${f1(-12 + 6 * Math.sin(t * 3))}" cy="-3" r="5" fill="#7FE0FF"/><circle cx="${f1(12 + 6 * Math.sin(t * 3))}" cy="-3" r="5" fill="#7FE0FF"/><path d="M-14 38 L-20 60 M14 38 L20 60" stroke="#141414" stroke-width="6" stroke-linecap="round"/>${hold ? wlCup(0, 130, 0.6) : ''}</g>`;
@@ -187,14 +192,14 @@ EM.wlchair = (t, lt, a) => { const s0 = emS0('wlchair'), L6 = emL1('h6'), L7 = e
   if (din > 0.01 && dout < 1) g += wlDrone(t, lerp(1900, hand[0], din) + 900 * dout, lerp(80, hand[1] - 130 * 0.9 - 10, din) - 300 * dout, 0.9, !gotCup);
   // 20cm 자(얼굴과 홀로그램 사이) · 24시간 시계 · 웃음 기호
   const fx = zx + 10, fy = zy - 40 * zs - 330 * 0.78 * zs + b, hx = zx + 175 * zs;
-  if (t > tCm - 0.1 && t < L8.t0) g += `<g opacity="${f1(gfIn(t, tCm - 0.1) * gfOut(t, tDay + 0.4, 0.3))}"><path d="M${f1(fx + 70)} ${f1(fy - 110)} H${f1(hx - 14)}" stroke="#E5484D" stroke-width="7"/><path d="M${f1(fx + 70)} ${f1(fy - 130)} v40 M${f1(hx - 14)} ${f1(fy - 130)} v40" stroke="#E5484D" stroke-width="7"/></g>` + `<g opacity="${f1(gfOut(t, tDay + 0.4, 0.3))}">${gfChipAt(t, tCm, (fx + 70 + hx) / 2, fy - 175, '20cm', { size: 40, bg: '#FFFFFF' })}</g>`;
-  ui += `<g opacity="${f1(gfOut(t, L8.t0, 0.3))}">${gfChipAt(t, tDay, hx + 210, fy - 60, '24시간', { size: 42, bg: '#FFE14A', icon: 'clock' })}</g>`;
+  if (t > tCm - 0.1 && t < L8.t0) g += `<g opacity="${f1(gfIn(t, tCm - 0.1) * gfOut(t, tDay + 0.4, 0.3))}"><path d="M${f1(fx + 70)} ${f1(fy + 20)} H${f1(hx - 14)}" stroke="#E5484D" stroke-width="7"/><path d="M${f1(fx + 70)} ${f1(fy)} v40 M${f1(hx - 14)} ${f1(fy)} v40" stroke="#E5484D" stroke-width="7"/></g>` + `<g opacity="${f1(gfOut(t, tDay + 0.4, 0.3))}">${wlChip(t, tCm, (fx + 70 + hx) / 2, fy - 50, '20cm', { size: 40, bg: '#FFFFFF' })}</g>`;
+  ui += `<g opacity="${f1(gfOut(t, L8.t0, 0.3))}">${wlChip(t, tDay, hx + 210, fy - 60, '24시간', { size: 42, bg: '#FFE14A', icon: 'clock' })}</g>`;
   if (t > tLaugh) for (let i = 0; i < 4; i++) g += gfEmote(t, tLaugh + i * 0.25, hx + 40 + i * 50, fy - 140 - (i % 2) * 40, i % 2 ? 'note' : 'heart', { hold: 1.6 });
-  g += `<g opacity="${f1(gfOut(t, tHung, 0.3))}">${gfChipAt(t, tSoft, zx - 330, zy - 380, '푹신한 공중 의자', { size: 40, bg: '#FFFFFF' })}</g>`; ui += '' + `<g opacity="${f1(gfOut(t, tCup, 0.3))}">${gfChipAt(t, tHung, bx + 160, by - 140, '배고프면', { size: 36, bg: '#FFF0C8' })}</g>` + `<g opacity="${f1(gfOut(t, tBore, 0.3))}">${gfChipAt(t, tCup + 0.2, hand[0] + 260, hand[1] + 60, '컵에 담긴 식사', { size: 36, bg: '#FFE3EA' })}</g>`;
+  g += `<g opacity="${f1(gfOut(t, tHung, 0.3))}">${wlChip(t, tSoft, zx - 330, zy - 380, '푹신한 공중 의자', { size: 40, bg: '#FFFFFF' })}</g>`; ui += '' + `<g opacity="${f1(gfOut(t, tCup, 0.3))}">${wlChip(t, tHung, bx + 160, by - 140, '배고프면', { size: 36, bg: '#FFF0C8' })}</g>` + `<g opacity="${f1(gfOut(t, tBore, 0.3))}">${wlChip(t, tCup + 0.2, hand[0] + 260, hand[1] + 60, '컵에 담긴 식사', { size: 36, bg: '#FFE3EA' })}</g>`;
   // h8: 천국
-  ui += `<g data-qa="cover" transform="translate(960 300)">${gfStamp(t, tHeaven + 0.1, '완벽한 천국', { size: 72, rot: -6, col: '#E5487A' })}</g>`;
+  ui += `<g data-qa="cover" transform="translate(960 300)">${gfStamp(t, tHeaven + 0.1, '걱정 0', { size: 72, rot: -6, col: '#E5487A' })}</g>`;
   if (t > tHeaven) ui += gfTwinkle(t, 720, 260, 24, 1, '#FFD24A') + gfTwinkle(t, 1220, 250, 20, 2, '#FFD24A');
-  ui += wlHud(t, { k: 1 }) + gfRing(t, tWorry, 283, 88, 60, 300, '#4BB4E6', 10, 0.55);
+  ui += wlHud(t, { k: 1 }) + wlHudFlash(t, tWorry, '#4BB4E6');
   const pull = emE(t, L8.t0 - 0.2, L8.t1 + 0.3);
   return { g, over: ui, cam: [lerp(900, 960, pull), lerp(560, 520, pull), lerp(1.08, 0.82, pull)] }; };
 
@@ -213,33 +218,33 @@ EM.wlbridge = (t, lt, a) => { const s0 = emS0('wlbridge'), L9 = emL1('h9'), L10 
   const hot = emE(t, tAuto - 0.2, tAuto + 0.4) * 0.6 + (t > L10.t0 ? 0.4 : 0);
   g += wlAuto(t, 1480, 880, 1.05, { hot, flicker: t > tLive });
   // 선장(제로 + 선장 모자): 쿠션에 앉아 사진을 본다 → 몸을 돌려 외친다
-  const shout = t > L10.t0 - 0.1, sh = gfShake(t, tLive, 10, 0.5);
+  const shout = t > tCry - 0.15, sh = gfShake(t, tLive, 10, 0.5);
   g += wlRider(t, 700 + sh[0], 860, 1.1, { seed: 4, cap: 1, col: '#F0F4FA', turn: shout ? 0.7 : t > tAuto ? 0.6 : 0.1, look: shout ? [1, -0.2] : t > tAuto ? [1, -0.1] : [0.2, 0.6], ex: shout ? emTalkEx(t > tLive - 0.2 ? 'wl버럭' : 'z결심', t) : emEx(t > tLook ? 'z울먹' : 'z멍'),
     pose: shout ? { hL: [170, 360], hR: [330, 240] } : { hL: [230, 330], hR: [290, 330] }, rot: shout ? -4 : -10 });
   // 낡은 지구 사진 셋(손 앞에서 부채꼴) — 외칠 때는 내려놓는다(팔걸이 위)
   const kp = gfIn(t, tPhoto - 0.2), put = emE(t, L10.t0 - 0.4, L10.t0);
-  if (kp > 0.01) [[-130, -8, 0], [0, 0, 1], [130, 8, 2]].forEach(([dx, r, kd], i) => { g += wlPhoto(lerp(840 + dx * 0.9, 860 + i * 104, put), lerp(560 + Math.abs(dx) * 0.2, 820, put), lerp(0.85, 0.45, put), r, kd, gfIn(t, tPhoto - 0.2 + i * 0.15)); });
-  ui += `<g opacity="${f1(gfOut(t, tCapt, 0.3))}">${gfChipAt(t, tMid, 960, 140, '영화 중반', { size: 40, bg: '#FFFFFF' })}</g>` + `<g opacity="${f1(gfOut(t, L10.t0, 0.3))}">${gfChipAt(t, tYears, 360, 520, '700년', { size: 44, bg: '#FFE14A', icon: 'clock' })}${gfChipAt(t, tCapt, 640, 250, '선장', { size: 40, bg: '#FFFFFF' })}${gfChipAt(t, tPhoto + 0.1, 1060, 420, '낡은 지구 사진', { size: 36, bg: '#FFF8E7' })}</g>`;
-  ui += `<g opacity="${f1(gfOut(t, L10.t1, 0.3))}">${gfChipAt(t, tAI, 1480, 380, '자동항법 AI', { size: 40, bg: '#FFE3E6' })}</g>`;
-  ui += gfRing(t, tAuto, 1480, 540, 40, 260, '#FF3A4A', 10, 0.45) + gfEmote(t, tLook, ...gfAbove(700, 860, 0.86, 40, -40), 'dots', { hold: 1.4 });
+  if (kp > 0.01) [[-130, -8, 0], [0, 0, 1], [130, 8, 2]].forEach(([dx, r, kd], i) => { g += wlPhoto(lerp(880 + dx * 0.9, 860 + i * 104, put), lerp(725 + Math.abs(dx) * 0.2, 820, put), lerp(0.85, 0.45, put), r, kd, gfIn(t, tPhoto - 0.2 + i * 0.15)); });
+  ui += `<g opacity="${f1(gfOut(t, tCapt, 0.3))}">${wlChip(t, tMid, 960, 140, '영화 중반', { size: 40, bg: '#FFFFFF' })}</g>` + `<g opacity="${f1(gfOut(t, L10.t0, 0.3))}">${wlChip(t, tYears, 360, 520, '#cut', { size: 44, bg: '#FFE14A', icon: 'clock' })}${wlChip(t, tCapt, 640, 250, '선장', { size: 40, bg: '#FFFFFF' })}${wlChip(t, tPhoto + 0.1, 1060, 420, '낡은 지구 사진', { size: 36, bg: '#FFF8E7' })}</g>`;
+  ui += `<g opacity="${f1(gfOut(t, L10.t1, 0.3))}">${wlChip(t, tAI, 1480, 380, '자동항법 AI', { size: 40, bg: '#FFE3E6' })}</g>`;
+  ui += gfEmote(t, tLook, ...gfAbove(700, 860, 0.86, 40, -40), 'dots', { hold: 1.4 });
   // 외침: 화면이 흔들리고 HUD가 깨질 듯 흔들린다
   if (t > tLive) ui += gfStarBurst(t, tLive, 820, 420, { n: 9, d: 0.5 });
-  ui += wlHud(t, { glitch: t > tSurv ? emE(t, tSurv, tLive) : 0, val: t > tLive ? (Math.floor(t * 12) % 2 ? '0.00%' : '??.??%') : '0.00%', state: t > tLive ? '경고 · 자동 주행 거부' : undefined });
+  ui += wlHud(t, { glitch: t > tSurv ? emE(t, tSurv, tLive) : 0, val: t > tLive ? '??.??%' : '0.00%', state: t > tLive ? '경고 · 자동 주행 거부' : undefined });
   const zc = emE(t, L10.t0 - 0.4, L10.t0 + 0.6);
   return { g, over: ui, cam: [lerp(960, 860, zc) + sh[0], lerp(540, 520, zc), lerp(1, 1.16, zc)] }; };
 
 /* h10x: 말 없는 카드 — 밝은 남색 별하늘, 생존(Survive) vs 삶(Live), 영화 대사(영문) */
-EM.wlcard = (t, lt, a) => { const k1 = gfIn(lt, 0.25), k2 = gfIn(lt, 0.7), kq = gfIn(lt, 1.2);
+EM.wlcard = (t, lt, a) => { const k1 = gfIn(lt, 0.05), k2 = gfIn(lt, 0.3), kq = gfIn(lt, 0.5), pl = lt > 0.8 ? 1 + 0.05 * Math.sin((lt - 0.8) * 9) : 1;      // v2: 카드가 1.8초라 빨리 뜨고, '삶' 카드가 두근거린다
   let g = wlBg('url(#wlSpace)') + dzStars(t, 90, 11, -200, 1100) + gfMoon(1680, 170, 40, t), ui = '';
   ui += `<g transform="translate(560 520) scale(${f1(Math.min(1.04, k1))})"><rect x="-300" y="-170" width="600" height="340" rx="30" fill="#E3EEF8" ${wlK(8)}/>${wlT(0, -30, '생존', 110, '#3A5A78', { serif: 1 })}${wlT(0, 90, 'Survive', 64, '#6A8AA8', { serif: 1 })}</g>`;
-  ui += `<g transform="translate(1360 520) scale(${f1(Math.min(1.04, k2))})"><rect x="-300" y="-170" width="600" height="340" rx="30" fill="#FFF3D6" ${wlK(8)}/>${wlT(0, -30, '삶', 120, '#B86A1A', { serif: 1 })}${wlT(0, 90, 'Live', 70, '#D8862A', { serif: 1 })}</g>`;
+  ui += `<g transform="translate(1360 520) scale(${f1(Math.min(1.04, k2) * pl)})"><rect x="-300" y="-170" width="600" height="340" rx="30" fill="#FFF3D6" ${wlK(8)}/>${wlT(0, -30, '삶', 120, '#B86A1A', { serif: 1 })}${wlT(0, 90, 'Live', 70, '#D8862A', { serif: 1 })}</g>`;
   ui += `<g transform="translate(960 520) scale(${f1(Math.min(1.04, k2))})"><circle r="64" fill="#FFFFFF" ${wlK(7)}/>${wlT(0, 18, 'vs', 54, '#1E1A24')}</g>`;
   ui += `<g opacity="${f1(clamp(kq, 0, 1))}">${wlT(960, 210, '"I don\'t want to survive. I want to live!"', 50, '#FFF6E0', { serif: 1 })}</g>`;
   return { g, over: ui, cam: [960, 540, 1] }; };
 
 /* h11: 왜 완벽한 낙원을 스스로 부수고 먼지투성이 지구로? — 왼쪽 라운지(금이 간다) | 오른쪽 먼지 낀 땅 + 화분의 새싹 */
 EM.wlwhy = (t, lt, a) => { const s0 = emS0('wlwhy'), L = emL1('h11');
-  const tPain = wlA('h11', ['고통'], 0.15), tHung = wlA('h11', ['배고픔'], 0.28), tPara = wlA('h11', ['낙원', '나건'], 0.42), tBreak = wlA('h11', ['부수'], 0.55), tDust = wlA('h11', ['먼지'], 0.7), tBack = wlA('h11', ['돌아가'], 0.85), tQ = wlA('h11', ['했을까'], 0.95);
+  const tPain = wlA('h11', ['고통'], 0.15), tHung = wlA('h11', ['배고픔'], 0.28), tPara = wlA('h11', ['낙원', '나건'], 0.42), tBreak = wlA('h11', ['부수', '푸수'], 0.55), tDust = wlA('h11', ['먼지'], 0.7), tBack = wlA('h11', ['돌아가'], 0.85), tQ = wlA('h11', ['했을까'], 0.95);
   let g = `<g clip-path="url(#wlHalfL)">${wlLounge(t, { drift: false })}${wlRider(t, 520, 800, 0.95, { seed: 6, cup: 1, holo: 1, ex: emEx(t > tBreak ? 'z충격' : 'z멍') })}</g>`;
   g += `<defs><clipPath id="wlHalfL"><rect x="-600" y="-600" width="1560" height="2280"/></clipPath><clipPath id="wlHalfR"><rect x="960" y="-600" width="1560" height="2280"/></clipPath></defs>`;
   g += `<g clip-path="url(#wlHalfR)">${wlBg('url(#wlDust)')}${gfSun(1640, 220, 60, t)}${gfHill(700, 70, 900, '#E2BE8A', 300)}<rect x="-600" y="880" width="3120" height="900" fill="#D8B48A"/><path d="M-600 880 H2520" stroke="#141414" stroke-width="6"/>` +
@@ -249,8 +254,8 @@ EM.wlwhy = (t, lt, a) => { const s0 = emS0('wlwhy'), L = emL1('h11');
   // 스스로 부순다: 왼쪽 유리에 금
   const cr = emE(t, tBreak - 0.05, tBreak + 0.4);
   if (cr > 0.01) g += `<path d="M960 300 L${f1(960 - 200 * cr)} ${f1(300 + 90 * cr)} L${f1(960 - 300 * cr)} ${f1(300 + 40 * cr)} M${f1(960 - 200 * cr)} ${f1(300 + 90 * cr)} L${f1(960 - 260 * cr)} ${f1(300 + 260 * cr)} M960 300 L${f1(960 - 120 * cr)} ${f1(300 - 160 * cr)}" stroke="#141414" stroke-width="8" fill="none"/>`;
-  let ui = gfChipAt(t, tPain, 300, 250, '고통 0', { size: 38, bg: '#FFFFFF' }) + gfChipAt(t, tHung, 640, 250, '배고픔 0', { size: 38, bg: '#FFFFFF' }) + gfChipAt(t, tPara, 470, 340, '완벽한 낙원', { size: 44, bg: '#FFE3EA' });
-  ui += gfChipAt(t, tDust, 1440, 470, '먼지투성이 지구', { size: 40, bg: '#F2E2C8' }) + gfRing(t, tBack, 1440, 760, 40, 260, '#6CC77A', 10, 0.5);
+  let ui = wlChip(t, tPain, 300, 250, '고통 0', { size: 38, bg: '#FFFFFF' }) + wlChip(t, tHung, 640, 250, '배고픔 0', { size: 38, bg: '#FFFFFF' }) + wlChip(t, tPara, 470, 340, '완벽한 낙원', { size: 44, bg: '#FFE3EA' });
+  ui += wlChip(t, tDust, 1440, 470, '먼지투성이 지구', { size: 40, bg: '#F2E2C8' });
   if (t > tQ - 0.1) ui += `<g transform="translate(960 560) scale(${f1(gfIn(t, tQ - 0.1))})"><circle r="90" fill="#FFFFFF" ${wlK(8)}/>${wlT(0, 40, '?', 120, '#E5487A')}</g>`;
   ui += wlHud(t, { crack: cr });
   return { g, over: ui, cam: [960, 540, 1] }; };
@@ -266,20 +271,21 @@ EM.wlphil = (t, lt, a) => { const s0 = emS0('wlphil'), L = emL1('h12');
   g += wlCan(t, cx, 880, 1.05, { seed: 1, look: -0.4, armL: [-70, -100], armR: [70, -100], hold: wlSprout(0, -96, 0.9, t) });
   let ui = '';
   if (t > tEye) ui += [[420, 700], [1500, 700]].map(([x, y]) => `<path d="M${x} ${y} Q${(x + 960) / 2} ${y + 60} ${lerp(x, 960, 0.8)} ${y + 90}" stroke="#E5A040" stroke-width="7" stroke-dasharray="14 12" fill="none" opacity="${f1(gfIn(t, tEye))}"/>`).join('');
-  ui += gfChipAt(t, tWarm, 960, 300, '따뜻한 로봇 영화', { size: 44, bg: '#FFF3C4', icon: 'heart' }) + gfEmote(t, tWarm + 0.4, cx + 90, 520, 'heart', { hold: 1.4 });
-  return { g, over: ui, cam: [960, 540, 1] }; };
+  ui += wlChip(t, tWarm, 960, 300, '따뜻한 로봇 영화', { size: 44, bg: '#FFF3C4', icon: 'heart' }) + gfEmote(t, tWarm + 0.4, cx + 90, 520, 'heart', { hold: 1.4 });
+  return { g, over: ui, cam: [960, 540, lerp(1, 1.04, emE(t, L.t0, L.t1))] }; };      // v2: 천천히 다가가는 카메라
 
 /* h13: 동화가 아니라 — 침대에 누워 폰을 쥔 우리(제로), 침대 위로 둥실 쿠션 윤곽이 겹친다. HUD가 이 방에도 뜬다. 깡통이가 화분을 머리맡에 놓는다(조용하고 아픈 위로) */
 EM.wlbed = (t, lt, a) => { const s0 = emS0('wlbed'), L = emL1('h13');
   const tTale = wlA('h13', ['동화'], 0.15), tNot = wlA('h13', ['아니라'], 0.22), tPhone = wlA('h13', ['스마트폰'], 0.35), tLie = wlA('h13', ['누워'], 0.45), tUs = wlA('h13', ['우리'], 0.52), tQuiet = wlA('h13', ['조용'], 0.68), tComfort = wlA('h13', ['위로'], 0.8), tReal = wlA('h13', ['깨닫'], 0.92);
   let g = wlBg('url(#wlRoomNight)') + `<rect x="-600" y="840" width="3120" height="900" fill="#A99CC8"/><path d="M-600 840 H2520" stroke="#141414" stroke-width="6"/>`;
   g += `<rect x="1180" y="120" width="460" height="330" rx="12" fill="#2E4296" ${wlK(8)}/>` + wlStars(t, 14, 3, 1200, 135, 420, 200) + `<circle cx="1540" cy="210" r="36" fill="#FFF6D8" ${wlK(4)}/>` + Array.from({ length: 6 }, (_, i) => `<rect x="${1200 + i * 72}" y="${370 - (i % 3) * 30}" width="56" height="${80 + (i % 3) * 30}" fill="#4A5AA8"/><rect x="${1214 + i * 72}" y="${386 - (i % 3) * 30}" width="12" height="12" fill="#FFC870"/>`).join('') + `<path d="M1410 120 V450 M1180 285 H1640" stroke="#F4F0FF" stroke-width="10"/><rect x="1180" y="120" width="460" height="330" rx="12" fill="none" ${wlK(8)}/>`;
+    g += `<path d="M1150 100 H1300 Q1320 300 1300 480 H1150 Z" fill="#FFC6DA" opacity=".93" ${wlK(5)}/><path d="M1670 100 H1520 Q1500 300 1520 480 H1670 Z" fill="#FFC6DA" opacity=".93" ${wlK(5)}/><path d="M1130 100 H1690" stroke="#8A623C" stroke-width="10" stroke-linecap="round"/>`;      // v2: 5막과 같은 방(커튼)
   g += fcLampOn(150, 840, t);
   // 침대(머리맡은 왼쪽) + 누운 제로(머리는 베개 위, 이불은 허리까지) + 폰(뒷면, 얼굴에 푸른 빛)
   const bx = 1000, by = 760, zx = bx + 51, zy = by - 50, zs = 0.85;
   g += `<rect x="${bx - 420}" y="${by - 120}" width="40" height="200" rx="10" fill="#B88A5A" ${wlK(6)}/><rect x="${bx - 400}" y="${by - 20}" width="600" height="100" rx="16" fill="#F4F0FF" ${wlK(6)}/><rect x="${bx + 186}" y="${by - 60}" width="30" height="140" rx="10" fill="#B88A5A" ${wlK(6)}/><rect x="${bx - 380}" y="${by - 72}" width="190" height="58" rx="24" fill="#FFFFFF" ${wlK(5)}/>`;
   g += emZ({ t, seed: 5, x: zx, y: zy, s: zs, rot: -88, turn: 0.2, look: t > tQuiet ? [-0.8, 0.5] : [0.9, -0.5], ex: emEx(t > tComfort ? 'z울먹' : 'z멍'), pose: A2.pose({ hL: [300, 280], hR: [300, 250] }) });
-  g += `<path d="M${bx - 100} ${by - 80} Q${bx + 40} ${by - 110} ${bx + 196} ${by - 84} L${bx + 196} ${by + 10} L${bx - 100} ${by + 10} Z" fill="#9AD0C8" ${wlK(6)}/>`;
+  g += `<path d="M${bx - 100} ${by - 88} Q${bx + 40} ${by - 152} ${bx + 196} ${by - 84} L${bx + 196} ${by + 10} L${bx - 100} ${by + 10} Z" fill="#9AD0C8" ${wlK(6)}/>`;
   const px = zx - 263, py = zy - 110;
   g += `<g transform="translate(${f1(px)} ${f1(py)}) rotate(-12)"><rect x="-36" y="-58" width="72" height="116" rx="12" fill="#3A3F4A" ${wlK(5)}/><circle cx="0" cy="-38" r="6" fill="#5A6270"/></g><path d="M${f1(px - 30)} ${f1(py + 40)} L${f1(px - 120)} ${f1(py + 130)} L${f1(px + 10)} ${f1(py + 120)} Z" fill="#9FEAFF" opacity="${f1(0.3 + 0.06 * Math.sin(t * 7))}"/>`;
   // 둥실 쿠션 윤곽이 침대에 겹친다(같은 자세)
@@ -290,8 +296,9 @@ EM.wlbed = (t, lt, a) => { const s0 = emS0('wlbed'), L = emL1('h13');
   g += `<rect x="${tableX}" y="700" width="170" height="24" rx="8" fill="#E8D4A8" ${wlK(5)}/><path d="M${tableX + 20} 724 V840 M${tableX + 150} 724 V840" stroke="#8A623C" stroke-width="10"/>`;
   if (put) g += wlSprout(tableX + 85, 700, 0.9, t) + `<circle cx="${tableX + 85}" cy="620" r="${f1(110 * gfIn(t, tComfort))}" fill="url(#wlWarm)" opacity=".8"/>`;
   if (kc > 0.01) { const rx = lerp(-260, tableX - 70, kc); g += wlCan(t, rx, 840, 0.85, { seed: 2, look: 0.4, armL: [-70, -100], armR: put ? [120, -150] : [70, -100], hold: put ? '' : wlSprout(0, -96, 0.9, t) }); }
-  let ui = `<g opacity="${f1(gfOut(t, tPhone + 0.3, 0.3))}">${gfChipAt(t, tTale, 760, 230, '아이들을 위한 동화', { size: 50, bg: '#FFFFFF', icon: 'book' })}<g data-qa="cover" transform="translate(760 330)">${gfStamp(t, tNot + 0.05, '아님', { size: 54, rot: -8 })}</g></g>`;
-  ui += `<g opacity="${f1(gfOut(t, tComfort - 0.3, 0.3))}">${gfChipAt(t, tUs, zx - 300, zy - 260, '지금의 우리', { size: 40, bg: '#FFF3C4' })}</g>` + gfChipAt(t, tComfort, tableX + 85, 470, '가장 조용하고 아픈 위로', { size: 36, bg: '#FFE9B8', icon: 'heart' });
+  let ui = `<g opacity="${f1(gfOut(t, tPhone + 0.3, 0.3))}">${wlChip(t, tTale, 760, 230, '아이들을 위한 동화', { size: 50, bg: '#FFFFFF', icon: 'book' })}<g data-qa="cover" transform="translate(760 330)">${gfStamp(t, tNot + 0.05, '아님', { size: 54, rot: -8 })}</g></g>`;
+  ui += `<g opacity="${f1(gfOut(t, tComfort - 0.3, 0.3))}">${wlChip(t, tUs, zx - 300, zy - 260, '지금의 우리', { size: 40, bg: '#FFF3C4' })}</g>` + wlChip(t, tComfort, tableX + 85, 470, '가장 조용하고 아픈 위로', { size: 36, bg: '#FFE9B8', icon: 'heart' });
+  if (ov > 0.01) ui += `<g opacity="${f1(clamp(ov, 0, 1))}">${wlChip(t, tLie, 1000, 380, '= 공중 의자', { size: 38, bg: '#E3F4FF' })}</g>`;      // v2: 점선 윤곽이 무엇인지(다른 눈 지적)
   ui += wlHud(t, { k: gfIn(t, tPhone), state: '완벽한 안락함 · 자동 재생 중' });
   return { g, over: ui, cam: [960, 540, lerp(1, 1.06, emE(t, tQuiet, L.t1))] }; };
 
@@ -302,4 +309,4 @@ EM.wltitle = (t, lt, a) => { const k = gfIn(lt, 0.15), k2 = gfIn(lt, 0.6);
     wlT(0, -70, '아무것도 안 해도 되는 완벽한 우주선에서,', 60, '#3A2A1E', { serif: 1 }) + wlT(0, 40, "인류는 왜 '살아남는 것'을 거부했을까?", 72, '#B8501A', { serif: 1 }) + `</g>`;
   ui += `<g transform="translate(960 800) scale(${f1(Math.min(1.04, k2))})"><rect x="-420" y="-44" width="840" height="88" rx="44" fill="#FFFFFF" ${wlK(6)}/>${wlT(0, 14, '『월-E』 × 올더스 헉슬리 · 한나 아렌트', 40, '#1E1A24')}</g>`;
   g += wlSprout(260, 880, 1.2, t);
-  return { g, over: ui, cam: [960, 540, 1] }; };
+  return { g, over: ui, cam: [960, 540, lerp(1, 1.04, clamp(lt / 2.4, 0, 1))] }; };

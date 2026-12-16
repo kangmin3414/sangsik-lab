@@ -6,14 +6,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from lines_wl import LINES, SAMPLE
 takes = json.load(open('takes.json')); SR = 44100
 # 줄 앞의 쉼(초): 화면에서 일이 벌어질 자리
-GAP = {'h1': 0.6, 'h2': 0.4, 'h3': 0.9, 'h4': 0.6, 'h5': 0.5, 'h6': 0.6, 'h7': 0.3, 'h8': 0.5, 'h9': 1.0, 'h10': 0.6, 'h10x': 0.15, 'h11': 0.5, 'h12': 0.6, 'h13': 0.25, 'h14': 0.6}
-GAP.update({'a1': 1.0, 'a4': 0.8, 'a5': 0.4, 'a6': 0.9, 'a9': 0.7, 'a11': 0.9, 'a12': 0.5, 'a13': 0.4, 'a14': 0.7, 'a15': 0.9, 'a16': 0.5, 'b1': 1.3, 'b2': 0.9, 'b3': 0.4, 'b4': 0.8, 'b5': 0.5, 'b6': 0.9, 'b7': 0.4, 'b8': 0.4, 'b9': 0.8, 'b10': 0.4, 'b11': 1.0, 'b12': 0.6, 'b13': 1.1, 'b14': 1.3, 'c1': 1.5, 'c2': 0.5, 'c3': 0.4, 'c4': 0.9, 'c5': 0.408, 'c6': 0.6, 'c7': 1.0, 'c8': 1.2, 'c9': 0.7, 'c10': 0.9, 'c11': 1.1, 'c12': 0.7, 'c13': 0.7, 'd1': 1.5, 'd2': 0.5, 'd3': 0.5, 'd4': 0.4, 'd5': 0.9, 'd6': 0.4, 'd7': 0.5, 'd8': 1.0, 'd9': 0.6, 'd10': 1.2, 'd11': 0.5, 'd11x': 0.7, 'd12': 0.3, 'd13': 1.0, 'd14': 0.6, 'd15': 0.3})
+GAP = {'h1': 0.5, 'h3': 0.5, 'h9': 0.55, 'h10': 0.35, 'h10x': 0.15, 'h11': 0.4, 'h14': 0.45}      # v2(2026-12-16 운영자 "템포가 너무 느려"): 같은 장면 안 0.2, 장면이 바뀌면 0.4
+GAP.update({'a1': 0.7, 'a4': 0.45, 'a15': 0.4, 'b1': 0.8, 'b2': 0.45, 'b13': 0.5, 'c1': 0.9, 'c11': 0.45, 'd1': 0.9, 'd10': 0.6, 'd11x': 0.4, 'd12': 0.2, 'd13': 0.55, 'd15': 0.3})
 from faster_whisper import WhisperModel
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 words = json.load(open('words.json')) if os.path.exists('words.json') else {}
 _prev = None
 for _l in LINES:
-    if _l[0] not in GAP: GAP[_l[0]] = 0.3 if _prev == _l[1] else 0.5
+    if _l[0] not in GAP: GAP[_l[0]] = 0.2 if _prev == _l[1] else 0.4
     _prev = _l[1]
 t = 0.2; out = []; clips = []
 ONLY = SAMPLE if 'sample' in sys.argv else None

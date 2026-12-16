@@ -19,10 +19,11 @@ def dist(a, b):
     return d[len(b)]
 def hear(path):
     b = base64.b64encode(open(path, 'rb').read()).decode()
-    for k in range(3):
-        st, js = vx.generate('gemini-3.8-flash', {"contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "audio/wav", "data": b}}, {"text": PROMPT}]}], "generationConfig": {"temperature": 0}})
+    for k in range(4):
+        try: st, js = vx.generate('gemini-3.8-flash', {"contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "audio/wav", "data": b}}, {"text": PROMPT}]}], "generationConfig": {"temperature": 0}})
+        except Exception as e: st, js = -1, None; print('  (연결 끊김, 다시 시도)', type(e).__name__, file=sys.stderr, flush=True)      # 프록시가 끊어도 전체가 멈추지 않게
         if st == 200: return vx.inline_parts(js)[1].strip()
-        time.sleep(4 * (k + 1))
+        time.sleep(5 * (k + 1))
     return ''
 def check(path, txt, sp=None):
     """(통과?, 들린 글, 다른 글자 수). 들린 글이 비면(받아쓰기 실패) 통과도 실패도 아닌 None."""
