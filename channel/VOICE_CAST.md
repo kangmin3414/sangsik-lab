@@ -6,7 +6,7 @@
 - 녹음은 `fightclub01/long/voice_fc.py`와 같은 방식(`gemini-3.8-flash-tts`, ko-KR, 줄마다 말투 지시 `speechMetadata.style`)으로 한다. 빠르기도 말투 지시로만 조절하고 소리를 늘이지 않는다.
 - **구글 키가 다시 들어왔다(2026-12-16).** 운영자 맥 다운로드 폴더의 키 파일(프로젝트 `gen-lang-client-0943224980`, 서비스 계정 `tts-bot`)을 운영자 허락을 받아 `~/.config/gcp/sa.json`(저장소 밖, 권한 600)에 넣었다. `gtts/vx.py`는 이제 키 파일의 project_id를 쓴다(환경변수 `GCP_PROJECT`로 덮을 수 있음). 첫 Schedar 녹음(`channel/voicecast/schedar.py`)이 됐다.
 - 키가 없는 작업 공간에서는 xAI **orion**이 임시 대역이다(강철 · 프리렌 · 원피스 편과 같음). 키가 있으면 처음부터 Schedar로 녹음한다.
-- 같은 날 `mangyak-tts` 프로젝트의 `tts-image` 계정에 새 키(eec15af1c91a…)를 하나 만들었지만, 파일 저장 창이 맥에 뜬 채로 남아 파일을 받지 못했다. 쓰지 않는 키이니 운영자 허락을 받아 지운다.
+- 같은 날 `mangyak-tts` 프로젝트의 `tts-image` 계정에 새 키(eec15af1c91a…)를 하나 만들었지만, 파일 저장 창이 맥에 뜬 채로 남아 파일을 받지 못했다. 쓰지 않는 키라서 운영자 허락("가자")을 받아 같은 날 지웠다.
 - 오디션 후보 A altair · C cosmo · D liora는 쓰지 않는다(파일은 기록으로 드라이브에 남김).
 
 **근거.** '채널 컨셉 변경' 대화는 이 작업 공간에서 열어 볼 수 없다. 그래서 그 뒤에 받은 대본 두 편에 적힌 새 형식을 기준으로 짰다.
