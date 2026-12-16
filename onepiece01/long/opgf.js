@@ -220,7 +220,7 @@ EM.opspeech = (t, lt, a) => { const s0 = emS0('opspeech'), L6 = emL1('h6'), Q1 =
   if (pk2 > 0.5) ui += gfChipAt(t, tWar + 0.15, 1360, 700, '전쟁을 모르는 아이', { size: 32, bg: '#DFF4FF' });
   if (t > tVal && pk2 > 0.3) ui += `<g transform="translate(960 430) scale(${f1(gfIn(t, tVal) * pk2 * 1000) / 1000})"><circle r="62" fill="#FFFFFF" ${opK(7)}/>${opT(0, 30, '≠', 92, OP_RED, { w: 900 })}</g>` + gfChipAt(t, tVal + 0.2, 560, 184, '선 = 살아남는 것', { size: 30, bg: '#FFFFFF' }) + gfChipAt(t, tVal + 0.35, 1360, 184, '선 = 규칙을 지키는 것', { size: 30, bg: '#FFFFFF' });
   if (lk > 0.5 && t > tTop + 0.1) ui += gfChipAt(t, tTop + 0.1, 980, 160, '정점에 선 자', { size: 34, bg: OP_GOLD });
-  if (nk > 0.6) ui += `<g transform="translate(1500 780) rotate(-8)">${gfStamp(t, tNeu + 0.1, '중립 지대', { size: 54, col: '#C98A12' })}</g>`;
+  if (nk > 0.6) ui += `<g transform="translate(1640 900) rotate(-8)">${gfStamp(t, tNeu + 0.1, '중립 지대', { size: 54, col: '#C98A12' })}</g>`;
   // q4: 공식 카드 '정의 → 승리'가 '승자 → 정의'로 뒤집힌다
   const fq = gfIn(t, tWin - 0.15) * gfOut(t, tOnly + 0.45, 0.15), swp = emE(t, tOnly - 0.2, tOnly + 0.15);
   ui += opFormula(t, fq, swp);
@@ -290,8 +290,8 @@ EM.opfan = (t, lt, a) => { const s0 = emS0('opfan'), L7 = emL1('h7'), L8 = emL1(
   if (t > tTalk && ck > 0.3) [['그 연설 알지?', 1080, 210], ['아직도 소름', 1150, 470], ['반박해 봐', 1080, 620]].forEach(([s, x, y], i) => { if (t > tTalk + i * 0.25) ui += `<g opacity="${f1(ck)}">${gfChipAt(t, tTalk + i * 0.25, x, y, s, { size: 28, bg: '#FFFFFF' })}</g>`; });
   const bk = gfIn(t, tChar - 0.2) * gfOut(t, L9.t0 - 0.1, 0.2);
   if (bk > 0.01) { const fill = emE(t, tChar, tChar + 0.5);
-    ui += `<g transform="translate(800 300) scale(${f1(bk * 1000) / 1000})"><rect x="-430" y="-46" width="860" height="92" rx="46" fill="#FFFFFF" ${opK(7)}/><rect x="-422" y="-38" width="${f1(320 * fill)}" height="76" rx="38" fill="${OP_VIO2}"/>${opT(-262, 14, '카리스마', 36, '#FFFFFF', { w: 900 })}${opT(170, 16, '???', 44, '#8A90A8', { w: 900 })}</g>`;
-    if (t > tNot) ui += `<g transform="translate(1310 396)">${gfStamp(t, tNot, '그것만이 아님', { size: 40, rot: -6 })}</g>`; }
+    ui += `<g transform="translate(1030 548) scale(${f1(bk * 900) / 1000})"><rect x="-430" y="-46" width="860" height="92" rx="46" fill="#FFFFFF" ${opK(7)}/><rect x="-422" y="-38" width="${f1(320 * fill)}" height="76" rx="38" fill="${OP_VIO2}"/>${opT(-262, 14, '카리스마', 36, '#FFFFFF', { w: 900 })}${opT(170, 16, '???', 44, '#8A90A8', { w: 900 })}</g>`;
+    if (t > tNot) ui += `<g transform="translate(1540 668)">${gfStamp(t, tNot, '그것만이 아님', { size: 40, rot: -6 })}</g>`; }
   // h9: 반박 판 — 화살이 방패에 튕긴다, 완벽한 반박 0명
   const sk = gfIn(t, tCold - 0.1);
   ui += opShield(t, sk, [tCold + 0.5, tEnd + 0.3, tEnd + 1.1]);

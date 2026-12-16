@@ -118,7 +118,7 @@ EM.opgreek = (t, lt, a) => { const s0 = emS0('opgreek'), A1 = emL1('a1'), A2l = 
     main += opGreek({ t, seed: 43, x: 560, y: 990, s: 0.62, ex: emEx(shock ? 'z충격' : alarm ? 'z당황' : 'z기본'), headFx: OP_HAIR('#6A4A2A'), toga: '#D8ECFF', look: [shock || alarm || peek ? 0.8 : 0.4, 0] });
     main += opGreek({ t, seed: 44, x: 720, y: 1000, s: 0.66, ex: emEx(shock ? 'z충격' : alarm ? 'z당황' : t > tQ ? 'z의심' : 'z기본'), headFx: OP_HAIR('#2A2A2A'), toga: '#FFE8C8', look: [alarm || peek ? 0.8 : 0.5, 0] });
     main += opGreek({ t, seed: 41, x: 880, y: 1000, s: 0.7, ex: emEx(shock ? 'z당황' : alarm ? 'z충격' : 'z기본'), headFx: OP_SOC, look: [shock || alarm || peek ? 0.9 : 0.3, -0.05], pose: t > tQ && t < tBeast ? A2.pose({ hR: [300, 280], hL: [150, 380] }) : undefined });
-    main += opGreek({ t, seed: 45, x: 1440, y: 1000, s: 0.6, ex: emEx(shock || alarm ? 'z충격' : peek ? 'z당황' : 'z기본'), headFx: OP_HAIR('#8A5A2A'), toga: '#E2F4D8', look: [peek || alarm ? 0.8 : -0.5, 0], rot: shock || alarm ? -8 : 0 });
+    main += opGreek({ t, seed: 45, x: 1575, y: 1000, s: 0.6, ex: emEx(shock || alarm ? 'z충격' : peek ? 'z당황' : 'z기본'), headFx: OP_HAIR('#8A5A2A'), toga: '#E2F4D8', look: [peek || alarm ? 0.8 : -0.5, 0], rot: shock || alarm ? -8 : 0 });
     if (sh >= 3) { const run = sh === 5 && enter < 1, pose = sh === 6 ? A2.pose({ hR: [330, 220], hL: [80, 300] }) : run ? A2.pose({ hR: [300, 300], hL: [100, 260], fL: [130, 560, 0], fR: [290, 540, 0] }) : A2.pose({ hR: [310, 320], hL: [90, 320] });
       if (run) main += emSpeed(t, tx + 200, 760, 520, 300, 9, '#FFFFFF');
       main += gfActor(opGreek, { t, seed: 42, x: tx, y: 1000, s: 0.74, ex: talk > 0.05 ? moMouth('z', 'z버럭', talk) : emEx('z버럭'), headFx: OP_THR, toga: '#F6E2D8', togaStripe: OP_RED, look: [-0.6, 0], pose, rot: run ? -8 : 0 }, {}); }
@@ -127,9 +127,9 @@ EM.opgreek = (t, lt, a) => { const s0 = emS0('opgreek'), A1 = emL1('a1'), A2l = 
     if (sh !== 6) main += `<g transform="translate(${f1(1010 + 60 * flip)} ${f1(1090 - 69 + ty)}) rotate(${f1(rot)}) translate(0 69)">${opStoneTable(0, 0, 1.25, 0)}</g>`;
     [[900, 940, -8], [1010, 936, 12], [1120, 940, -4]].forEach(([x, y, r], i) => { const fl = flip, vx = (i - 1) * 260 - 80, vy = -520; const u = clamp((t - tFlip) / 0.9, 0, 1);
       main += t > tFlip ? opScroll(x + vx * u, y + vy * u + 1100 * u * u, 1, r + 400 * u) : opScroll(x, y, 1, r); });
-    if (sh === 2 && t > tCut) main += `<circle cx="2050" cy="820" r="${f1(120 + 60 * Math.sin(t * 9))}" fill="url(#opSmoke)"/>` + gfEmote(t, tCut, 1440, 660, 'bang', { hold: 1.2 });
+    if (sh === 2 && t > tCut) main += `<circle cx="2050" cy="820" r="${f1(120 + 60 * Math.sin(t * 9))}" fill="url(#opSmoke)"/>` + gfEmote(t, tCut, 1575, 660, 'bang', { hold: 1.2 });
     g += stAgora(C, t, { main });
-    if (shock) g += [560, 720, 1440].map((x, i) => gfEmote(t, tFlip + i * 0.08, x, 600, 'shock', { hold: 1.4 })).join('');
+    if (shock) g += [560, 720, 1575].map((x, i) => gfEmote(t, tFlip + i * 0.08, x, 600, 'shock', { hold: 1.4 })).join('');
     if (sh === 5 && t > tFlip) g += gfStarBurst(t, tFlip + 0.05, 1110, 900, { n: 12, d: 0.6 });
     cam = [960, 540, 1];
     // 화면 위 글자: 소크라테스의 질문, 난입 배너, 이름표

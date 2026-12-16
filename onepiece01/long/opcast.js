@@ -95,7 +95,7 @@ function opBackShade(x, y, s, t, o = {}) { const wv = i => Math.sin(t * 3 + i) *
   return g + `</g>`; }
 // 거인(흰 수염 역): 흰 턱수염 + 붉은 망토. 포효할 때 두 주먹을 들고 입을 벌린다 + 흰 동심원
 function opBigShade(x, y, s, t, tRoar) { const roar = t > tRoar - 0.15 && t < tRoar + 2.4, k = roar ? emE(t, tRoar - 0.15, tRoar + 0.2) : 0, sh = roar ? Math.sin(t * 40) * 4 : 0;
-  let g = `<g data-qa="set">${opFig('wb', x + sh, y, s * 1.04, { t, ex: roar ? 'z버럭' : 'z결심', hL: [x - 150 * s - 60 * s * k, y - 300 * s - 110 * s * k], hR: [x + 150 * s + 60 * s * k, y - 300 * s - 110 * s * k], look: [-0.5, 0], shadow: false })}</g>`;
+  let g = `<g data-qa="set">${opFig('wb', x + sh, y, s * 1.04, { t, ex: 'z버럭', hL: [x - 150 * s - 60 * s * k, y - 300 * s - 110 * s * k], hR: [x + 150 * s + 60 * s * k, y - 300 * s - 110 * s * k], look: [-0.5, 0], shadow: false })}</g>`;
   if (t > tRoar && t < tRoar + 2.2) for (let i = 0; i < 3; i++) { const u = (t - tRoar - i * 0.25) / 1.2; if (u > 0 && u < 1) g += `<circle cx="${x}" cy="${f1(y - 400 * s)}" r="${f1(140 * s + u * 420)}" fill="none" stroke="#FFFFFF" stroke-width="${f1(14 * (1 - u))}" opacity="${f1(1 - u)}"/>`; }
   return g; }
 // 풀밭(빈 초록 땅 대신): 먼 언덕 · 덤불 · 꽃 · 오솔길. 땅 높이 fy
